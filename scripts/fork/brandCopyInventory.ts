@@ -256,6 +256,13 @@ export const BRAND = {
       "ICU",
       '"T3 Code will restart to install it. Any running tasks will be interrupted."',
     ],
+    d8d5fbd2529b6bd3: ["ICU", '"macOS blocked T3 Code from using your camera and microphone"'],
+    "65dff766a75b43d5": ["ICU", '"macOS blocked T3 Code from using your microphone"'],
+    "39e3d7326db9af25": ["ICU", '"macOS blocked T3 Code from using your camera"'],
+    fb7c135eaced773b: [
+      "ICU",
+      '"Allow T3 Code in System Settings › Privacy & Security, then restart T3 Code."',
+    ],
   },
   mobile: {
     b5899546709c27ef: ["ICU", '"{organization} manages T3 Code updates."'],
@@ -507,6 +514,11 @@ export const KEEP = {
       "JSX",
       '["T3 Code will download and install version"," ",{"i":1,"k":"_gt_value_1","v":"v"}," locally."]',
     ],
+    // The other install at that address may be upstream T3 Code.
+    b39d1428ec8b23f5: [
+      "ICU",
+      '"This address now runs a different T3 Code install ({actual}, not {expected}). Remove this connection and add it again."',
+    ],
   },
   desktop: {
     // The suggested npx command installs upstream's CLI.
@@ -588,5 +600,30 @@ export const KEEP = {
       '"When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install."',
     ],
     "5b4b3003b87b4737": ["ICU", '"Agents also report T3 Code problems they hit on their own."'],
+    // The other install at that address may be upstream T3 Code.
+    b39d1428ec8b23f5: [
+      "ICU",
+      '"This address now runs a different T3 Code install ({actual}, not {expected}). Remove this connection and add it again."',
+    ],
+    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
+    c94b5fe9ef372bc0: [
+      "ICU",
+      '"{device} connected through {product}. If this was not you, remove it in Settings → Access in T3 Code on that computer."',
+    ],
+    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
+    bec67d0ed485f885: [
+      "ICU",
+      '"{count, plural, one {{count} device} other {{count} devices}} connected through {product}. If this was not you, remove them in Settings → Access in T3 Code on that computer."',
+    ],
+    // Connection traces go to the T3 Code team.
+    "6787f93bbf6ce0b6": [
+      "ICU",
+      '"Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics."',
+    ],
+    // Connection traces go to the T3 Code team.
+    "0b1e4aecbd38e0cf": [
+      "ICU",
+      '"When the app connects to a computer through {product}, it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."',
+    ],
   },
 } as const;
