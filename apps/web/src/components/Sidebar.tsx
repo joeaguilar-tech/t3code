@@ -3630,7 +3630,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           sortableId={threadKey}
                           contextDrag={isContextDrag}
                           sortableDisabled={
-                              section === "automations" ||
+                            section === "automations" ||
                             renamingThreadKey === threadKey ||
                             !draggableThreadKeys.has(threadKey) ||
                             optimisticDrop !== null
@@ -3821,28 +3821,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             />,
                           );
                           break;
-                          case "automations-header":
-                            items.push(
-                              <AutomationShelfHeader
-                                key="automations-shelf-header"
-                                className={cn(workingThreads.length === 0 && "mt-auto")}
-                                threads={automationThreads}
-                                toggle={{
-                                  expanded: automationsShelfExpanded,
-                                  onToggle: toggleAutomationsShelf,
-                                }}
-                              />,
-                            );
-                            break;
+                        case "automations-header":
+                          items.push(
+                            <AutomationShelfHeader
+                              key="automations-shelf-header"
+                              className={cn(workingThreads.length === 0 && "mt-auto")}
+                              threads={automationThreads}
+                              toggle={{
+                                expanded: automationsShelfExpanded,
+                                onToggle: toggleAutomationsShelf,
+                              }}
+                            />,
+                          );
+                          break;
                         case "snoozed-header":
                           items.push(
                             <SidebarSectionHeader
                               key="snoozed-shelf-header"
                               marker="snoozed-header"
-                                className={cn(
-                                  workingThreads.length + automationThreads.length === 0 &&
-                                    "mt-auto",
-                                )}
+                              className={cn(
+                                workingThreads.length + automationThreads.length === 0 && "mt-auto",
+                              )}
                               label={gt("Snoozed", { $context: "sidebar section" })}
                               count={snoozedThreads.length}
                               toggle={{
@@ -3858,10 +3857,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               key="settled-shelf-header"
                               marker="settled-header"
                               className={cn(
-                                  workingThreads.length +
-                                    automationThreads.length +
-                                    snoozedThreads.length ===
-                                    0 && "mt-auto",
+                                workingThreads.length +
+                                  automationThreads.length +
+                                  snoozedThreads.length ===
+                                  0 && "mt-auto",
                               )}
                               label={gt("Settled", { $context: "sidebar section" })}
                               count={settledCount}
