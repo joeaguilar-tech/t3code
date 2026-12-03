@@ -906,6 +906,7 @@ it("a shortcut conditioned on rightPanelOpen sees the thread's open right panel"
       ]),
     ),
   });
+  appAtomRegistry.reset();
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
