@@ -1,3 +1,7 @@
+import { createVoiceModeAudio } from "../voice-mode/voiceModeAudio";
+import { VOICE_QUIET_SAMPLE_COUNT } from "../voice-mode/quietDetector";
+vi.mock("../voice-mode/speech", () => ({ speak: vi.fn(), stopSpeaking: vi.fn() }));
+
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { PreparedVoiceTranscription } from "@t3tools/client-runtime/voice-input";
 import { resetVoiceInputGlobalsForTests } from "../../../../../packages/client-runtime/src/voice-input/controller";
@@ -64,6 +68,66 @@ function createSession(
 describe("global voice input", () => {
   beforeEach(() => resetVoiceInputGlobalsForTests());
 
+  it.each(["voice-mode", "voice-mode-speech"] as const)(
+    "ducks other audio and restores the audio mode when %s releases",
+    async (kind) => {
+      const token = acquireAudioSession(kind);
+      try {
+        try {
+          expect(await activateAudioSession(token)).toBe(true);
+          expect(audio.setMode.mock.calls).toEqual([
+            [
+              {
+                allowsRecording: kind === "voice-mode",
+                interruptionMode: "duckOthers",
+                playsInSilentMode: true,
+                shouldPlayInBackground: false,
+              },
+            ],
+          ]);
+          expect(audio.setActive).toHaveBeenLastCalledWith(true);
+          const playback = acquireAudioSession("playback");
+          expect(await activateAudioSession(playback)).toBe(false);
+          await releaseAudioSession(playback);
+          expect(isAudioSessionOwner(token)).toBe(true);
+        } finally {
+          await releaseAudioSession(token);
+        }
+        expect(audio.setActive.mock.calls).toEqual([[true], [false]]);
+        expect(audio.setMode).toHaveBeenLastCalledWith({ allowsRecording: false });
+        expect(isAudioSessionOwner(token)).toBe(false);
+      } finally {
+        vi.clearAllMocks();
+      }
+    },
+  );
+
+  it.each([
+    ["voice-mode-speech", "voice-mode"],
+    ["voice-mode", "voice-mode-speech"],
+  ] as const)("hands off from %s to %s without deactivating", async (from, to) => {
+    const cancel = vi.fn();
+    const previous = acquireAudioSession(from, cancel);
+    try {
+      expect(await activateAudioSession(previous)).toBe(true);
+      const next = acquireAudioSession(to);
+      try {
+        expect(cancel).toHaveBeenCalledOnce();
+        expect(await activateAudioSession(next)).toBe(true);
+        await releaseAudioSession(previous);
+        expect(isAudioSessionOwner(next)).toBe(true);
+        expect(audio.setActive.mock.calls).toEqual([[true], [true]]);
+        expect(audio.setMode).toHaveBeenCalledTimes(2);
+      } finally {
+        await releaseAudioSession(next);
+      }
+      expect(audio.setActive.mock.calls).toEqual([[true], [true], [false]]);
+    } finally {
+      await releaseAudioSession(previous);
+      vi.clearAllMocks();
+    }
+  });
+
   it.each(["retry", "takeover"])(
     "handles failed deactivation with %s without notifying a released owner",
     async (action) => {
@@ -94,7 +158,7 @@ describe("global voice input", () => {
         configureRecording: async () => {
           recording = acquireAudioSession("recording");
           try {
-            await activateAudioSession(recording);
+            await activateAudioSession(recording, { allowBluetoothRecording: false });
           } catch (error) {
             await releaseAudioSession(recording);
             throw error;
@@ -106,6 +170,9 @@ describe("global voice input", () => {
         audio.setActive.mockRejectedValueOnce(new Error("Audio activation failed"));
       }
       await session.start(createVoiceInputTarget("first", () => "", vi.fn(), { start: 0, end: 0 }));
+      expect(audio.setMode).toHaveBeenCalledWith(
+        expect.objectContaining({ allowsRecording: true, allowBluetoothRecording: false }),
+      );
       expect(pause).toHaveBeenCalledOnce();
       expect(isAudioSessionOwner(playback)).toBe(false);
       if (outcome === "complete") {
@@ -129,6 +196,9 @@ describe("global voice input", () => {
       expect(isAudioSessionOwner(recording)).toBe(false);
       const replay = acquireAudioSession("playback");
       expect(await activateAudioSession(replay)).toBe(true);
+      expect(audio.setMode).toHaveBeenLastCalledWith(
+        expect.not.objectContaining({ allowBluetoothRecording: false }),
+      );
       expect(audio.setActive).toHaveBeenLastCalledWith(true);
       await releaseAudioSession(replay);
       vi.clearAllMocks();
@@ -348,18 +418,28 @@ describe("global voice input", () => {
       const snapshots: number[] = [];
       session.subscribe(() => snapshots.push(session.getSnapshot().elapsedSeconds));
 
-      await session.start(
-        createVoiceInputTarget("first", () => "first", vi.fn(), { start: 5, end: 5 }),
-      );
+      const onMeteringSample = vi.fn();
+      await session.start({
+        ...createVoiceInputTarget("first", () => "first", vi.fn(), { start: 5, end: 5 }),
+        onMeteringSample,
+      });
       expect(session.getSnapshot().state.phase).toBe("recording");
       expect(keepAwake).toHaveBeenCalledTimes(1);
       // Silence on a silent history publishes nothing.
       expect(publishAudioLevels).not.toHaveBeenCalled();
+      expect(onMeteringSample).toHaveBeenLastCalledWith(0);
 
+      onMeteringSample.mockImplementationOnce(() => {
+        throw new Error("Metering listener failed");
+      });
       sample = { durationMillis: 2_400, metering: 0 };
       vi.advanceTimersByTime(80);
       expect(session.getSnapshot().elapsedSeconds).toBe(2);
       expect(publishAudioLevels).toHaveBeenLastCalledWith(expect.arrayContaining([1]));
+      expect(onMeteringSample.mock.calls).toEqual([[0], [1]]);
+
+      vi.advanceTimersByTime(80);
+      expect(onMeteringSample.mock.calls).toEqual([[0], [1], [1]]);
 
       await session.controller.stop();
       expect(releaseKeepAwake).toHaveBeenCalledTimes(1);
@@ -368,6 +448,7 @@ describe("global voice input", () => {
       vi.advanceTimersByTime(800);
       expect(publishAudioLevels).toHaveBeenCalledTimes(publishedLevels);
       expect(snapshots).toHaveLength(publishedSnapshots);
+      expect(onMeteringSample).toHaveBeenCalledTimes(3);
       // The finished recording's time stays readable until the next one starts.
       expect(session.getSnapshot().elapsedSeconds).toBe(2);
 
@@ -395,5 +476,65 @@ describe("global voice input", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     session.setOwnerFocused("first", false);
     expect(session.getSnapshot().focusedOwners.size).toBe(0);
+  });
+});
+
+describe("voice mode microphone", () => {
+  it("routes quiet detection through the controller before stopping", async () => {
+    const { session } = createSession();
+    const started = Promise.withResolvers<void>();
+    const start = session.start.bind(session);
+    let sample: ((level: number) => void) | undefined;
+    using _start = vi.spyOn(session, "start").mockImplementation(async (target) => {
+      sample = target.onMeteringSample;
+      await start(target);
+      started.resolve();
+    });
+    const requestFinish = vi.fn();
+    const options = {
+      session,
+      ownerKey: "voice-mode",
+      requestFinish,
+      noteSpeechActivity: vi.fn(),
+      onError: vi.fn(),
+      onCaptureChange: vi.fn(),
+    };
+    const audio = createVoiceModeAudio(options);
+    try {
+      audio.microphone.open(vi.fn(async () => {}));
+      await started.promise;
+      sample?.(1);
+      for (let i = 0; i < VOICE_QUIET_SAMPLE_COUNT; i++) sample?.(0);
+      expect(requestFinish).toHaveBeenCalledOnce();
+      expect(session.controller.currentState.phase).toBe("recording");
+    } finally {
+      audio.microphone.cancel();
+      audio.dispose();
+    }
+  });
+
+  it("delivers an empty result when finish was requested but capture cannot start", async () => {
+    const { session } = createSession();
+    using _start = vi.spyOn(session, "start").mockResolvedValue(undefined);
+    const error = Promise.withResolvers<void>();
+    const onTranscript = vi.fn(async (_text: string) => {});
+    const options = {
+      session,
+      ownerKey: "voice-mode",
+      requestFinish: vi.fn(),
+      noteSpeechActivity: vi.fn(),
+      onError: () => error.resolve(),
+      onCaptureChange: vi.fn(),
+    };
+    const audio = createVoiceModeAudio(options);
+    try {
+      audio.microphone.open(onTranscript);
+      audio.microphone.finish();
+      await error.promise;
+      expect(onTranscript).toHaveBeenCalledExactlyOnceWith("");
+    } finally {
+      audio.microphone.cancel();
+      audio.dispose();
+    }
   });
 });

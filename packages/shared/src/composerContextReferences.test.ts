@@ -15,6 +15,7 @@ import {
   isImageReferencesOnly,
   parseComposerContextHref,
   projectComposerContextForProvider,
+  SPOKEN_REPLY_NOTE,
   restoreAttachmentOnlyBootstrapPrompt,
   stripAttachmentOnlyBootstrapPrompt,
   threadContextRecord,
@@ -80,6 +81,34 @@ describe("labels and reference links", () => {
     for (const occurrence of occurrences) {
       expect(text.slice(occurrence.start, occurrence.end)).toBe(occurrence.source);
     }
+    const reference = "[#30296](t3-context://v1/review-comment/ctx_pr)";
+    expect(collectComposerContextReferences(`[${reference}]`)[0]).toMatchObject({
+      label: "#30296",
+      source: reference,
+      start: 1,
+    });
+  });
+
+  it("ignores context links inside fenced code blocks", () => {
+    const example = "[example](t3-context://v1/file/demo)";
+    const live = "[live](t3-context://v1/file/live)";
+    for (const block of [
+      `~~~md\r\n${example}\r\n~~~`,
+      `> \`\`\`md\n> ${example}\n> \`\`\``,
+      `- \`\`\`md\n  ${example}\n  \`\`\``,
+    ]) {
+      const text = `${block}\n${live}`;
+      const occurrences = collectComposerContextReferences(text);
+      expect(
+        occurrences.map((o) => o.contextId),
+        JSON.stringify(block),
+      ).toEqual(["live"]);
+      expect(text.slice(occurrences[0]!.start, occurrences[0]!.end)).toBe(live);
+    }
+    // An unclosed fence runs to the end, where a newly attached chip lands.
+    expect(
+      collectComposerContextReferences(`\`\`\`md\nfoo() ${live}`).map((o) => o.contextId),
+    ).toEqual(["live"]);
   });
 
   it("recognizes a prompt made only of image references", () => {
@@ -127,6 +156,35 @@ describe("attachment-only bootstrap prompts", () => {
 });
 
 describe("provider projection", () => {
+  it("adds a spoken reply note after the user text and any context envelope", () => {
+    const plain = Object.freeze({ text: "Explain this", records: [] });
+    const withReference = Object.freeze({
+      text: "Explain [the skill](t3-context://v1/skill/ctx_s)",
+      records: [skill],
+    });
+
+    expect(projectComposerContextForProvider(plain)).toBe("Explain this");
+    const spokenPlain = { ...plain, spoken: true };
+    const projectedPlain = projectComposerContextForProvider(spokenPlain);
+    expect(projectedPlain).toMatch(/^Explain this\n\nThis message was spoken\./);
+    expect(projectedPlain).toBe(`${plain.text}\n\n${SPOKEN_REPLY_NOTE}`);
+    expect(spokenPlain.text).toBe("Explain this");
+
+    const withoutNote = projectComposerContextForProvider(withReference);
+    expect(withoutNote).toMatch(/<\/t3_context>$/);
+    for (const input of [plain, withReference]) {
+      const typed = { ...input, spoken: false };
+      expect(projectComposerContextForProvider(typed)).toBe(
+        projectComposerContextForProvider(input),
+      );
+    }
+    const spokenWithReference = { ...withReference, spoken: true };
+    expect(projectComposerContextForProvider(spokenWithReference)).toBe(
+      `${withoutNote}\n\n${SPOKEN_REPLY_NOTE}`,
+    );
+    expect(spokenWithReference.text).toBe("Explain [the skill](t3-context://v1/skill/ctx_s)");
+  });
+
   const terminal: ComposerContextRecord = {
     version: 1,
     contextId: ctx("ctx_t"),
@@ -439,6 +497,22 @@ describe("provider projection", () => {
     expect(projected).not.toContain("another payload");
     expect(projected).not.toContain("boom");
   });
+
+  it("keeps fenced context link examples literal while projecting prose references", () => {
+    const link = "[example](t3-context://v1/file/demo)";
+    const fenced = `\`\`\`md\n${link}\n\`\`\``;
+    expect(projectComposerContextForProvider({ text: fenced, records: [] })).toBe(fenced);
+    const withControl = `${fenced}\n${link}`;
+    expect(projectComposerContextForProvider({ text: withControl, records: [] })).toBe(
+      `${fenced}\n[File: example; ref=demo]\n\n<t3_context version="1">\n<context kind="file" id="demo" unavailable="true"/>\n</t3_context>`,
+    );
+    // An unclosed fence ends with its list item, and a four-space indent opens no fence.
+    for (const before of ["- ~~~md\n  example", "    ~~~"]) {
+      expect(projectComposerContextForProvider({ text: `${before}\n\n${link}`, records: [] })).toBe(
+        `${before}\n\n[File: example; ref=demo]\n\n<t3_context version="1">\n<context kind="file" id="demo" unavailable="true"/>\n</t3_context>`,
+      );
+    }
+  });
 });
 
 describe("threadContextsOutsideEnvironment", () => {
@@ -604,6 +678,25 @@ describe("threadLinkContextReferences", () => {
       threadLinkContextReferences("https://app.t3.codes/threads/env-9/t9", [], () => undefined)
         .records,
     ).toEqual([threadContextRecord(thread("env-9", "t9"), "Thread")]);
+  });
+
+  it.each(["\r", "\r\n", "\n"])("keeps fenced examples literal with %j line endings", (eol) => {
+    for (const fence of ["~~~", "```"]) {
+      const text = [fence, "<t3-thread://v2/local/t>", fence].join(eol);
+      expect(threadLinkContextReferences(text, [], () => "Task")).toEqual({
+        text,
+        records: [],
+      });
+      const pasted = threadLinkContextReferences(
+        `${text}${eol}<t3-thread://v2/local/after>`,
+        [],
+        () => "Task",
+      );
+      expect(pasted).toEqual({
+        text: `${text}${eol}${reference("local", "after", "Task")}`,
+        records: [threadContextRecord(thread("local", "after"), "Task")],
+      });
+    }
   });
 
   it("keeps links it may not chip, v1 links, and links in code as written", () => {

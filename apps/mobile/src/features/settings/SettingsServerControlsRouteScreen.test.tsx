@@ -42,11 +42,12 @@ vi.mock("@effect/atom-react", () => ({
 }));
 vi.mock("../../state/preferences", () => ({
   mobilePreferencesAtom: {},
-  updateMobilePreferencesAtom: {},
+  saveMobilePreferences: {},
 }));
 vi.mock("./components/AutoSettleDaysField", () => ({ AutoSettleDaysField: () => null }));
-vi.mock("./components/SourceControlSignInSection", () => ({
-  SourceControlSignInSection: () => null,
+vi.mock("./components/IssueTrackerSection", () => ({ IssueTrackerSection: () => null }));
+vi.mock("./components/SourceControlProvidersSection", () => ({
+  SourceControlProvidersSection: () => null,
 }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock("@react-navigation/native", () => ({ useNavigation: () => ({}) }));
@@ -201,6 +202,22 @@ describe("SettingsServerControlsRouteScreen", () => {
       input: {
         patch: { branchNamingMode: "custom", branchNameInstructions: "Use issue IDs." },
       },
+    });
+  });
+
+  it("lets users turn off holding phone alerts on the selected environment", async () => {
+    act(() => root.render(<SettingsThreadsRouteScreen />));
+
+    const holdAlerts = [...container.querySelectorAll<HTMLButtonElement>('[role="switch"]')].find(
+      (button) => button.textContent === "Hold phone alerts while I'm using this computer",
+    );
+    expect(holdAlerts?.getAttribute("aria-checked")).toBe("true");
+
+    await act(async () => holdAlerts!.click());
+
+    expect(mocks.updateSettings).toHaveBeenCalledExactlyOnceWith({
+      environmentId: "local",
+      input: { patch: { holdPhoneAlertsWhilePresent: false } },
     });
   });
 

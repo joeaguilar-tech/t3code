@@ -93,8 +93,8 @@ it("adds a deferred agent pane to a sidebar group and rejects another pane when 
   const targetRow = screen.getByRole("button", { name: /^Thread placement-new\b/ });
   const answer = (thread: typeof target) => screen.getByText(`Answer 0 for ${thread.id}.`);
   const modifier = isMacPlatform(navigator.platform) ? "Meta" : "Control";
-  await userEvent.click(existingRow, { modifiers: [modifier] });
   await userEvent.click(anchorRow, { modifiers: [modifier] });
+  await userEvent.click(existingRow, { modifiers: [modifier] });
   await userEvent.click(anchorRow, { button: "right" });
   await userEvent.click(
     page.getByRole("menu", { name: "Context menu" }).getByRole("menuitem", {

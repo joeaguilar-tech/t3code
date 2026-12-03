@@ -35,7 +35,6 @@ import {
   dispatchedCommands,
   ENVIRONMENT_ID,
   installFakeEnvironment,
-  runningRun,
   threadWithHistory,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
@@ -351,10 +350,12 @@ it("admits panes against the destination's actual inline width and retains an in
 it("keeps an entered composer's caret while cycling with the focused drawer context", async () => {
   using _styles = installPaneLayoutStyles();
   const first = threadWithHistory("focus-first", 1);
-  const secondHistory = threadWithHistory("focus-second", 1);
+  const secondHistory = threadWithHistory("focus-second", 2);
   const second = {
     ...secondHistory,
-    runs: [...secondHistory.runs, runningRun(secondHistory.id, "focus-running", 2, "focus-user")],
+    runs: secondHistory.runs.map((run) =>
+      run.ordinal === 2 ? { ...run, status: "running" as const, completedAt: null } : run,
+    ),
   };
   using _environment = installFakeEnvironment([first, second], {
     keybindings: mergeWithDefaultKeybindings(

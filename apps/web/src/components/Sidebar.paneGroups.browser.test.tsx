@@ -77,8 +77,8 @@ it.each(["thread", "home"])(
     const secondRow = screen.getByRole("button", { name: /^Thread pane-second\b/ });
     const ungroupedRow = screen.getByRole("button", { name: /^Thread pane-ungrouped\b/ });
     const modifier = isMacPlatform(navigator.platform) ? "Meta" : "Control";
-    await userEvent.click(secondRow, { modifiers: [modifier] });
     await userEvent.click(firstRow, { modifiers: [modifier] });
+    await userEvent.click(secondRow, { modifiers: [modifier] });
     await userEvent.click(firstRow, { button: "right" });
 
     const menu = page.getByRole("menu", { name: "Context menu" });

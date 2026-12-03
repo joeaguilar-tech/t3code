@@ -38,6 +38,8 @@ export type SidebarEnvironmentKeybindingCommand =
 
 // Fork-only: keep these defaults out of the shared user configuration file.
 export const isForkOnlyKeybindingCommand = (command: string): boolean =>
+  command === "threadPane.focusNext" ||
+  command === "threadPane.focusPrevious" ||
   SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS.some((candidate) => candidate === command);
 
 export const MODEL_PICKER_JUMP_KEYBINDING_COMMANDS = [
@@ -89,6 +91,8 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "terminal.splitVertical",
   "terminal.new",
   "terminal.close",
+  "terminal.previous",
+  "terminal.next",
   "rightPanel.toggle",
   "rightPanel.new",
   "threadPanel.toggle",

@@ -1,4 +1,5 @@
 import {
+  isForkOnlyKeybindingCommand,
   type KeybindingRule,
   type KeybindingShortcut,
   type KeybindingWhenNode,
@@ -21,6 +22,7 @@ export {
   shortcutKeyFromEvent,
   type ShortcutEventLike,
   type ShortcutModifierStateLike,
+  type ShortcutKeyboardLayoutMap,
 } from "./keybindingMatching.ts";
 
 export const US_SHIFTED_TO_UNSHIFTED_KEYS: ReadonlyMap<string, string> = new Map([
@@ -56,6 +58,13 @@ type WhenToken =
   | { type: "rparen" };
 
 export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
+  ...SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS.map((command, index) => ({
+    key: `ctrl+shift+${index}`,
+    command,
+    when: "!usagePageOpen",
+  })),
+  { key: "mod+`", command: "threadPane.focusNext" },
+  { key: "mod+shift+`", command: "threadPane.focusPrevious" },
   { key: "mod+b", command: "sidebar.toggle" },
   { key: "f6", command: "workspace.focusNext" },
   { key: "shift+f6", command: "workspace.focusPrevious" },
@@ -73,6 +82,8 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+shift+d", command: "composer.dictation", when: "!terminalFocus" },
   { key: "mod+n", command: "terminal.new", when: "terminalFocus" },
   { key: "mod+w", command: "terminal.close", when: "terminalFocus" },
+  { key: "ctrl+alt+[", command: "terminal.previous", when: "terminalFocus && !isMac" },
+  { key: "ctrl+alt+]", command: "terminal.next", when: "terminalFocus && !isMac" },
   { key: "mod+w", command: "rightPanel.close", when: "!terminalFocus" },
   { key: "mod+shift+t", command: "view.reopenClosed" },
   { key: "mod+d", command: "diff.toggle", when: "!terminalFocus" },
@@ -128,8 +139,8 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+o", command: "editor.openFavorite" },
   { key: "mod+shift+[", command: "thread.previous" },
   { key: "mod+shift+]", command: "thread.next" },
-  { key: "mod+`", command: "threadPane.focusNext" },
-  { key: "mod+shift+`", command: "threadPane.focusPrevious" },
+  { key: "cmd+shift+[", command: "terminal.previous", when: "terminalFocus && isMac" },
+  { key: "cmd+shift+]", command: "terminal.next", when: "terminalFocus && isMac" },
   { key: "mod+shift+c", command: "thread.copyReference", when: "!terminalFocus" },
   { key: "mod+shift+s", command: "thread.settle", when: "!terminalFocus" },
   { key: "mod+shift+p", command: "thread.pin", when: "!terminalFocus" },
@@ -143,11 +154,6 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
     key: `mod+${index + 1}`,
     command,
     when: "modelPickerOpen && isDesktop",
-  })),
-  ...SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS.map((command, index) => ({
-    key: `ctrl+shift+${index}`,
-    command,
-    when: "!usagePageOpen",
   })),
   { key: "c", command: "usage.cost", when: "usagePageOpen" },
   { key: "t", command: "usage.tokens", when: "usagePageOpen" },
@@ -175,8 +181,10 @@ export function parseKeybindingShortcut(value: string): KeybindingShortcut | nul
     trailingEmptyCount += 1;
     tokens.pop();
   }
-  if (trailingEmptyCount > 0) {
+  if (trailingEmptyCount === 2) {
     tokens.push("+");
+  } else if (trailingEmptyCount !== 0) {
+    return null;
   }
   if (tokens.some((token) => token.length === 0)) {
     return null;
@@ -397,15 +405,22 @@ export function compileResolvedKeybindingsConfig(
 
 export const DEFAULT_RESOLVED_KEYBINDINGS = compileResolvedKeybindingsConfig(DEFAULT_KEYBINDINGS);
 
-export function mergeWithDefaultKeybindings(
+const UPSTREAM_RESOLVED_DEFAULTS = DEFAULT_RESOLVED_KEYBINDINGS.filter(
+  (binding) => !isForkOnlyKeybindingCommand(binding.command),
+);
+const ENVIRONMENT_RESOLVED_DEFAULTS = DEFAULT_RESOLVED_KEYBINDINGS.filter((binding) =>
+  isForkOnlyKeybindingCommand(binding.command),
+);
+
+function mergeWithUpstreamDefaultKeybindings(
   custom: ResolvedKeybindingsConfig,
 ): ResolvedKeybindingsConfig {
   if (custom.length === 0) {
-    return [...DEFAULT_RESOLVED_KEYBINDINGS];
+    return [...UPSTREAM_RESOLVED_DEFAULTS];
   }
 
   const overriddenCommands = new Set(custom.map((binding) => binding.command));
-  const retainedDefaults = DEFAULT_RESOLVED_KEYBINDINGS.filter(
+  const retainedDefaults = UPSTREAM_RESOLVED_DEFAULTS.filter(
     (binding) => !overriddenCommands.has(binding.command),
   );
   const merged = [...retainedDefaults, ...custom];
@@ -415,4 +430,18 @@ export function mergeWithDefaultKeybindings(
   }
 
   return merged.slice(-MAX_KEYBINDINGS_COUNT);
+}
+
+export function mergeWithDefaultKeybindings(
+  custom: ResolvedKeybindingsConfig,
+): ResolvedKeybindingsConfig {
+  const resolved = mergeWithUpstreamDefaultKeybindings(custom);
+  const remaining = MAX_KEYBINDINGS_COUNT - resolved.length;
+  if (remaining === 0) return resolved;
+
+  const environmentDefaults = ENVIRONMENT_RESOLVED_DEFAULTS.filter(
+    (binding) => !custom.some((rule) => rule.command === binding.command),
+  ).slice(0, remaining);
+  // Shortcut matching searches from the end, so saved rules win a shared chord.
+  return [...environmentDefaults, ...resolved];
 }

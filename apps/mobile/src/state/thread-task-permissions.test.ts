@@ -1,14 +1,19 @@
 import {
   AuthOrchestrationOperateScope,
+  CommandId,
   DEFAULT_SERVER_SETTINGS,
+  EnvironmentId,
   MessageId,
+  OrchestrationV2DispatchCommandError,
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
   RunId,
   RuntimeRequestId,
+  ThreadId,
   TurnItemId,
   type ModelSelection,
+  type OrchestrationMessageContext,
   type OrchestrationV2ThreadProjection,
   type RuntimeMode,
   type ServerConfig,
@@ -19,8 +24,17 @@ import {
 } from "../../../../packages/client-runtime/src/state/orchestrationV2TestFixtures";
 import type { DraftComposerImageAttachment } from "../lib/composerImages";
 import type { PendingThreadRequests } from "@t3tools/client-runtime/state/thread-requests";
-import { sendApprovalFeedback } from "@t3tools/client-runtime/state/thread-requests";
-import { DateTime } from "effect";
+import {
+  makeThreadRequestsResolvedAnnouncer,
+  sendApprovalFeedback,
+} from "@t3tools/client-runtime/state/thread-requests";
+import {
+  VOICE_MODE_LISTEN_WINDOW_MS,
+  VOICE_MODE_SEND_FAILED_PHRASE,
+  VoiceModeController,
+  type VoiceModeMicrophone,
+} from "@t3tools/client-runtime/voice-input";
+import { Cause, DateTime } from "effect";
 import { AsyncResult, type Atom } from "effect/reactivity";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -30,6 +44,7 @@ const state = vi.hoisted(() => ({
   draft: {
     text: "Keep my draft",
     attachments: [] as DraftComposerImageAttachment[],
+    context: undefined as OrchestrationMessageContext | undefined,
     modelSelection: undefined as ModelSelection | undefined,
     runtimeMode: undefined as RuntimeMode | undefined,
   },
@@ -37,11 +52,21 @@ const state = vi.hoisted(() => ({
   projection: null as OrchestrationV2ThreadProjection | null,
   pendingRequests: { approvals: [], userInputs: [] } as PendingThreadRequests,
   enqueue: vi.fn(async () => undefined),
+  startTurn: vi.fn(),
+  followUpBehavior: "steer" as "steer" | "queue",
+  canPromoteToSteer: false,
   freshPending: false,
   compactModel: null as string | null,
   compactDueAt: "",
   setFreshPending: vi.fn(),
   clearDraft: vi.fn(),
+  appendAttachments: vi.fn(),
+  mergeDraft: vi.fn(),
+  fileHolds: [] as string[],
+  questionDrafts: {} as Record<
+    string,
+    { text: string; attachments: DraftComposerImageAttachment[] }
+  >,
   approve: vi.fn(),
   answer: vi.fn(),
   feedback: vi.fn(),
@@ -61,7 +86,7 @@ const state = vi.hoisted(() => ({
     modelSelection: { instanceId: "codex", model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
-    runtime: null,
+    runtime: null as { status: string; activeRunId: string } | null,
     latestRun: null as unknown,
   },
 }));
@@ -78,6 +103,15 @@ vi.mock("react", () => ({
   ],
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
+vi.mock("gt-react-native", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react-native")>();
+  return {
+    ...gt,
+    useGT: () => gt.mFallback,
+    useLocale: () => "en",
+    useMessages: () => gt.mFallback,
+  };
+});
 vi.mock("@t3tools/client-runtime/state/context-window", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@t3tools/client-runtime/state/context-window")>()),
   compactBeforeSendTokens: (input: { readonly selection: ModelSelection; readonly now: string }) =>
@@ -86,20 +120,54 @@ vi.mock("@t3tools/client-runtime/state/context-window", async (importOriginal) =
       : null,
 }));
 vi.mock("../lib/clock", () => ({ useNowMinuteMs: () => 0 }));
-vi.mock("../lib/attachmentUpload", () => ({ prepareTurnAttachments: vi.fn() }));
+vi.mock("../lib/attachmentUpload", async () => {
+  const { Effect } = await import("effect");
+  return {
+    prepareTurnAttachments: vi.fn(
+      (input: { readonly attachments: ReadonlyArray<{ readonly id: string }> }) =>
+        Effect.succeed({
+          status: "ready",
+          attachments: input.attachments.map((attachment) => ({
+            type: "image",
+            id: `uploaded-${attachment.id}`,
+            name: "shot.png",
+            mimeType: "image/png",
+            sizeBytes: 1,
+          })),
+        }),
+    ),
+  };
+});
 vi.mock("../lib/uuid", () => ({ uuidv4: () => "uuid" }));
+vi.mock("../lib/composerAttachmentPreviewRetention", () => ({
+  retainComposerAttachmentFileForPreview: (attachment: { readonly fileUri: string }) => {
+    state.fileHolds.push(attachment.fileUri);
+    return () => {
+      state.fileHolds.splice(state.fileHolds.indexOf(attachment.fileUri), 1);
+    };
+  },
+}));
 vi.mock("./queued-run-edit", () => ({
   useQueuedRunEdit: () => null,
   getQueuedRunEdit: () => null,
 }));
 vi.mock("./preferences", async () => {
   const { Atom, AsyncResult } = await import("effect/reactivity");
-  return { mobilePreferencesAtom: Atom.make(AsyncResult.success({})) };
+  return {
+    mobilePreferencesAtom: Atom.make(
+      AsyncResult.success({ followUpBehavior: "steer" as "steer" | "queue" }),
+    ),
+  };
 });
 vi.mock("react-native", () => ({ Alert: { alert: vi.fn() } }));
 vi.mock("@effect/atom-react", async () => {
   const { appAtomRegistry } = await import("./atom-registry");
-  return { useAtomValue: <A>(atom: Atom.Atom<A>) => appAtomRegistry.get(atom) };
+  return {
+    useAtomValue: <A>(atom: Atom.Atom<A>) =>
+      atom === mobilePreferencesAtom
+        ? (AsyncResult.success({ followUpBehavior: state.followUpBehavior }) as A)
+        : appAtomRegistry.get(atom),
+  };
 });
 vi.mock("./entities", () => ({ useServerConfigs: () => new Map() }));
 vi.mock("./session", () => ({
@@ -110,6 +178,7 @@ vi.mock("./use-thread-selection", () => ({
   useThreadSelection: () => ({
     selectedThread: state.thread,
     selectedThreadCreation: null,
+    selectedThreadDetailRef: state.canPromoteToSteer ? state.thread : undefined,
     selectedEnvironmentRuntime: {
       connectionState: state.connectionState,
       serverConfig: state.serverConfig,
@@ -127,7 +196,7 @@ vi.mock("./threads", async () => {
   const { Atom } = await import("effect/reactivity");
   return {
     environmentThreadDetails: {
-      queueWorkflowAtom: () => Atom.make(null),
+      queueWorkflowAtom: () => Atom.make({ canPromoteToSteer: state.canPromoteToSteer }),
       checkpointSummariesAtom: () => Atom.make([]),
       sequenceAtom: () => Atom.make(0),
       pendingRequestsAtom: () => Atom.make(state.pendingRequests),
@@ -136,12 +205,13 @@ vi.mock("./threads", async () => {
       respondToApproval: state.approve,
       respondToUserInput: state.answer,
       uploadFeedback: state.feedback,
+      startTurn: state.startTurn,
     },
   };
 });
 vi.mock("./use-thread-outbox", async () => {
   const { Atom } = await import("effect/reactivity");
-  return { dispatchingQueuedMessageIdAtom: Atom.make(null), useThreadOutboxMessages: () => ({}) };
+  return { dispatchingQueuedMessageIdsAtom: Atom.make({}), useThreadOutboxMessages: () => ({}) };
 });
 vi.mock("./thread-outbox", () => ({ enqueueThreadOutboxMessage: state.enqueue }));
 vi.mock("./composer-attachment-uploads", async () => {
@@ -150,6 +220,7 @@ vi.mock("./composer-attachment-uploads", async () => {
     composerAttachmentUploadsAtom: Atom.make({}),
     composerAttachmentUploadBlockReason: () => null,
     composerAttachmentsStillUploading: () => false,
+    uploadComposerAttachmentShared: vi.fn(),
   };
 });
 vi.mock("./use-composer-drafts", async () => {
@@ -168,16 +239,18 @@ vi.mock("./use-composer-drafts", async () => {
     updateComposerDraftSettings: state.updateSettings,
     ensureComposerDraftsLoaded: () => {},
     scheduleUnusedComposerAttachmentCleanup: () => {},
-    appendComposerDraftAttachments: vi.fn(),
+    appendComposerDraftAttachments: state.appendAttachments,
     appendComposerDraftText: vi.fn(),
-    mergeComposerDraftContent: vi.fn(),
+    mergeComposerDraftContent: state.mergeDraft,
     removeComposerDraftAttachment: vi.fn(),
     useComposerDraft: () => state.draft,
     useComposerDraftSettings: () => state.draft,
-    questionAttachmentDraftsAtom: () => Atom.make({}),
+    questionAttachmentDraftsAtom: () => Atom.make(state.questionDrafts),
   };
 });
 vi.mock("../lib/composerImages", () => ({
+  isFileBackedComposerAttachment: (attachment: { readonly fileUri?: string }) =>
+    attachment.fileUri !== undefined,
   convertPastedImagesToAttachments: vi.fn(),
   pickComposerFiles: vi.fn(),
   pickComposerMedia: vi.fn(),
@@ -193,8 +266,12 @@ vi.mock("../lib/copyTextWithHaptic", () => ({ copyTextWithHaptic: vi.fn() }));
 vi.mock("./use-remote-environment-registry", () => ({ setPendingConnectionError: vi.fn() }));
 
 import { Alert } from "react-native";
+import { mobilePreferencesAtom } from "./preferences";
 import { useThreadComposerState } from "./use-thread-composer-state";
 import { useSelectedThreadRequests } from "./use-selected-thread-requests";
+import { questionAttachmentDraftKey } from "./question-attachments";
+import { startQuestionImagePreparation } from "./question-attachment-preparation";
+import { abortComposerDraftOperations } from "./composerDraftOperations";
 
 const NO_SIDE_CHATS = { startSideChat: async () => false };
 
@@ -204,13 +281,18 @@ beforeEach(() => {
   state.draft = {
     text: "Keep my draft",
     attachments: [],
+    context: undefined,
     modelSelection: undefined,
     runtimeMode: undefined,
   };
   state.freshPending = false;
+  state.questionDrafts = {};
   state.compactModel = null;
   state.compactDueAt = "";
   state.thread.latestRun = null;
+  state.thread.runtime = null;
+  state.canPromoteToSteer = false;
+  state.followUpBehavior = "steer";
   state.projection = null;
   state.serverConfig = {
     providers: [{ instanceId: "codex", driver: "codex", enabled: true }],
@@ -231,6 +313,168 @@ beforeEach(() => {
   state.approve.mockResolvedValue(AsyncResult.success(undefined));
   state.answer.mockResolvedValue(AsyncResult.success(undefined));
   state.feedback.mockResolvedValue(AsyncResult.success({ feedbackId: "feedback" }));
+});
+
+describe("spoken composer sends", () => {
+  it.each([
+    { scenario: "Stop reached the run", rejection: "stopping", retryFails: false, queue: false },
+    {
+      scenario: "Stop reached the run and the retry fails",
+      rejection: "stopping",
+      retryFails: true,
+      queue: false,
+    },
+    {
+      scenario: "the target has no root node",
+      rejection: "other",
+      retryFails: false,
+      queue: false,
+    },
+    { scenario: "the socket is lost", rejection: "socket", retryFails: false, queue: false },
+    { scenario: "follow-ups are queued", rejection: null, retryFails: false, queue: true },
+    {
+      scenario: "a queued follow-up fails to save",
+      rejection: "outbox",
+      retryFails: false,
+      queue: true,
+    },
+  ])("handles follow-ups when $scenario", async ({ rejection, retryFails, queue }) => {
+    state.grantedEnvironments.add("secondary");
+    state.pendingRequests = { approvals: [], userInputs: [] };
+    state.thread.runtime = { status: "running", activeRunId: "run" };
+    state.canPromoteToSteer = true;
+    state.followUpBehavior = queue ? "queue" : "steer";
+    const retries = rejection === "stopping";
+    const sendFails =
+      retryFails || rejection === "other" || rejection === "socket" || rejection === "outbox";
+    if (rejection === "outbox") {
+      state.enqueue.mockRejectedValueOnce(new Error("disk full"));
+    } else if (rejection === "socket") {
+      state.startTurn.mockResolvedValueOnce(
+        AsyncResult.failure(Cause.fail(new Error("socket closed"))),
+      );
+    } else if (rejection !== null) {
+      const detail = retries
+        ? "Target run run is stopping and cannot be steered."
+        : "Target run run has no root node.";
+      state.startTurn.mockResolvedValueOnce(
+        AsyncResult.failure(
+          Cause.fail(
+            new OrchestrationV2DispatchCommandError({
+              commandId: CommandId.make("command"),
+              commandType: "message.dispatch",
+              message: detail,
+              detail,
+            }),
+          ),
+        ),
+      );
+      if (retries) {
+        state.startTurn.mockResolvedValueOnce(
+          retryFails
+            ? AsyncResult.failure(Cause.fail(new Error("Send failed")))
+            : AsyncResult.success({ sequence: 1 }),
+        );
+      }
+    }
+
+    const { sendSpokenMessage } = useThreadComposerState(NO_SIDE_CHATS);
+    let receive: Parameters<VoiceModeMicrophone["open"]>[0] | undefined;
+    let capturing = false;
+    let speaking = false;
+    const timers = new Set<number>();
+    const speak = vi.fn(async (_text: string) => {
+      speaking = true;
+      checkMicrophone();
+      await Promise.resolve();
+      speaking = false;
+    });
+    const close = () => {
+      capturing = false;
+    };
+    const controller = new VoiceModeController({
+      microphone: {
+        open(callback) {
+          expect(speaking).toBe(false);
+          capturing = true;
+          receive = callback;
+        },
+        finish: close,
+        cancel: close,
+      },
+      speech: { speak, stopSpeaking: vi.fn() },
+      sendSpokenMessage,
+      timer: {
+        schedule(delay) {
+          timers.add(delay);
+          return () => timers.delete(delay);
+        },
+      },
+      toSpeech: (text) => text,
+    });
+    function checkMicrophone() {
+      const snapshot = controller.currentState;
+      expect(snapshot.microphoneOpen).toBe(capturing);
+      if (capturing) {
+        expect(speaking).toBe(false);
+        expect(snapshot.manuallyMuted).toBe(false);
+        expect(timers.has(VOICE_MODE_LISTEN_WINDOW_MS)).toBe(true);
+      }
+    }
+    controller.subscribe(checkMicrophone);
+    controller.start();
+    checkMicrophone();
+    await controller.handleRunEvent({ type: "running" });
+    checkMicrophone();
+    controller.cancelTurn();
+    checkMicrophone();
+    expect(receive).toBeDefined();
+    close();
+    const sending = receive?.("spoken follow-up");
+    checkMicrophone();
+    await sending;
+    checkMicrophone();
+
+    if (queue) {
+      expect(state.startTurn).not.toHaveBeenCalled();
+      expect(state.enqueue).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ dispatchMode: "queue" }),
+      );
+    } else {
+      expect(state.enqueue).not.toHaveBeenCalled();
+      expect(state.startTurn.mock.calls.map(([request]) => request.input.dispatchMode)).toEqual(
+        retries ? ["steer", "start"] : ["steer"],
+      );
+      if (retries) {
+        expect(state.startTurn.mock.calls[1]?.[0].input.commandId).not.toBe(
+          state.startTurn.mock.calls[0]?.[0].input.commandId,
+        );
+        expect(state.startTurn.mock.calls[1]?.[0].input.message).toEqual(
+          state.startTurn.mock.calls[0]?.[0].input.message,
+        );
+      }
+    }
+    await controller.handleRunEvent({
+      type: "finished",
+      finalMessage: "Reply",
+      handledMessageIds: ["message"],
+    });
+    checkMicrophone();
+    expect(speak).toHaveBeenCalledExactlyOnceWith(
+      sendFails ? VOICE_MODE_SEND_FAILED_PHRASE : "Reply",
+    );
+    if (sendFails) {
+      expect(state.mergeDraft).toHaveBeenCalledExactlyOnceWith(
+        expect.any(String),
+        expect.objectContaining({ text: "spoken follow-up", attachments: [] }),
+      );
+    } else {
+      expect(state.mergeDraft).not.toHaveBeenCalled();
+    }
+    for (const [request] of state.startTurn.mock.calls) {
+      expect(request.input.resendAfterSocketLoss).toBe(false);
+    }
+  });
 });
 
 describe("mobile task permissions", () => {
@@ -410,25 +654,72 @@ describe("mobile task permissions", () => {
     expect(await composer.onSendMessage()).toBeNull();
     expect(startSideChat).toHaveBeenCalledExactlyOnceWith(
       { environmentId: "secondary", threadId: "thread" },
-      "why does this fail?",
+      { text: "why does this fail?", attachments: [], titleSeed: "why does this fail?" },
       { runtimeMode: "approval-required", modelSelection: selection },
     );
     expect(state.enqueue).not.toHaveBeenCalled();
     expect(state.clearDraft).toHaveBeenCalled();
 
-    // An attachment added while the side chat starts stays in the draft.
+    // Attachments and context go to the side chat, bound to their uploaded ids.
     vi.clearAllMocks();
-    startSideChat.mockImplementationOnce(async () => {
-      state.draft = {
-        ...state.draft,
-        attachments: [{ id: "added" } as DraftComposerImageAttachment],
-      };
-      return true;
-    });
-    state.draft = { ...state.draft, text: "/side again?", attachments: [] };
+    const imageRecord = {
+      version: 1,
+      kind: "image",
+      contextId: "image-shot",
+      label: "shot.png",
+      attachmentId: "shot",
+      name: "shot.png",
+      mimeType: "image/png",
+      sizeBytes: 1,
+    } as OrchestrationMessageContext["records"][number];
+    state.draft = {
+      ...state.draft,
+      text: "/side what is this?",
+      attachments: [
+        { id: "shot", type: "image", name: "shot.png" } as DraftComposerImageAttachment,
+      ],
+      context: { version: 1, records: [imageRecord] },
+    };
     expect(await useThreadComposerState({ startSideChat }).onSendMessage()).toBeNull();
-    expect(startSideChat).toHaveBeenCalledOnce();
-    expect(state.clearDraft).not.toHaveBeenCalled();
+    expect(startSideChat).toHaveBeenCalledExactlyOnceWith(
+      { environmentId: "secondary", threadId: "thread" },
+      expect.objectContaining({
+        text: "what is this?",
+        attachments: [expect.objectContaining({ id: "uploaded-shot" })],
+        context: { version: 1, records: [{ ...imageRecord, attachmentId: "uploaded-shot" }] },
+      }),
+      expect.anything(),
+    );
+    expect(state.clearDraft).toHaveBeenCalled();
+    state.draft = { ...state.draft, context: undefined };
+
+    // A failed start restores the draft: text first, since the merge caps attachments, then
+    // the uncapped attachments. The local file stays on disk meanwhile, and no send runs from
+    // the half-restored draft.
+    vi.clearAllMocks();
+    let heldDuringStart: string[] = [];
+    startSideChat.mockImplementationOnce(async () => {
+      heldDuringStart = [...state.fileHolds];
+      return false;
+    });
+    const shot = { id: "shot", fileUri: "file:///shot.png" } as DraftComposerImageAttachment;
+    const sent = { ...state.draft, attachments: [shot] };
+    state.draft = sent;
+    const restoring = useThreadComposerState({ startSideChat });
+    const restoreOrder: string[] = [];
+    state.mergeDraft.mockImplementationOnce(async (_key, content) => {
+      state.draft = { ...sent, text: "new text" };
+      await restoring.onSendMessage();
+      restoreOrder.push(`merge ${content.text}`);
+    });
+    state.appendAttachments.mockImplementationOnce((_key, attachments, options) =>
+      restoreOrder.push(`append ${attachments.length} restore=${options.restore}`),
+    );
+    expect(await restoring.onSendMessage()).toBeNull();
+    expect(restoreOrder).toEqual(["merge /side what is this?", "append 1 restore=true"]);
+    expect(state.enqueue).not.toHaveBeenCalled();
+    expect(heldDuringStart).toEqual(["file:///shot.png"]);
+    expect(state.fileHolds).toEqual([]);
     // A model the send would refuse does not start a side chat either.
     vi.clearAllMocks();
     state.serverConfig = {
@@ -457,6 +748,38 @@ describe("mobile task permissions", () => {
         text: "Keep my draft",
       }),
     );
+  });
+
+  it("queues a goal command with the thread's settings and leaves the draft alone", async () => {
+    state.grantedEnvironments.add("secondary");
+    state.draft.modelSelection = {
+      instanceId: ProviderInstanceId.make("claudeAgent"),
+      model: "claude-sonnet-5-5",
+    };
+    Object.assign(state.draft, { runtimeMode: "approval-required" });
+    const composer = useThreadComposerState(NO_SIDE_CHATS);
+    expect(await composer.onSendCommand("/goal clear")).toBe("message");
+    expect(state.enqueue).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        environmentId: "secondary",
+        threadId: "thread",
+        text: "/goal clear",
+        restoreToDraft: false,
+        attachments: [],
+        modelSelection: state.thread.modelSelection,
+        runtimeMode: state.thread.runtimeMode,
+      }),
+    );
+    expect(state.clearDraft).not.toHaveBeenCalled();
+    expect(state.draft.text).toBe("Keep my draft");
+  });
+
+  it("rechecks the operate grant before queueing a command", async () => {
+    state.grantedEnvironments.add("secondary");
+    const composer = useThreadComposerState(NO_SIDE_CHATS);
+    state.grantedEnvironments.delete("secondary");
+    expect(await composer.onSendCommand("/goal clear")).toBeNull();
+    expect(state.enqueue).not.toHaveBeenCalled();
   });
 
   it("rechecks the target environment before an approval response", async () => {
@@ -505,6 +828,56 @@ describe("mobile task permissions", () => {
     });
   });
 });
+
+it.each(["cancelled", "expired"] as const)(
+  "returns unsent attachments to the thread composer when a question is %s",
+  (status) => {
+    const environmentId = EnvironmentId.make("secondary");
+    const threadId = ThreadId.make("thread");
+    const unanswered = RuntimeRequestId.make("input");
+    const answered = RuntimeRequestId.make("input-other");
+    const questionKey = questionAttachmentDraftKey(environmentId, threadId, unanswered, "language");
+    const preparing = startQuestionImagePreparation(questionKey);
+    const preparingAnswered = startQuestionImagePreparation(
+      questionAttachmentDraftKey(environmentId, threadId, answered, "language"),
+    );
+    using _preparations = {
+      [Symbol.dispose]: () => {
+        preparing.finish();
+        preparingAnswered.finish();
+      },
+    };
+    const notes = {
+      id: "notes",
+      type: "file",
+      name: "notes.txt",
+      mimeType: "text/plain",
+      sizeBytes: 5,
+    } as unknown as DraftComposerImageAttachment;
+    state.questionDrafts = {
+      [questionKey]: {
+        text: "",
+        attachments: [notes],
+      },
+    };
+    makeThreadRequestsResolvedAnnouncer(
+      environmentId,
+      threadId,
+    )([
+      { id: unanswered, status },
+      { id: answered, status: "resolved" },
+    ]);
+    expect(state.appendAttachments).toHaveBeenCalledWith(
+      "secondary:thread",
+      [notes],
+      expect.objectContaining({ appendReference: true }),
+    );
+    expect(preparing.destination()).toBe("secondary:thread");
+    expect(preparingAnswered.destination()).toBeNull();
+    abortComposerDraftOperations("secondary:thread");
+    expect(preparing.destination()).toBeNull();
+  },
+);
 
 describe("mobile handoff preview and submission", () => {
   it("follows project enablement and provider availability for the selected destination", async () => {

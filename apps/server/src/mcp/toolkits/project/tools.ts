@@ -8,6 +8,7 @@ import {
   EnvironmentId,
   RunId,
   OrchestrationV2DelegatedFrom,
+  OrchestrationV2WorkflowOrigin,
   OrchestrationV2RunStatus,
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
   RuntimeMode,
@@ -48,6 +49,7 @@ const shared = {
     McpInvocationContext.McpInvocationContext,
     ThreadManagementService.ThreadManagementService,
     ProjectService.ProjectService,
+    ServerSettings.ServerSettingsService,
     SecureRandom.SecureRandom,
   ],
 };
@@ -155,6 +157,7 @@ const ThreadLaunchParameters = Schema.Struct({
     }),
   ),
   title: TrimmedNonEmptyString,
+  generateTitle: Schema.optional(Schema.Boolean),
   modelSelection: Schema.optional(ModelSelection),
   runtimeMode: Schema.optional(RuntimeMode),
   interactionMode: Schema.optional(ProviderInteractionMode),
@@ -170,6 +173,11 @@ const ThreadLaunchParameters = Schema.Struct({
     }),
   ),
   attachments: Schema.optional(Schema.Array(McpAttachmentInput).check(Schema.isMaxLength(8))),
+  outputSchema: Schema.optional(
+    Schema.Record(Schema.String, Schema.Json).annotate({
+      description: "As in `t3_thread_send`. Needs `message`.",
+    }),
+  ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
   placement: Schema.optional(
     Schema.Literal("another_pane").annotate({
@@ -179,6 +187,8 @@ const ThreadLaunchParameters = Schema.Struct({
   ),
   /** Set by a linked environment launching its agent's delegated task here; ignored otherwise. */
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+  /** Set by a linked environment whose workflow run this thread is a step of; ignored otherwise. */
+  workflowRun: Schema.optional(OrchestrationV2WorkflowOrigin),
 });
 const ThreadLaunchResult = Schema.Struct({
   threadId: ThreadId,
@@ -197,7 +207,6 @@ const threadLaunchDependencies = [
   GitVcsDriver.GitVcsDriver,
   FileSystem.FileSystem,
   ServerConfig.ServerConfig,
-  ServerSettings.ServerSettingsService,
   ProviderRegistry.ProviderRegistry,
   DocumentText.DocumentText,
   Digest.Digest,
