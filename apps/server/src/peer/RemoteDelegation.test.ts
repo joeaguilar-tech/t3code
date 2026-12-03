@@ -1,3 +1,4 @@
+import * as PanePlacement from "../panePlacement/PanePlacement.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import { NodeHttpServer } from "@effect/platform-node";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -718,6 +719,7 @@ const makeLaptop = (
             ),
           ),
           Layer.provideMerge(PeerForwarding.layer),
+          Layer.provide(Layer.mock(PanePlacement.PanePlacement)({})),
           Layer.provide(
             Layer.mock(ProjectService.ProjectService)({
               // A cold enrichment cache: the project itself reports no identity yet.

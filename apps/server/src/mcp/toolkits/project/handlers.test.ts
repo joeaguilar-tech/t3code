@@ -244,7 +244,7 @@ const clientLaunchHarness = (input: {
               }),
               NodeCrypto.layer,
               threads,
-              input.panePlacement ?? Layer.empty,
+              input.panePlacement ?? Layer.mock(PanePlacement)({}),
             ),
           ),
         ),

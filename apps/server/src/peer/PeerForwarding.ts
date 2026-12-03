@@ -121,9 +121,7 @@ const make = Effect.gen(function* () {
   const links = yield* PeerLinks.PeerLinks;
   const crypto = yield* Digest.Digest;
   const threads = yield* ThreadManagement.ThreadManagementService;
-  const panePlacement = Option.getOrUndefined(
-    yield* Effect.serviceOption(PanePlacement.PanePlacement),
-  );
+  const panePlacement = yield* PanePlacement.PanePlacement;
 
   /**
    * The caller's own limits and thread, which travel with every forwarded call: the peer sees only the
