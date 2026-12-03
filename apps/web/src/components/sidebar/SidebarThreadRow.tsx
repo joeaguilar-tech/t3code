@@ -26,7 +26,11 @@ import {
   formatWorkingDurationLabel,
   resolveThreadProviderStack,
 } from "@t3tools/client-runtime/state/models";
-import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import {
+  parseScopedThreadKey,
+  scopeThreadRef,
+  scopedThreadKey,
+} from "@t3tools/client-runtime/environment";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import {
   AuthOrchestrationOperateScope,
@@ -47,6 +51,7 @@ import {
   CircleDashedIcon,
   CircleDotDashedIcon,
   ClockIcon,
+  Columns2Icon,
   GitBranchIcon,
   MessageCircleQuestionIcon,
   PinIcon,
@@ -72,6 +77,7 @@ import { useRightPanelStore } from "../../rightPanelStore";
 import { useOpenPrLink } from "../../lib/openPullRequestLink";
 import { useUiStateStore } from "../../uiStateStore";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
+import { usePaneGroup, type PaneGroup } from "../../paneGroups";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { vcsEnvironment, vcsBranchRevalidation } from "../../state/vcs";
@@ -110,7 +116,7 @@ import {
   ThreadSearchPullRequestNumber,
 } from "../ThreadStatusIndicators";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
-import { useThreadShell } from "../../state/entities";
+import { useQuietThreadShell, useThreadShell } from "../../state/entities";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -235,6 +241,49 @@ function SidebarProviderStack(props: {
   );
 }
 
+const paneGroupColors = [
+  "bg-primary/10 text-primary",
+  "bg-info/10 text-info-foreground",
+  "bg-success/10 text-success-foreground",
+  "bg-warning/10 text-warning-foreground",
+] as const;
+
+function paneGroupLabel(group: PaneGroup): string {
+  return `Pane group ${group.letter}, ${group.members.length} threads`;
+}
+
+function PaneGroupMarker({ group }: { group: PaneGroup }) {
+  const colorIndex =
+    (group.letter.charCodeAt(group.letter.length - 1) - 65) % paneGroupColors.length;
+  return (
+    <span
+      role="img"
+      aria-label={paneGroupLabel(group)}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-2xs font-medium",
+        paneGroupColors[colorIndex],
+      )}
+    >
+      <Columns2Icon aria-hidden className="size-3" />
+      {group.letter}
+    </span>
+  );
+}
+
+function usePaneGroupMemberTitle(threadKey: string) {
+  const ref = parseScopedThreadKey(threadKey);
+  const thread = useQuietThreadShell(ref);
+  return thread?.title ?? ref?.threadId;
+}
+
+function PaneGroupMemberTitle({ threadKey }: { threadKey: string }) {
+  return <li className="truncate">{usePaneGroupMemberTitle(threadKey)}</li>;
+}
+
+function PaneGroupSearchMember({ threadKey }: { threadKey: string }) {
+  return <span>{usePaneGroupMemberTitle(threadKey)}. </span>;
+}
+
 function SidebarThreadTooltip({
   thread,
   project,
@@ -249,6 +298,7 @@ function SidebarThreadTooltip({
   branchMismatch,
   terminalStatus,
   terminalProcessCount,
+  paneGroup,
 }: {
   thread: SidebarThreadSummary;
   project: ProjectFaviconProject | null;
@@ -266,6 +316,7 @@ function SidebarThreadTooltip({
   } | null;
   terminalStatus: TerminalStatusIndicator | null;
   terminalProcessCount: number;
+  paneGroup: PaneGroup | null;
 }) {
   const driverKind = providerEntry?.driverKind ?? null;
   const previousProviderNames = thread.providerInstanceHistory
@@ -284,6 +335,20 @@ function SidebarThreadTooltip({
           ) : null
         }
       >
+        {paneGroup ? (
+          <div className="min-w-0">
+            <div className="font-medium text-foreground">{paneGroupLabel(paneGroup)}</div>
+            <ul>
+              {paneGroup.members
+                .filter(
+                  (key) => key !== scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+                )
+                .map((key) => (
+                  <PaneGroupMemberTitle key={key} threadKey={key} />
+                ))}
+            </ul>
+          </div>
+        ) : null}
         {projectDisplayName ? (
           <div className="flex min-w-0 items-center gap-2">
             {project ? <ProjectFavicon project={project} className="size-3 shrink-0" /> : null}
@@ -675,6 +740,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
   } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
+  const paneGroup = usePaneGroup(threadKey);
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const { leaseLiveStatus, rowRef: leaseRowRef } = useSidebarRowSubscriptionLease(props.isActive);
   const { revealRef } = props;
@@ -853,6 +919,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       branchMismatch={branchMismatch}
       terminalStatus={terminalStatus}
       terminalProcessCount={terminalProcessCount}
+      paneGroup={paneGroup}
     />
   );
 
@@ -1050,7 +1117,8 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
   ) : (
     <span
       className={cn(
-        "min-w-0 flex-1 text-start text-sm transition-opacity motion-reduce:transition-none",
+        "min-w-0 text-start text-sm transition-opacity motion-reduce:transition-none",
+        !paneGroup && "flex-1",
         shouldRecede ? "font-normal" : "font-medium",
         variant !== "slim"
           ? cn(
@@ -1078,6 +1146,15 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       {thread.title}
     </span>
   );
+  const titleWithGroup =
+    paneGroup && !isRenaming ? (
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        {title}
+        <PaneGroupMarker group={paneGroup} />
+      </div>
+    ) : (
+      title
+    );
 
   const prBadgeShape = supportsMultiplePullRequests
     ? resolveThreadPullRequestBadge(thread.pullRequests)
@@ -1281,7 +1358,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                 </span>
               )}
               {draftIndicator}
-              {title}
+              {titleWithGroup}
               {multiline ? titleLineIcons : null}
               {pinIndicator}
               {multiline ? null : terminalStatusIcon}
@@ -1613,7 +1690,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               {props.sweepAction !== null ? dragDestination : null}
             </div>
             <div className="mt-1 flex min-w-0 items-center gap-1.5">
-              {title}
+              {titleWithGroup}
               {isRegeneratingTitle ? (
                 <span role="status" className="sr-only">
                   Regenerating title
@@ -1672,6 +1749,11 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
     isActive: props.isRouteActive,
   });
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
+  const threadKey = scopedThreadKey(threadRef);
+  const paneGroup = usePaneGroup(threadKey);
+  const searchGroup = props.isHighlighted ? paneGroup : null;
+  const prDescriptionId = `${props.resultId}-pr`;
+  const groupDescriptionId = `${props.resultId}-group`;
   // Results only drag out as chat context; the row keeps its own listbox attributes.
   const { listeners: dragListeners, setNodeRef: setDragNodeRef } = useDraggable({
     id: scopedThreadKey(threadRef),
@@ -1751,7 +1833,9 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
               tabIndex={-1}
               aria-selected={props.isHighlighted}
               aria-current={accessibility.current}
-              aria-describedby={`${props.resultId}-pr`}
+              aria-describedby={
+                searchGroup ? `${prDescriptionId} ${groupDescriptionId}` : prDescriptionId
+              }
               aria-label={accessibility.label}
               {...dragListeners}
               onMouseMove={props.onHighlight}
@@ -1788,19 +1872,22 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
           ) : null}
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex min-w-0 items-center gap-2.5">
-              <span
-                className={cn(
-                  "min-w-0 flex-1 truncate",
-                  props.isSettled
-                    ? "font-normal text-secondary-label/70 group-hover/sidebar-row:text-foreground"
-                    : "font-medium text-foreground",
-                  (props.isHighlighted || props.isRouteActive) && "text-foreground",
-                  thread.titleRegeneration != null && "opacity-55",
-                )}
-              >
-                {thread.title}
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span
+                  className={cn(
+                    "min-w-0 truncate",
+                    props.isSettled
+                      ? "font-normal text-secondary-label/70 group-hover/sidebar-row:text-foreground"
+                      : "font-medium text-foreground",
+                    (props.isHighlighted || props.isRouteActive) && "text-foreground",
+                    thread.titleRegeneration != null && "opacity-55",
+                  )}
+                >
+                  {thread.title}
+                </span>
+                {paneGroup ? <PaneGroupMarker group={paneGroup} /> : null}
               </span>
-              <span id={`${props.resultId}-pr`} className="contents">
+              <span id={prDescriptionId} className="contents">
                 <ThreadSearchPullRequestNumber
                   thread={thread}
                   query={props.searchQuery}
@@ -1837,8 +1924,19 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
           branchMismatch={branchMismatch}
           terminalStatus={terminalStatus}
           terminalProcessCount={runningTerminalIds.length}
+          paneGroup={paneGroup}
         />
       </Tooltip>
+      {searchGroup ? (
+        <span id={groupDescriptionId} className="sr-only">
+          {paneGroupLabel(searchGroup)}. Other members.{" "}
+          {searchGroup.members
+            .filter((key) => key !== threadKey)
+            .map((key) => (
+              <PaneGroupSearchMember key={key} threadKey={key} />
+            ))}
+        </span>
+      ) : null}
     </li>
   );
 });

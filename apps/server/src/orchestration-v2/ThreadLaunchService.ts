@@ -10,7 +10,9 @@ import {
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
   type OrchestrationV2DelegatedFrom,
+  type OrchestratorMcpFailure,
   type OrchestrationV2LinkOrigin,
+  type OrchestrationV2RunStatus,
   type OrchestrationV2ProviderThreadNativeMetadata,
   type OrchestrationV2ThreadProjection,
   type ProviderDriverKind,
@@ -57,6 +59,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import type * as Orchestrator from "./Orchestrator.ts";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import { randomUuidV4 } from "@t3tools/provider-core/server/randomUuid";
+import { DispatchAdmission } from "./DispatchAdmission.ts";
 import { DispatchModeLimit } from "./DispatchModeLimit.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 
@@ -86,10 +89,26 @@ export interface ThreadLaunchInitialMessage {
   readonly context?: import("@t3tools/contracts").OrchestrationMessageContext | undefined;
 }
 
+export const initialMessageCommandId = (commandId: CommandId) =>
+  CommandId.make(`${commandId}:initial-message`);
+
+export interface AcceptedThreadLaunch {
+  readonly threadId: ThreadId;
+  readonly projectId: ProjectId;
+  readonly title: string;
+  readonly modelSelection: ModelSelection;
+  readonly runId: RunId | null;
+  readonly status: OrchestrationV2RunStatus | null;
+}
+
 export interface ThreadLaunchInput {
   readonly commandId: CommandId;
   readonly threadId?: ThreadId;
   readonly reuseExistingThread?: boolean;
+  readonly admission?: {
+    readonly check: Effect.Effect<void, OrchestratorMcpFailure>;
+    readonly accepted: (launch: AcceptedThreadLaunch) => void;
+  };
   readonly projectId: ProjectId;
   readonly title: string;
   readonly generateTitle?: boolean;
@@ -1322,7 +1341,17 @@ const make = Effect.gen(function* () {
                   ? {}
                   : { initialMessage: { ...initialMessage, workspaceStrategy } }),
               });
-        const claimed = yield* claimDispatch.pipe(
+        const messageCommandId = initialMessageCommandId(input.commandId);
+        const guardAdmission = <A, E>(dispatch: Effect.Effect<A, E>) =>
+          input.admission === undefined
+            ? dispatch
+            : dispatch.pipe(
+                Effect.provideService(DispatchAdmission, {
+                  commands: new Set([input.commandId, messageCommandId]),
+                  check: input.admission.check,
+                }),
+              );
+        const claimed = yield* guardAdmission(claimDispatch).pipe(
           Effect.mapError(
             mapError(
               input,
@@ -1334,6 +1363,39 @@ const make = Effect.gen(function* () {
         const threadId =
           claimed.storedEvents.find((stored) => stored.event.type.startsWith("thread."))?.event
             .threadId ?? candidateThreadId;
+        const created =
+          input.admission === undefined
+            ? undefined
+            : claimed.storedEvents.find(({ event }) => event.type === "thread.created")?.event;
+        const expectedFingerprint = input.admission && input.linkOrigin?.paneLaunchFingerprint;
+        // Another launch may have accepted the command between peer prepare and claim.
+        if (
+          expectedFingerprint !== undefined &&
+          (created?.type !== "thread.created" ||
+            created.payload.linkOrigin?.paneLaunchFingerprint !== expectedFingerprint)
+        )
+          return yield* mapError(
+            input,
+            "create-thread",
+            threadId,
+          )("The linked pane launch request does not match the accepted launch.");
+        const recordAcceptance = (result: Orchestrator.OrchestratorV2DispatchResult) => {
+          if (input.admission === undefined) return;
+          const run = result.storedEvents.find(({ event }) => event.type === "run.created")?.event;
+          input.admission.accepted({
+            threadId,
+            projectId:
+              created?.type === "thread.created" ? created.payload.projectId : input.projectId,
+            title: created?.type === "thread.created" ? created.payload.title : input.title,
+            modelSelection:
+              created?.type === "thread.created"
+                ? created.payload.modelSelection
+                : input.modelSelection,
+            runId: run?.type === "run.created" ? run.payload.id : null,
+            status: run?.type === "run.created" ? run.payload.status : null,
+          });
+        };
+        recordAcceptance(claimed);
         if (project.id !== input.projectId) {
           return yield* mapError(input, "resolve-project", threadId)("Project identity changed.");
         }
@@ -1345,11 +1407,10 @@ const make = Effect.gen(function* () {
           // claim that carried none, takes it in a command of its own.
           let accepted = claimed;
           if (!claimed.storedEvents.some((stored) => stored.event.type === "run.created")) {
-            const messageCommandId = CommandId.make(`${input.commandId}:initial-message`);
             const messageReceipt = yield* readReceipt(input, messageCommandId);
             messageWasAlreadyAccepted = Option.isSome(messageReceipt);
-            accepted = yield* threads
-              .dispatch({
+            accepted = yield* guardAdmission(
+              threads.dispatch({
                 ...initialMessage,
                 type: "message.dispatch",
                 commandId: messageCommandId,
@@ -1358,21 +1419,22 @@ const make = Effect.gen(function* () {
                 dispatchMode: { type: "defer_start", workspaceStrategy },
                 createdBy: input.createdBy,
                 creationSource: input.creationSource,
-              })
-              .pipe(
-                // An agent's launch can land on a thread that a replay, or a concurrent
-                // launch with the same key, created with broader modes. The orchestrator
-                // refuses the message under the thread's lock; the user's own clients
-                // launch into their own drafts, whatever modes those hold.
-                input.createdBy === "agent"
-                  ? Effect.provideService(DispatchModeLimit, {
-                      runtimeMode: input.runtimeMode,
-                      interactionMode: input.interactionMode,
-                    })
-                  : (effect) => effect,
-                Effect.mapError(mapError(input, "dispatch-message", threadId)),
-              );
+              }),
+            ).pipe(
+              // An agent's launch can land on a thread that a replay, or a concurrent
+              // launch with the same key, created with broader modes. The orchestrator
+              // refuses the message under the thread's lock; the user's own clients
+              // launch into their own drafts, whatever modes those hold.
+              input.createdBy === "agent"
+                ? Effect.provideService(DispatchModeLimit, {
+                    runtimeMode: input.runtimeMode,
+                    interactionMode: input.interactionMode,
+                  })
+                : (effect) => effect,
+              Effect.mapError(mapError(input, "dispatch-message", threadId)),
+            );
           }
+          if (accepted !== claimed) recordAcceptance(accepted);
           // A concurrent retry can read no receipt and still replay the dispatch.
           messageWasAlreadyAccepted ||= accepted.replayed === true;
           messageSequence = accepted.sequence;

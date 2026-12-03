@@ -14,6 +14,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { environmentCatalog } from "../connection/catalog";
 import { effectiveShortcutsForCommand, resolveShortcutCommand } from "../keybindings";
 import { isEditableFocused } from "../lib/editableFocus";
+import { useCanCycleThreadPanes } from "../lib/panePlacement";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isTerminalFocused } from "../lib/terminalFocus";
 import { isModelPickerOpen } from "../modelPickerVisibility";
@@ -24,7 +25,6 @@ import {
 } from "../reopenClosedView";
 import {
   PULL_REQUESTS_PANEL_REF,
-  selectActiveRightPanel,
   selectSelectedRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -35,7 +35,12 @@ import { previewEnvironment } from "../state/preview";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentShell } from "../state/shell";
 import { useAtomCommand } from "../state/use-atom-command";
-import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
+import {
+  guestShortcutFocus,
+  readFocusedChatShortcutContext,
+  useGuestChatShortcutContext,
+} from "../shortcuts/focusedChatShortcutContext";
+import { useShortcutPanelContext } from "../shortcuts/useShortcutPanelContext";
 import {
   buildDraftThreadRouteParams,
   buildThreadRouteParams,
@@ -61,6 +66,7 @@ const isGlobalPullRequests = (ref: ScopedThreadRef) =>
 
 export function ReopenClosedViewShortcut() {
   const navigate = useNavigate();
+  const canCycleThreadPanes = useCanCycleThreadPanes();
   const params = useParams({ strict: false });
   const target = resolveThreadRouteTarget(params);
   const draft = useComposerDraftStore((state) =>
@@ -72,13 +78,9 @@ export function ReopenClosedViewShortcut() {
       : draft
         ? (draft.promotedTo ?? scopeThreadRef(draft.environmentId, draft.threadId))
         : null;
-  const terminalOpen = useTerminalUiStateStore(
-    (state) =>
-      selectThreadTerminalUiState(state.terminalUiStateByThreadKey, threadRef).terminalOpen,
-  );
-  const previewOpen = useRightPanelStore(
-    (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "preview",
-  );
+  const { terminalOpen, previewOpen, rightPanelOpen } = useShortcutPanelContext(threadRef);
+  const threadKey = threadRef ? scopedThreadKey(threadRef) : null;
+  const guestChatContext = useGuestChatShortcutContext(threadKey);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const hasHistory = useClosedViewStore((state) => state.entries.length > 0);
   const openPreview = useAtomCommand(previewEnvironment.open);
@@ -167,11 +169,12 @@ export function ReopenClosedViewShortcut() {
       )
         return;
       const command = resolveShortcutCommand(event, keybindings, {
-        context: {
+        context: readFocusedChatShortcutContext(threadKey, event.target) ?? {
           terminalFocus: isTerminalFocused(),
           terminalOpen,
           previewFocus: isPreviewFocused(),
           previewOpen,
+          rightPanelOpen,
           editableFocus: isEditableFocused(event.target),
           modelPickerOpen: isModelPickerOpen(),
         },
@@ -189,28 +192,27 @@ export function ReopenClosedViewShortcut() {
       window.removeEventListener("keydown", onKeyDown, true);
       unsubscribe?.();
     };
-  }, [keybindings, previewOpen, terminalOpen]);
+  }, [keybindings, previewOpen, rightPanelOpen, terminalOpen, threadKey]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers forwarded shortcut chords with the desktop preview bridge and clears them on cleanup
   useEffect(() => {
     const preview = window.desktopBridge?.preview;
     if (!preview) return;
     const options = {
-      context: {
-        previewFocus: true,
-        previewOpen: true,
-        terminalFocus: false,
+      context: guestChatContext ?? {
         terminalOpen,
-        editableFocus: false,
-        modelPickerOpen: false,
-        isDesktop: true,
-        isWeb: false,
+        previewOpen,
+        rightPanelOpen,
+        ...guestShortcutFocus,
       },
     };
     // Guest browser processes miss app keydown listeners; desktop forwards the chords as menu actions.
     const commands = [
       ...(hasHistory ? (["view.reopenClosed"] as const) : []),
       ...PREVIEW_FORWARDED_COMMANDS,
+      ...(canCycleThreadPanes
+        ? (["threadPane.focusNext", "threadPane.focusPrevious"] as const)
+        : []),
     ];
     void preview
       .setForwardedShortcuts(
@@ -225,7 +227,15 @@ export function ReopenClosedViewShortcut() {
     return () => {
       void preview.setForwardedShortcuts([]).catch(() => undefined);
     };
-  }, [hasHistory, keybindings, terminalOpen]);
+  }, [
+    canCycleThreadPanes,
+    guestChatContext,
+    hasHistory,
+    keybindings,
+    previewOpen,
+    rightPanelOpen,
+    terminalOpen,
+  ]);
 
   return null;
 }

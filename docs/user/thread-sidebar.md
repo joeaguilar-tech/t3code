@@ -58,6 +58,26 @@ in a new thread's model picker to add or remove them. A regular click returns to
 single model. Choose a base branch and send. Each selection starts a separate thread
 and worktree while you stay in the new thread composer. This requires a Git project.
 
+## Work in threads side by side
+
+On web and desktop, select multiple threads in the sidebar, right-click the
+selection, and choose **Open side by side**. Each conversation keeps its own
+composer. The window needs enough room for every selected conversation at the
+**Comfortable** chat width. If you narrow the window later, the focused thread
+stays visible and the other panes return as space allows.
+
+Grouped threads share a split-pane icon and letter. Open any member to return
+to its group in this window. The usual numbered thread shortcuts work the same
+way. The default shortcut to focus the next visible pane is Command + backtick
+on macOS or Ctrl + backtick on Windows and Linux. Add Shift to go backward.
+You can rebind **Focus Next Thread Pane** and **Focus Previous Thread Pane** in
+**Settings → Keybindings** if your system uses those keys. To take a thread out, choose **Remove from
+pane view** in its sidebar menu. Its conversation and running turn continue.
+
+You can also ask an agent to open a sidebar thread beside the current one, or
+say “in another pane” when asking it to start a new thread. T3 checks that the
+window you asked from has room before starting the new thread.
+
 ## Pin and reorder threads
 
 Pin a thread from its menu to keep it above your active work.

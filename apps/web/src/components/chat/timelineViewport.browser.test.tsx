@@ -5,6 +5,55 @@ import { render } from "../../../test/render";
 import { attachTimelineViewport } from "./timelineViewport";
 
 describe("attachTimelineViewport", () => {
+  it("routes body scroll keys only to the focused pane and local keys to their viewport", async () => {
+    await using screen = await render(
+      <div style={{ display: "flex" }}>
+        {[true, false].map((focused) => (
+          <div
+            key={String(focused)}
+            data-testid={String(focused)}
+            data-thread-pane-focused={focused}
+            tabIndex={0}
+            style={{ height: 150, width: 300, overflowY: "auto" }}
+          >
+            <div style={{ height: 900 }}>Message text</div>
+          </div>
+        ))}
+      </div>,
+      { router: false },
+    );
+    const first = screen.getByTestId("true").element();
+    const second = screen.getByTestId("false").element();
+    using cleanup = new DisposableStack();
+    const navigated: string[] = [];
+    for (const viewport of [first, second]) {
+      if (!(viewport instanceof HTMLDivElement)) throw new Error("Expected a timeline scroll div");
+      const attached = attachTimelineViewport(viewport);
+      cleanup.defer(attached.dispose);
+      attached.subscribe((input) => {
+        if (input.source === "key") navigated.push(viewport.dataset.testid!);
+      });
+      expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    }
+
+    await userEvent.keyboard("{PageUp}");
+    expect.soft(navigated.splice(0)).toEqual(["true"]);
+    document.documentElement.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+    );
+    expect.soft(navigated.splice(0)).toEqual(["true"]);
+
+    second.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(navigated.splice(0)).toEqual(["false"]);
+
+    first.dataset.threadPaneFocused = "false";
+    second.dataset.threadPaneFocused = "true";
+    second.blur();
+    await userEvent.keyboard("{PageUp}");
+    expect(navigated).toEqual(["false"]);
+  });
+
   it("reports an upward scroll only while input is on an embedded frame", async () => {
     // A plain scroller; the viewport needs no routes.
     await using screen = await render(

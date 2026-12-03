@@ -1,3 +1,5 @@
+import { checkDispatchAdmission } from "./DispatchAdmission.ts";
+import { RunOrigin } from "../panePlacement/RunOrigin.ts";
 import {
   CommandId,
   type OrchestrationV2Run,
@@ -763,8 +765,10 @@ const layerBase: Layer.Layer<
     const commitCommandEffect = Effect.fn("orchestrationV2.EventSink.commitCommand")(function* (
       input: Parameters<EventSinkV2Shape["commitCommand"]>[0],
     ) {
+      const recordRunOrigin = yield* RunOrigin;
       const result = yield* commitThenPublish(
         Effect.gen(function* () {
+          yield* checkDispatchAdmission(input.commandId);
           const reserved = yield* commandReceipts.insertIfAbsent({
             commandId: input.commandId,
             threadId: input.threadId,
@@ -855,6 +859,8 @@ const layerBase: Layer.Layer<
         }),
         (result) =>
           Effect.gen(function* () {
+            // MCP calls can arrive as soon as the provider outbox wakes.
+            if (result.committed) yield* recordRunOrigin(result.storedEvents);
             yield* effectOutbox.signalCancellations(result.cancelledEffectIds);
             if (result.committed && input.effects.length > 0) {
               yield* effectOutbox.notifyAvailable(input.effects.length);
@@ -910,6 +916,7 @@ const layerBase: Layer.Layer<
       function* (input: Parameters<EventSinkV2Shape["commitProjectCommand"]>[0]) {
         const result = yield* commitThenPublish(
           Effect.gen(function* () {
+            yield* checkDispatchAdmission(input.commandId);
             const reserved: CommandReceiptStore.ProjectCommandReceiptV2 = {
               commandId: input.commandId,
               projectId: input.projectId,
@@ -940,6 +947,7 @@ const layerBase: Layer.Layer<
     )(function* (input: Parameters<EventSinkV2Shape["commitRejectedProjectCommand"]>[0]) {
       return yield* sql.withTransaction(
         Effect.gen(function* () {
+          yield* checkDispatchAdmission(input.commandId);
           const receipt: CommandReceiptStore.ProjectCommandReceiptV2 = {
             commandId: input.commandId,
             projectId: input.projectId,

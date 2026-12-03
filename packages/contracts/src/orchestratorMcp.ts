@@ -2,6 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
+import { PanePlacementFailureReason } from "./panePlacement.ts";
 import { AuthMcpClientAccess } from "./auth.ts";
 import {
   ContextTransferId,
@@ -188,6 +189,12 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
   timeoutMs: Schema.optional(Schema.Finite).annotate({
     description: "Mode 'wait' only. At most 45 s. A timeout does not cancel the child.",
   }),
+  placement: Schema.optional(
+    Schema.Literal("another_pane").annotate({
+      description:
+        "Delegated tasks are displayed under their parent. An explicit pane request is refused before starting.",
+    }),
+  ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
   runtimeMode: Schema.optional(
     OrchestratorMcpRuntimeMode.annotate({
@@ -286,6 +293,12 @@ export const OrchestratorMcpCreateThreadsInput = Schema.Struct({
     Schema.isMinLength(1),
     Schema.isMaxLength(20),
   ),
+  placement: Schema.optional(
+    Schema.Literal("another_pane").annotate({
+      description:
+        "Only when requested by the user. Give every new thread a pane on the initiating client. Requires clientRequestId and capacity for the full batch.",
+    }),
+  ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
 });
 export type OrchestratorMcpCreateThreadsInput = typeof OrchestratorMcpCreateThreadsInput.Type;
@@ -308,11 +321,21 @@ export const OrchestratorMcpCreatedThread = Schema.Struct({
   creationSource: OrchestrationV2CreationSource,
   providerInstanceId: ProviderInstanceId,
   model: Schema.String,
+  launchError: Schema.optional(Schema.String),
+  placementError: Schema.optional(Schema.String),
 });
 export type OrchestratorMcpCreatedThread = typeof OrchestratorMcpCreatedThread.Type;
 
 export const OrchestratorMcpCreateThreadsResult = Schema.Struct({
   threads: Schema.Array(OrchestratorMcpCreatedThread),
+  unaccepted: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        index: NonNegativeInt,
+        message: Schema.String,
+      }),
+    ),
+  ),
 });
 export type OrchestratorMcpCreateThreadsResult = typeof OrchestratorMcpCreateThreadsResult.Type;
 
@@ -487,6 +510,7 @@ export const OrchestratorMcpThreadDetail = Schema.Struct({
   itemCount: NonNegativeInt,
   pendingRequestCount: NonNegativeInt,
   archived: Schema.Boolean,
+  sidebarEligible: Schema.optional(Schema.Boolean),
   settled: Schema.Boolean,
   settledAt: Schema.NullOr(IsoDateTime),
   snoozed: Schema.Boolean,
@@ -959,5 +983,6 @@ export class OrchestratorMcpFailure extends Schema.TaggedError<OrchestratorMcpFa
       "target_required",
     ]),
     message: Schema.String,
+    placementReason: Schema.optional(PanePlacementFailureReason),
   },
 ) {}

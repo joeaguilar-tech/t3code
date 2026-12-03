@@ -30,7 +30,7 @@ export function registerOpenFavoriteEditorCommand(): () => void {
         if (event.repeat) return false;
         const button = [
           ...document.querySelectorAll<HTMLButtonElement>(`[${OPEN_FAVORITE_EDITOR_ATTRIBUTE}]`),
-        ].at(-1);
+        ].findLast((candidate) => candidate.closest('[data-thread-pane-focused="false"]') === null);
         if (button === undefined || button.disabled) return false;
         event.preventDefault();
         button.click();

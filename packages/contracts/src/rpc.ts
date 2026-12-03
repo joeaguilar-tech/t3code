@@ -1,4 +1,9 @@
 import {
+  PanePlacementEvent,
+  PanePlacementQueueOverflow,
+  PanePlacementReply,
+} from "./panePlacement.ts";
+import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
@@ -623,6 +628,8 @@ export const WS_METHODS = {
   worktreeSetupCancel: "worktreeSetup.cancel",
   subscribeTerminalMetadata: "subscribeTerminalMetadata",
   subscribePreviewEvents: "subscribePreviewEvents",
+  subscribePanePlacement: "panePlacement.subscribe",
+  respondPanePlacement: "panePlacement.respond",
   subscribeDiscoveredLocalServers: "subscribeDiscoveredLocalServers",
   subscribeDeviceState: "subscribeDeviceState",
   subscribeServerConfig: "subscribeServerConfig",
@@ -1722,6 +1729,19 @@ const WsPreviewReportStatusRpc = Rpc.make(WS_METHODS.previewReportStatus, {
   error: Schema.Union([PreviewError, EnvironmentAuthorizationError]),
 });
 
+const WsSubscribePanePlacementRpc = Rpc.make(WS_METHODS.subscribePanePlacement, {
+  payload: Schema.Struct({}),
+  success: PanePlacementEvent,
+  error: Schema.Union([EnvironmentAuthorizationError, PanePlacementQueueOverflow]),
+  stream: true,
+});
+
+const WsRespondPanePlacementRpc = Rpc.make(WS_METHODS.respondPanePlacement, {
+  payload: PanePlacementReply,
+  success: Schema.Boolean,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsSubscribePreviewEventsRpc = Rpc.make(WS_METHODS.subscribePreviewEvents, {
   payload: Schema.Struct({}),
   success: PreviewEvent,
@@ -2292,6 +2312,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsPreviewReportProfilesRpc,
   WsPreviewReportStatusRpc,
   WsSubscribePreviewEventsRpc,
+  WsSubscribePanePlacementRpc,
+  WsRespondPanePlacementRpc,
   WsPreviewStopLocalServerRpc,
   WsSubscribeDiscoveredLocalServersRpc,
   WsDeviceConfigureRpc,

@@ -27,6 +27,16 @@ export interface ResizableWidthHandlers {
   readonly onLostPointerCapture: (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
+export function readSavedResizableWidth(storageKey: string): number | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return getLocalStorageItem(storageKey, WidthSchema);
+  } catch (error) {
+    console.error("Could not read persisted panel width.", error);
+    return null;
+  }
+}
+
 /** Uses the current default until a width is chosen; persists on drag end, not every frame. */
 export function useResizableWidth(options: UseResizableWidthOptions): {
   readonly width: number;
@@ -40,17 +50,14 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
     return Math.max(minWidth, Math.min(maxWidth, value));
   };
 
-  const readWidth = (): number | null => {
-    if (typeof window === "undefined") return null;
-    try {
-      const stored = getLocalStorageItem(storageKey, WidthSchema);
-      return stored === null ? null : clamp(stored);
-    } catch (error) {
-      console.error("Could not read persisted panel width.", error);
-      return null;
-    }
+  const readWidth = () => {
+    const stored = readSavedResizableWidth(storageKey);
+    return stored === null ? null : clamp(stored);
   };
-  const [widthState, setWidthState] = useState(() => ({ storageKey, width: readWidth() }));
+  const [widthState, setWidthState] = useState(() => ({
+    storageKey,
+    width: readWidth(),
+  }));
   if (widthState.storageKey !== storageKey) {
     setWidthState({ storageKey, width: readWidth() });
   }

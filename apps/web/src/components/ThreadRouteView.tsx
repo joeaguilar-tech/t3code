@@ -4,13 +4,16 @@ import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entitie
 import { visibilityParentKey } from "@t3tools/client-runtime/state/threads";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
+import { Atom } from "effect/reactivity";
 import { Navigate, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import ChatView from "./ChatView";
+import { ThreadPaneWorkspace } from "./chat/ThreadPaneWorkspace";
 import { BackgroundThreadContext } from "./chat/backgroundThread";
 import { SidebarInset } from "./ui/sidebar";
 import { useComposerDraftStore } from "../composerDraftStore";
+import { usePaneGroup } from "../paneGroups";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import {
   useEnvironmentThreadRefs,
@@ -18,7 +21,7 @@ import {
   useQuietThreadShell,
 } from "../state/entities";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { useEnvironmentShellStatus } from "../state/shell";
+import { environmentShell, useEnvironmentShellStatus } from "../state/shell";
 import { environmentThreadShells, threadFamilies, useEnvironmentThread } from "../state/threads";
 import {
   buildThreadRouteParams,
@@ -38,18 +41,38 @@ function useOpenThreadFamily(threadRef: ScopedThreadRef | null, missing: boolean
   const nextKey = missing || mountedKey === key ? key : null;
   if (nextKey !== mountedKey) setMountedKey(nextKey);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the open thread's family in the thread family registry until the route leaves it
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ref = mountedKey === null ? null : parseScopedThreadKey(mountedKey);
     if (ref === null) return;
     return threadFamilies.mount(appAtomRegistry, ref.environmentId, ref.threadId);
   }, [mountedKey]);
 }
 
+const omittedPaneMemberAtom = Atom.family((memberKey: string) => {
+  const ref = parseScopedThreadKey(memberKey);
+  return Atom.make((get) => {
+    if (ref === null) return false;
+    const shell = get(environmentShell.stateValueAtom(ref.environmentId));
+    return (
+      isThreadRouteSnapshotAuthoritative(shell.status) &&
+      Option.exists(
+        shell.snapshot,
+        (snapshot) => !snapshot.threads.some((row) => row.id === ref.threadId),
+      )
+    );
+  });
+});
+
+function PaneMemberFamily({ memberKey }: { memberKey: string }) {
+  const ref = parseScopedThreadKey(memberKey);
+  useOpenThreadFamily(ref, useAtomValue(omittedPaneMemberAtom(memberKey)));
+  return null;
+}
+
 /**
- * Unkeyed so navigating between server threads reuses one ChatView. Rendered by the `_chat`
- * layout, since an element only survives a route swap when the same parent renders it. Draft
- * promotion runs in the draft store; this only follows the redirect it leaves behind.
- * `background` keeps the thread mounted, inert and in place under Settings or Usage.
+ * The chat layout holds the draft-to-thread handoff across route changes. Group members
+ * keep their own ChatView keyed by thread, including when the focused route changes.
+ * `background` keeps the workspace mounted and inert under Settings or Usage.
  */
 export function ThreadRouteView({
   target,
@@ -67,6 +90,8 @@ export function ThreadRouteView({
     draftId === null ? null : store.getPromotedDraftRedirect(draftId),
   );
   const serverThreadRef = target.kind === "server" ? target.threadRef : null;
+  const focusedKey = serverThreadRef && scopedThreadKey(serverThreadRef);
+  const paneGroup = usePaneGroup(focusedKey);
   const serverThreadShell = useQuietThreadShell(serverThreadRef);
   const shellStatus = useEnvironmentShellStatus(serverThreadRef?.environmentId ?? null);
   const environmentThreadRefs = useEnvironmentThreadRefs(serverThreadRef?.environmentId ?? null);
@@ -108,7 +133,10 @@ export function ThreadRouteView({
     unlistedThreadRef?.environmentId ?? null,
     unlistedThreadRef?.threadId ?? null,
   );
-  useOpenThreadFamily(serverThreadRef, bootstrapComplete && unlistedThreadRef !== null);
+  useOpenThreadFamily(
+    paneGroup === null ? serverThreadRef : null,
+    bootstrapComplete && unlistedThreadRef !== null,
+  );
   const hiddenKeys = useAtomValue(environmentThreadShells.hiddenThreadKeysAtom);
   const unlistedThread = Option.getOrNull(Option.map(unlistedThreadDetail.data, (p) => p.thread));
   const unlistedParentKey =
@@ -156,6 +184,7 @@ export function ThreadRouteView({
 
   let view: React.ReactNode = null;
   let redirect: React.ReactNode = null;
+  let paneThread: ScopedThreadRef | null = null;
   if (target.kind === "draft") {
     if (
       draftSession &&
@@ -214,6 +243,7 @@ export function ThreadRouteView({
     // Before the shell bootstraps, a listed visible thread can still look off-shell.
     if (bootstrapComplete && unlistedThread !== null) redirect = <Navigate to="/" replace />;
   } else if (renderState === "ready" || (renderState === "loading" && serverThreadShell !== null)) {
+    paneThread = target.threadRef;
     view = (
       <ChatView
         key={nextHandoffKey?.key}
@@ -229,7 +259,24 @@ export function ThreadRouteView({
       className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
       inert={background}
     >
-      <BackgroundThreadContext value={background}>{view}</BackgroundThreadContext>
+      <BackgroundThreadContext value={background}>
+        {paneGroup?.members.map((key) => (
+          <PaneMemberFamily key={key} memberKey={key} />
+        ))}
+        <ThreadPaneWorkspace
+          active={!background}
+          focusedThread={paneThread}
+          renderThread={(thread) => (
+            <ChatView
+              environmentId={thread.environmentId}
+              threadId={thread.threadId}
+              routeKind="server"
+            />
+          )}
+        >
+          {view}
+        </ThreadPaneWorkspace>
+      </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>
   );

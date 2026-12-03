@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import { type ResizableWidthHandlers, useResizableWidth } from "./useResizableWidth";
+import {
+  readSavedResizableWidth,
+  type ResizableWidthHandlers,
+  useResizableWidth,
+} from "./useResizableWidth";
 import { observeResize } from "../lib/observeResize";
 
 export interface PreviewPanelInlineSize {
@@ -16,6 +20,19 @@ const PREVIEW_PANEL_MAX_WIDTH_FRACTION = 0.7;
 /** Below this, the sibling chat column's composer overflows. */
 const SIBLING_COLUMN_MIN_WIDTH = 360;
 const PREVIEW_PANEL_DEFAULT_WIDTH = 540;
+
+export function threadPreviewPanelWidthKey(threadKey: string): string {
+  return `${PREVIEW_PANEL_WIDTH_STORAGE_KEY}:${threadKey}`;
+}
+
+export function readThreadInlinePanelWidth(threadKey: string, rowWidth: number): number {
+  const width =
+    readSavedResizableWidth(threadPreviewPanelWidthKey(threadKey)) ?? PREVIEW_PANEL_DEFAULT_WIDTH;
+  return Math.max(
+    PREVIEW_PANEL_MIN_WIDTH,
+    Math.min(getPreviewPanelMaxWidth(window.innerWidth, rowWidth), width),
+  );
+}
 
 export function usePreviewPanelInlineSize(
   options: {

@@ -33,6 +33,8 @@ import {
   type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadStreamItem,
   type OrchestrationV2TurnItem,
+  type PanePlacementEvent,
+  type PanePlacementReply,
   type TerminalMetadataStreamEvent,
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
@@ -302,7 +304,7 @@ export function threadWithQuestion(name: string, question: string): FakeThread {
   };
 }
 
-function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
+export function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
   const latest = thread.runs.at(-1);
   const modelSelection = thread.modelSelection ?? MODEL;
   return {
@@ -405,6 +407,7 @@ const json = (body: unknown, status = 200) =>
 
 // Keyed by thread id: a live thread subscription's queue, for pushing events to it.
 const threadSubscribers = new Map<string, Queue.Queue<OrchestrationV2ThreadStreamItem>>();
+let shellSubscriber: Queue.Queue<OrchestrationV2ShellStreamItem> | null = null;
 let terminalMetadataSubscriber: Queue.Queue<TerminalMetadataStreamEvent> | null = null;
 let threads: ReadonlyArray<FakeThread> = [];
 let dispatched: OrchestrationV2Command[] = [];
@@ -459,19 +462,27 @@ const handlers: Record<string, (input: never) => unknown> = {
       };
     }),
   [ORCHESTRATION_V2_WS_METHODS.subscribeShell]: () =>
-    subscribe<OrchestrationV2ShellStreamItem>([
-      {
-        kind: "snapshot",
-        snapshot: {
-          schemaVersion: 1,
-          snapshotSequence: sequence,
-          projects,
-          threads: threads.filter((thread) => !thread.olderSettled).map(shellOf),
-          archivedThreads: [],
+    subscribe<OrchestrationV2ShellStreamItem>(
+      [
+        {
+          kind: "snapshot",
+          snapshot: {
+            schemaVersion: 1,
+            snapshotSequence: sequence,
+            projects,
+            threads: threads.filter((thread) => !thread.olderSettled).map(shellOf),
+            archivedThreads: [],
+          },
         },
+        { kind: "synchronized" },
+      ],
+      (queue) => {
+        shellSubscriber = queue;
+        return () => {
+          if (shellSubscriber === queue) shellSubscriber = null;
+        };
       },
-      { kind: "synchronized" },
-    ]),
+    ),
   [ORCHESTRATION_V2_WS_METHODS.subscribeThread]: (input: { readonly threadId: ThreadId }) => {
     const thread = threads.find((candidate) => candidate.id === input.threadId);
     if (!thread) return Stream.never;
@@ -568,12 +579,24 @@ export function installFakeEnvironment(
     /** Commands left unanswered even when accepting, until `rejectPendingCommand`. */
     readonly holdCommand?: (command: OrchestrationV2Command) => boolean;
     readonly providers?: ReadonlyArray<unknown>;
+    readonly panePlacement?: boolean;
+    readonly serverBrowser?: boolean;
   },
 ): Disposable {
   threads = fixtures;
+  const config = makeServerConfig(options?.providers ?? [CODEX_PROVIDER]);
   baseServerConfig = {
-    ...makeServerConfig(options?.providers ?? [CODEX_PROVIDER]),
+    ...config,
     keybindings: options?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS,
+    ...(options?.panePlacement === true ? { panePlacement: true } : {}),
+    ...(options?.serverBrowser === true
+      ? {
+          environment: {
+            ...config.environment,
+            capabilities: { ...config.environment.capabilities, serverBrowser: true },
+          },
+        }
+      : {}),
   };
   dispatched = [];
   acceptCommands = options?.acceptCommands === true;
@@ -666,6 +689,57 @@ export function answerRpc(method: string, handler: (input: never) => unknown): D
       else delete handlers[method];
     },
   };
+}
+
+export async function installPanePlacementStream() {
+  const events = await Effect.runPromise(Queue.unbounded<PanePlacementEvent>());
+  const replies: PanePlacementReply[] = [];
+  const subscribe = answerRpc(WS_METHODS.subscribePanePlacement, () =>
+    Stream.concat(Stream.make({ kind: "ready" } as const), Stream.fromQueue(events)),
+  );
+  const respond = answerRpc(WS_METHODS.respondPanePlacement, (reply: PanePlacementReply) =>
+    Effect.sync(() => {
+      replies.push(reply);
+      return true;
+    }),
+  );
+  return {
+    replies,
+    send: (event: PanePlacementEvent) => Effect.runPromise(Queue.offer(events, event)),
+    [Symbol.dispose]: () => {
+      respond[Symbol.dispose]();
+      subscribe[Symbol.dispose]();
+    },
+  };
+}
+
+export async function emitShellThreadUpdate(thread: FakeThread): Promise<void> {
+  if (shellSubscriber === null) throw new Error("No shell subscription");
+  threads = [...threads.filter((candidate) => candidate.id !== thread.id), thread];
+  sequence += 1;
+  await Effect.runPromise(
+    Queue.offer(shellSubscriber, {
+      kind: "thread.updated",
+      sequence,
+      location: "active",
+      thread: shellOf(thread),
+    }),
+  );
+}
+
+/** Delivers the shell removal sent to other clients after deletion or archiving. */
+export async function emitShellThreadRemoval(threadId: ThreadId): Promise<void> {
+  if (shellSubscriber === null) throw new Error("No shell subscription");
+  threads = threads.filter((thread) => thread.id !== threadId);
+  sequence += 1;
+  await Effect.runPromise(
+    Queue.offer(shellSubscriber, {
+      kind: "thread.removed",
+      sequence,
+      location: "active",
+      threadId,
+    }),
+  );
 }
 
 export async function emitTerminalMetadata(event: TerminalMetadataStreamEvent): Promise<void> {

@@ -33,6 +33,13 @@ function findMarkdownFragmentTarget(anchor: HTMLAnchorElement, href: string): HT
     if (localTarget) return localTarget;
   }
 
+  const chatColumn = anchor.closest("[data-chat-column]");
+  if (chatColumn) {
+    return (
+      Array.from(chatColumn.querySelectorAll<HTMLElement>("[id]")).find(matchesFragment) ?? null
+    );
+  }
+
   return (
     document.getElementById(decodedId) ??
     Array.from(document.querySelectorAll<HTMLElement>("[id]")).find(matchesFragment) ??

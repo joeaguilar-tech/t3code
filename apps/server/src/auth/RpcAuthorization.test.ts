@@ -46,6 +46,12 @@ describe("RPC authorization scopes", () => {
     }
   });
 
+  it("requires operate scope to register for pane offers and acknowledge them", () => {
+    for (const method of [WS_METHODS.subscribePanePlacement, WS_METHODS.respondPanePlacement]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthOrchestrationOperateScope);
+    }
+  });
+
   it("keeps triage, which seeds an agent that reads logs and the database, behind operate scope", () => {
     expect(requiredScopeForRpcMethod(WS_METHODS.serverPrepareTriage)).toBe(
       AuthOrchestrationOperateScope,

@@ -178,10 +178,10 @@ export function useTimelineFollow(input: TimelineFollowInput) {
     timelineAnchorMessageId,
     setTimelineAnchor,
   } = input;
-  const [visitState, setVisit] = useState<TimelineFollowVisit>({
+  const [visitState, setVisit] = useState<TimelineFollowVisit>(() => ({
     threadKey: activeThreadKey,
-    followEnd: true,
-  });
+    followEnd: readTimelinePosition(routeThreadKey)?.atEnd !== false,
+  }));
   let visit = visitState;
   if (visit.threadKey !== activeThreadKey) {
     visit = {

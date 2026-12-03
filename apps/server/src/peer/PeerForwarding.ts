@@ -24,6 +24,9 @@ import type * as Tool from "effect/ai/Tool";
 import { runtimeModeRank } from "../mcp/delegatedTaskModes.ts";
 import { assertNotLinked } from "../mcp/linkOrigin.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
+import { PeerPaneLaunchTool, ProjectToolkit } from "../mcp/toolkits/project/tools.ts";
+import * as McpPanePlacement from "../panePlacement/McpPanePlacement.ts";
+import * as PanePlacement from "../panePlacement/PanePlacement.ts";
 import { readCaller, unavailable } from "../mcp/threadAccess.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as PeerLinks from "./PeerLinks.ts";
@@ -54,11 +57,12 @@ export class PeerForwarding extends Context.Service<
       environmentId: EnvironmentId,
       params: Tool.Parameters<T>,
     ) => Effect.Effect<Tool.Success<T>, OrchestratorMcpFailure>;
-    /** `t3_thread_read` there. */
+    /** `t3_thread_read` there. New interactions can require links to be enabled. */
     readonly readThread: (
       scope: Scope,
       environmentId: EnvironmentId,
       input: OrchestratorMcpThreadReadInput,
+      options?: { readonly requireEnabled?: boolean },
     ) => Effect.Effect<OrchestratorMcpThreadReadResult, OrchestratorMcpFailure>;
     /** `t3_thread_interrupt` there. */
     readonly interruptThread: (
@@ -100,6 +104,9 @@ const make = Effect.gen(function* () {
   const links = yield* PeerLinks.PeerLinks;
   const crypto = yield* Digest.Digest;
   const threads = yield* ThreadManagement.ThreadManagementService;
+  const panePlacement = Option.getOrUndefined(
+    yield* Effect.serviceOption(PanePlacement.PanePlacement),
+  );
 
   /**
    * The caller's own limits and thread, which travel with every forwarded call: the peer sees only the
@@ -155,6 +162,7 @@ const make = Effect.gen(function* () {
     success: Schema.Top,
     environmentId: EnvironmentId,
     params: unknown,
+    beforeSend?: Effect.Effect<void, OrchestratorMcpFailure>,
   ) {
     const { caller, limits } = yield* forwardingCaller(scope);
     const encoded = (yield* Schema.encodeUnknownEffect(parameters as Schema.Encoder<unknown>)(
@@ -181,6 +189,7 @@ const make = Effect.gen(function* () {
             threadId: caller.id,
             title: caller.title,
           };
+    yield* beforeSend ?? Effect.void;
     return yield* peers.call({
       environmentId,
       tool: toolName,
@@ -191,14 +200,29 @@ const make = Effect.gen(function* () {
     });
   });
 
-  const readThread: PeerForwarding["Service"]["readThread"] = (scope, environmentId, input) =>
-    forward<OrchestratorMcpThreadReadResult>(
-      scope,
-      "t3_thread_read",
-      OrchestratorMcpThreadReadInput,
-      OrchestratorMcpThreadReadResult,
-      environmentId,
-      input,
+  // While the beta is off, agents start nothing over links. Tasks already running there keep
+  // following through readThread, waitForThread and interruptThread, so they still finish.
+  const requireEnabled = links.enabled.pipe(
+    Effect.flatMap((enabled) => (enabled ? Effect.void : Effect.fail(linkedEnvironmentsOff))),
+  );
+
+  const readThread: PeerForwarding["Service"]["readThread"] = (
+    scope,
+    environmentId,
+    input,
+    options,
+  ) =>
+    (options?.requireEnabled === true ? requireEnabled : Effect.void).pipe(
+      Effect.andThen(
+        forward<OrchestratorMcpThreadReadResult>(
+          scope,
+          "t3_thread_read",
+          OrchestratorMcpThreadReadInput,
+          OrchestratorMcpThreadReadResult,
+          environmentId,
+          input,
+        ),
+      ),
     );
 
   const interruptThread: PeerForwarding["Service"]["interruptThread"] = (
@@ -231,13 +255,129 @@ const make = Effect.gen(function* () {
       },
     );
 
-  // While the beta is off, agents start nothing over links. Tasks already running there keep
-  // following through readThread, waitForThread and interruptThread, so they still finish.
-  const requireEnabled = links.enabled.pipe(
-    Effect.flatMap((enabled) => (enabled ? Effect.void : Effect.fail(linkedEnvironmentsOff))),
-  );
+  const launchInPane = Effect.fn("PeerForwarding.launchInPane")(function* (
+    scope: Scope,
+    environmentId: EnvironmentId,
+    input: typeof ProjectToolkit.tools.t3_thread_launch.parametersSchema.Type,
+  ) {
+    const requestKey = yield* McpPanePlacement.linkedLaunchRequestKey(input);
+    const context = yield* forwardingCaller(scope);
+    yield* assertWithinLinkAccess(environmentId, input.runtimeMode);
+    const { environmentId: _target, placement: _placement, ...launch } = input;
+    const key = yield* scopedRequestId(scope.requestNamespace, requestKey);
+    const exchange = (
+      args: typeof PeerPaneLaunchTool.parametersSchema.Type,
+      beforeSend?: Effect.Effect<void, OrchestratorMcpFailure>,
+    ) =>
+      forward<typeof PeerPaneLaunchTool.successSchema.Type>(
+        scope,
+        PeerPaneLaunchTool.name,
+        PeerPaneLaunchTool.parametersSchema,
+        PeerPaneLaunchTool.successSchema,
+        environmentId,
+        args,
+        beforeSend,
+      );
+    const unexpected = new OrchestratorMcpFailure({
+      code: "orchestration_error",
+      message: "The linked environment returned an unexpected pane launch response.",
+    });
+    const prepare = exchange({ kind: "prepare", launch: { ...launch, clientRequestId: key } }).pipe(
+      Effect.timeoutOrElse({
+        duration: "35 seconds",
+        orElse: () =>
+          Effect.fail(
+            new OrchestratorMcpFailure({
+              code: "orchestration_error",
+              message: "The linked environment did not prepare a pane launch in time.",
+            }),
+          ),
+      }),
+      Effect.filterOrFail(
+        (response) => response.kind === "prepared" || response.kind === "recovered",
+        () => unexpected,
+      ),
+    );
+    let prepared: Effect.Success<typeof prepare> | undefined;
+    let accepted = false;
+    return yield* McpPanePlacement.withPanePlacements(
+      panePlacement,
+      { ...context, threads },
+      `peer-pane:${environmentId}:${key}`,
+      Effect.acquireRelease(prepare.pipe(Effect.interruptible), (response) =>
+        accepted || response.kind !== "prepared"
+          ? Effect.void
+          : exchange({ kind: "cancel", id: response.offer.id }).pipe(
+              Effect.timeoutOption("2 seconds"),
+              Effect.ignore,
+              Effect.interruptible,
+            ),
+      ).pipe(
+        Effect.map((response) => {
+          prepared = response;
+          return [
+            response.kind === "recovered"
+              ? { threadId: response.launch.threadId, target: "existing" as const, environmentId }
+              : { threadId: response.offer.threadId, target: response.offer.target, environmentId },
+          ];
+        }),
+      ),
+      (leases) =>
+        Effect.gen(function* () {
+          if (prepared === undefined) return yield* unexpected;
+          if (prepared.kind === "recovered") {
+            const lease = leases.get(prepared.launch.threadId)!;
+            return { ...prepared.launch, ...(yield* lease.present) };
+          }
+          const { offer } = prepared;
+          const lease = leases.get(offer.threadId)!;
+          const uncertain = new OrchestratorMcpFailure({
+            code: "orchestration_error",
+            message:
+              "The linked launch outcome could not be confirmed. Retry with the same clientRequestId to recover it.",
+          });
+          let sent = false;
+          const confirm = exchange(
+            { kind: "confirm", id: offer.id },
+            lease.check.pipe(
+              Effect.tap(() =>
+                Effect.sync(() => {
+                  sent = true;
+                }),
+              ),
+            ),
+          );
+          const response = yield* confirm.pipe(
+            Effect.catchIf(
+              (failure) => sent && failure.code === "orchestration_error",
+              () => confirm.pipe(Effect.mapError(() => uncertain)),
+            ),
+            Effect.timeoutOrElse({
+              duration: "35 seconds",
+              orElse: () => Effect.fail(uncertain),
+            }),
+          );
+          if (response.kind !== "confirmed" || response.launch.threadId !== offer.threadId)
+            return yield* unexpected;
+          accepted = true;
+          return { ...response.launch, ...(yield* lease.present) };
+        }),
+      (failure) =>
+        prepared?.kind === "recovered"
+          ? Effect.succeed({ ...prepared.launch, placementError: failure.message })
+          : Effect.fail(failure),
+    );
+  });
 
   const call: PeerForwarding["Service"]["call"] = (scope, tool, environmentId, params) => {
+    if (tool.name === ProjectToolkit.tools.t3_thread_launch.name) {
+      const input = params as typeof ProjectToolkit.tools.t3_thread_launch.parametersSchema.Type;
+      if (input.placement !== undefined) {
+        return requireEnabled.pipe(
+          Effect.andThen(launchInPane(scope, environmentId, input)),
+        ) as Effect.Effect<Tool.Success<typeof tool>, OrchestratorMcpFailure>;
+      }
+    }
     const forwarded: Effect.Effect<
       Tool.Success<typeof tool>,
       OrchestratorMcpFailure

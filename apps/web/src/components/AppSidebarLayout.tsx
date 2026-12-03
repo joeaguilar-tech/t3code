@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import * as Schema from "effect/Schema";
 import {
   useEffect,
@@ -64,6 +65,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
+import { readFocusedChatShortcutContext } from "../shortcuts/focusedChatShortcutContext";
 import { resolveThreadRouteRef } from "../threadRoutes";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
@@ -347,11 +349,17 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
         // the toggle stays available everywhere else.
         return;
       }
+      const threadRef = resolveThreadRouteRef(router.state.matches.at(-1)?.params ?? {});
+      const chatContext = readFocusedChatShortcutContext(
+        threadRef ? scopedThreadKey(threadRef) : null,
+        event.target,
+      );
       const command = resolveShortcutCommand(event, keybindings, {
         context: {
           terminalFocus: isTerminalFocused(),
           previewFocus: isPreviewFocused(),
           ...readRoutePanelsOpen(router),
+          ...chatContext,
           usagePageOpen,
         },
       });

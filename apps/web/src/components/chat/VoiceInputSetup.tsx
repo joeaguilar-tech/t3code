@@ -11,7 +11,7 @@ import type {
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, MicIcon, RefreshCwIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useClientSettings } from "../../hooks/useSettings";
 import {
@@ -45,6 +45,7 @@ export function VoiceInputSetup(props: {
   onCancelDownload(): void;
   onStartRecording(): void;
 }) {
+  const microphoneId = useId();
   const navigate = useNavigate();
   const environment = useEnvironment(props.environmentId);
   const canManage = useEnvironmentScope(props.environmentId, AuthSettingsWriteScope);
@@ -157,7 +158,7 @@ export function VoiceInputSetup(props: {
             </section>
           ) : (
             <section className="space-y-2 text-sm">
-              <label className="sr-only" htmlFor="voice-setup-microphone">
+              <label className="sr-only" htmlFor={microphoneId}>
                 Microphone
               </label>
               <div className="flex items-center gap-2">
@@ -180,7 +181,7 @@ export function VoiceInputSetup(props: {
                   }}
                 >
                   <SelectTrigger
-                    id="voice-setup-microphone"
+                    id={microphoneId}
                     size="sm"
                     aria-label="Microphone"
                     className="min-w-0 flex-1"

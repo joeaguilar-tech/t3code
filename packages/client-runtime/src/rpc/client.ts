@@ -64,6 +64,7 @@ export type EnvironmentSubscriptionRpcTag =
   | typeof WS_METHODS.serverGetDatabaseStorage
   | typeof WS_METHODS.subscribeTerminalMetadata
   | typeof WS_METHODS.subscribePreviewEvents
+  | typeof WS_METHODS.subscribePanePlacement
   | typeof WS_METHODS.subscribeDiscoveredLocalServers
   | typeof WS_METHODS.subscribeDeviceState
   | typeof WS_METHODS.subscribeResourceTelemetry
@@ -245,7 +246,7 @@ export function runStreamGuarded<TTag extends EnvironmentStreamCommandRpcTag>(
   );
 }
 
-export function runStreamInSession<TTag extends EnvironmentStreamCommandRpcTag>(
+export function runStreamInSession<TTag extends EnvironmentStreamRpcTag>(
   session: RpcSession,
   tag: TTag,
   input: EnvironmentRpcInput<TTag>,
@@ -276,18 +277,18 @@ interface SubscriptionOptions<TTag extends EnvironmentSubscriptionRpcTag> {
   readonly resubscribe?: Stream.Stream<unknown, never, never>;
 }
 
-function subscribeDynamicMapped<TTag extends EnvironmentSubscriptionRpcTag, A>(
+export function subscribeDynamicMapped<TTag extends EnvironmentSubscriptionRpcTag, A, R>(
   tag: TTag,
   makeInput: (session: RpcSession) => Effect.Effect<EnvironmentRpcInput<TTag>>,
   mapStream: (
     session: RpcSession,
     stream: Stream.Stream<EnvironmentRpcStreamValue<TTag>, EnvironmentRpcStreamFailure<TTag>>,
-  ) => Stream.Stream<A, EnvironmentRpcStreamFailure<TTag>>,
+  ) => Stream.Stream<A, EnvironmentRpcStreamFailure<TTag>, R>,
   options?: SubscriptionOptions<TTag>,
 ): Stream.Stream<
   A,
   EnvironmentRpcStreamFailure<TTag>,
-  EnvironmentSupervisor.EnvironmentSupervisor
+  EnvironmentSupervisor.EnvironmentSupervisor | R
 > {
   return Stream.unwrap(
     Effect.gen(function* () {
@@ -321,7 +322,11 @@ function subscribeDynamicMapped<TTag extends EnvironmentSubscriptionRpcTag, A>(
               let expectedFailureRetries = 0;
               // Not reset by a first value: a stream can emit before every chunk failure.
               let streamFailureRetries = 0;
-              const subscribeToSession = (): Stream.Stream<A, EnvironmentRpcStreamFailure<TTag>> =>
+              const subscribeToSession = (): Stream.Stream<
+                A,
+                EnvironmentRpcStreamFailure<TTag>,
+                R
+              > =>
                 Stream.suspend(() =>
                   Stream.unwrap(
                     Effect.gen(function* () {

@@ -5,6 +5,7 @@ import {
   ModelSelection,
   TrimmedNonEmptyString,
   ThreadId,
+  EnvironmentId,
   RunId,
   OrchestrationV2DelegatedFrom,
   OrchestrationV2RunStatus,
@@ -30,7 +31,7 @@ import * as ThreadLaunchService from "../../../orchestration-v2/ThreadLaunchServ
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import { McpSchema, Tool, Toolkit } from "effect/ai";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
@@ -126,65 +127,122 @@ const ProjectCloneTool = Tool.make("t3_project_clone", {
 })
   .annotate(Tool.Destructive, true)
   .annotate(Tool.OpenWorld, true);
-const ThreadLaunchTool = Tool.make("t3_thread_launch", {
+const ThreadPlaceTool = Tool.make("t3_thread_place", {
   ...shared,
   description:
-    "Create one new top-level thread, bound to its workspace before the agent starts. Task in `message`. Omit `projectId`, model and modes to inherit yours (outside a thread, pass `projectId` or `scratch`); modes cannot exceed yours. After an error or lost reply, retry with the same `clientRequestId`. Follow it with `t3_thread_read` or `t3_thread_wait`. Mention it with its `link`.",
+    "Place an existing sidebar thread beside the calling thread in the requesting client. Sends no message. Retry with the same clientRequestId.",
   parameters: Schema.Struct({
-    environmentId: OrchestratorMcpEnvironmentTarget,
-    projectId: Schema.optional(ProjectId),
-    scratch: Schema.optional(
-      Schema.Boolean.annotate({
-        description:
-          "No project: a new Scratch folder. Not with `projectId` or `workspaceStrategy`.",
-      }),
-    ),
-    title: TrimmedNonEmptyString,
-    modelSelection: Schema.optional(ModelSelection),
-    runtimeMode: Schema.optional(RuntimeMode),
-    interactionMode: Schema.optional(ProviderInteractionMode),
-    workspaceStrategy: Schema.optional(
-      OrchestrationV2ThreadLaunchWorkspaceStrategy.annotate({
-        description:
-          "'worktree': new checkout from `baseRef`. Honor a requested base. Otherwise, independent work uses the default branch as `remote/branch` (e.g. `origin/main`) with `startFromOrigin: true`; with no remote, use the local default branch. Required unpublished commits and dependent or stacked work use their local base with `startFromOrigin: false`. 'existing_worktree': bind `worktreePath`, a project worktree. 'root': project checkout, the default, not your worktree. Uncommitted edits are not copied.",
-      }),
-    ),
-    message: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(120000)).annotate({
-        description: "First prompt. Omit it and `attachments` for idle.",
-      }),
-    ),
-    attachments: Schema.optional(Schema.Array(McpAttachmentInput).check(Schema.isMaxLength(8))),
-    clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
-    /** Set by a linked environment launching its agent's delegated task here; ignored otherwise. */
-    delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+    threadId: ThreadId,
+    environmentId: Schema.optional(EnvironmentId),
+    clientRequestId: OrchestratorMcpClientRequestId,
   }),
   success: Schema.Struct({
     threadId: ThreadId,
     link: Schema.optional(Schema.String),
-    projectId: ProjectId,
-    modelSelection: ModelSelection,
-    runId: Schema.NullOr(RunId),
-    status: Schema.NullOr(OrchestrationV2RunStatus),
+    placementError: Schema.optional(Schema.String),
   }),
-  dependencies: [
-    ...shared.dependencies,
-    ThreadLaunchService.ThreadLaunchService,
-    ManagedProjectFolders.ManagedProjectFolders,
-    GitVcsDriver.GitVcsDriver,
-    FileSystem.FileSystem,
-    ServerConfig.ServerConfig,
-    ServerSettings.ServerSettingsService,
-    ProviderRegistry.ProviderRegistry,
-    DocumentText.DocumentText,
-    Digest.Digest,
-  ],
+  dependencies: [...shared.dependencies, Digest.Digest],
+})
+  .annotate(Tool.Destructive, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const ThreadLaunchParameters = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  projectId: Schema.optional(ProjectId),
+  scratch: Schema.optional(
+    Schema.Boolean.annotate({
+      description: "No project: a new Scratch folder. Not with `projectId` or `workspaceStrategy`.",
+    }),
+  ),
+  title: TrimmedNonEmptyString,
+  modelSelection: Schema.optional(ModelSelection),
+  runtimeMode: Schema.optional(RuntimeMode),
+  interactionMode: Schema.optional(ProviderInteractionMode),
+  workspaceStrategy: Schema.optional(
+    OrchestrationV2ThreadLaunchWorkspaceStrategy.annotate({
+      description:
+        "'worktree': new checkout from `baseRef`. Honor a requested base. Otherwise, independent work uses the default branch as `remote/branch` (e.g. `origin/main`) with `startFromOrigin: true`; with no remote, use the local default branch. Required unpublished commits and dependent or stacked work use their local base with `startFromOrigin: false`. 'existing_worktree': bind `worktreePath`, a project worktree. 'root': project checkout, the default, not your worktree. Uncommitted edits are not copied.",
+    }),
+  ),
+  message: Schema.optional(
+    Schema.String.check(Schema.isMaxLength(120000)).annotate({
+      description: "First prompt. Omit it and `attachments` for idle.",
+    }),
+  ),
+  attachments: Schema.optional(Schema.Array(McpAttachmentInput).check(Schema.isMaxLength(8))),
+  clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
+  placement: Schema.optional(
+    Schema.Literal("another_pane").annotate({
+      description:
+        "Use only when the user asks for another pane. Requires clientRequestId and room on the web or desktop client that started this run. A refusal does not start the thread.",
+    }),
+  ),
+  /** Set by a linked environment launching its agent's delegated task here; ignored otherwise. */
+  delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
+});
+const ThreadLaunchResult = Schema.Struct({
+  threadId: ThreadId,
+  link: Schema.optional(Schema.String),
+  projectId: ProjectId,
+  modelSelection: ModelSelection,
+  runId: Schema.NullOr(RunId),
+  status: Schema.NullOr(OrchestrationV2RunStatus),
+  launchError: Schema.optional(Schema.String),
+  placementError: Schema.optional(Schema.String),
+});
+const threadLaunchDependencies = [
+  ...shared.dependencies,
+  ThreadLaunchService.ThreadLaunchService,
+  ManagedProjectFolders.ManagedProjectFolders,
+  GitVcsDriver.GitVcsDriver,
+  FileSystem.FileSystem,
+  ServerConfig.ServerConfig,
+  ServerSettings.ServerSettingsService,
+  ProviderRegistry.ProviderRegistry,
+  DocumentText.DocumentText,
+  Digest.Digest,
+];
+
+const ThreadLaunchTool = Tool.make("t3_thread_launch", {
+  ...shared,
+  description:
+    "Create one new top-level thread, bound to its workspace before the agent starts. Task in `message`. Omit `projectId`, model and modes to inherit yours (outside a thread, pass `projectId` or `scratch`); modes cannot exceed yours. After an error or lost reply, retry with the same `clientRequestId`. Follow it with `t3_thread_read` or `t3_thread_wait`. Mention it with its `link`.",
+  parameters: ThreadLaunchParameters,
+  success: ThreadLaunchResult,
+  dependencies: threadLaunchDependencies,
 })
   .annotate(Tool.Destructive, true)
   .annotate(Tool.OpenWorld, true);
 
+const PeerPaneLaunchOffer = Schema.Struct({
+  id: Schema.String.check(Schema.isUUID()),
+  threadId: ThreadId,
+  target: Schema.Literals(["new", "existing"]),
+});
+
+export const PeerPaneLaunchTool = Tool.make("t3_peer_pane_launch", {
+  ...shared,
+  description: "Exchange a placement admission with a linked T3 environment.",
+  parameters: Schema.Struct({
+    kind: Schema.Literals(["prepare", "confirm", "cancel"]),
+    launch: Schema.optional(ThreadLaunchParameters),
+    id: Schema.optional(PeerPaneLaunchOffer.fields.id),
+  }),
+  success: Schema.Union([
+    Schema.Struct({ kind: Schema.Literal("prepared"), offer: PeerPaneLaunchOffer }),
+    Schema.Struct({ kind: Schema.Literal("confirmed"), launch: ThreadLaunchResult }),
+    Schema.Struct({ kind: Schema.Literal("recovered"), launch: ThreadLaunchResult }),
+    Schema.Struct({ kind: Schema.Literal("cancelled") }),
+  ]),
+  dependencies: threadLaunchDependencies,
+})
+  .annotate(Tool.Destructive, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.visibleToLinkedPeers);
+
 export const ProjectToolkit = Toolkit.make(
   ThreadLaunchTool,
+  PeerPaneLaunchTool,
+  ThreadPlaceTool,
   ProjectListTool,
   ProjectReadTool,
   ProjectCreateTool,

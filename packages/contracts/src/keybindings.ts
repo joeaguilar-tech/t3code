@@ -60,6 +60,8 @@ const THREAD_KEYBINDING_COMMANDS = [
   "thread.editQueuedMessage",
   "thread.previous",
   "thread.next",
+  "threadPane.focusNext",
+  "threadPane.focusPrevious",
   "thread.copyReference",
   "thread.settle",
   "thread.pin",

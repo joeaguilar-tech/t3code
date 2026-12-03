@@ -1,3 +1,6 @@
+import { DispatchAdmission } from "../orchestration-v2/DispatchAdmission.ts";
+import * as McpPanePlacement from "../panePlacement/McpPanePlacement.ts";
+import * as PanePlacement from "../panePlacement/PanePlacement.ts";
 import {
   CommandId,
   type RunId,
@@ -1024,6 +1027,7 @@ function threadDetail(
       (request) => request.status === "pending",
     ).length,
     archived: projection.thread.archivedAt !== null,
+    sidebarEligible: McpPanePlacement.eligiblePaneThread(shell),
     ...threadSettlement(projection.thread),
     ...threadSnooze(shell, nowMs),
     pinned: shell.pinnedAt != null,
@@ -1257,6 +1261,9 @@ function timelineItemsWithinBudget(
 }
 
 const make = Effect.gen(function* () {
+  const panePlacement = Option.getOrUndefined(
+    yield* Effect.serviceOption(PanePlacement.PanePlacement),
+  );
   const random = yield* SecureRandom.SecureRandom;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
@@ -2640,6 +2647,13 @@ const make = Effect.gen(function* () {
         input.target === undefined
           ? undefined
           : PeerForwarding.remoteTarget(callerScope, input.target.environmentId);
+      if (input.placement !== undefined) {
+        yield* requireCapability(callerScope);
+        yield* requireThreadScope(callerScope, "delegate_task");
+        return yield* environmentId === undefined
+          ? PanePlacement.ineligiblePaneThread
+          : McpPanePlacement.linkedDelegatePlacementRefused;
+      }
       if (input.target !== undefined && environmentId !== undefined) {
         yield* requireCapability(callerScope);
         const scope = yield* requireThreadScope(callerScope, "delegate_task");
@@ -3027,12 +3041,20 @@ const make = Effect.gen(function* () {
           );
         }
         const parentNodeId = parentRun.rootNodeId;
+        if (input.placement !== undefined && input.clientRequestId === undefined)
+          return yield* McpPanePlacement.paneRequestKeyRequired;
         const providers = yield* loadProviders;
         const key = yield* requestKey(input.clientRequestId);
-        const created = yield* Effect.forEach(
-          input.threads,
-          (request, index) =>
-            Effect.gen(function* () {
+        const create = Effect.fn("OrchestratorMcpService.createThreadBatch")(function* (
+          leases?: ReadonlyMap<ThreadId, McpPanePlacement.PanePlacementLease>,
+        ) {
+          const createMember = Effect.fn("OrchestratorMcpService.createThreadBatchMember")(
+            function* (
+              request: (typeof input.threads)[number],
+              index: number,
+              recordAcceptance: (thread: OrchestratorMcpCreatedThread) => void,
+              recordRunAcceptance: (run: Pick<OrchestrationV2Run, "id" | "status">) => void,
+            ) {
               const commandId = stableCommandId({
                 scope,
                 requestKey: key,
@@ -3044,6 +3066,7 @@ const make = Effect.gen(function* () {
                 requestKey: key,
                 index,
               });
+              const lease = leases?.get(threadId);
               const isRetryOfAcceptedCreation = yield* threadManagement.hasReceipt(commandId);
               const committedThread = isRetryOfAcceptedCreation
                 ? yield* threadManagement
@@ -3091,8 +3114,23 @@ const make = Effect.gen(function* () {
                       text: request.prompt,
                       attachments: [],
                     };
-              const created = yield* threadManagement
-                .dispatch({
+              const messageCommandId = stableCommandId({
+                scope,
+                requestKey: key,
+                operation: "dispatch-thread",
+                index,
+              });
+              const withAdmission = <A, E>(dispatch: Effect.Effect<A, E>) =>
+                lease === undefined
+                  ? dispatch
+                  : dispatch.pipe(
+                      Effect.provideService(DispatchAdmission, {
+                        commands: new Set([commandId, messageCommandId]),
+                        check: lease.check,
+                      }),
+                    );
+              const created = yield* withAdmission(
+                threadManagement.dispatch({
                   type: "thread.create",
                   createdBy: "agent",
                   creationSource: "mcp",
@@ -3109,53 +3147,103 @@ const make = Effect.gen(function* () {
                     ? {}
                     : { linkOrigin: parent.thread.linkOrigin }),
                   ...(initialMessage === undefined ? {} : { initialMessage }),
-                })
-                .pipe(
-                  Effect.mapError((error) =>
+                }),
+              ).pipe(
+                Effect.mapError(
+                  (error) =>
+                    McpPanePlacement.placementDispatchFailure(error) ??
                     failure(
                       "orchestration_error",
                       `Unable to create thread ${index + 1}: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
                     ),
+                ),
+              );
+              const runCreated = created.storedEvents.find(
+                ({ event }) => event.type === "run.created",
+              )?.event;
+              let launchRun = runCreated?.type === "run.created" ? runCreated.payload : undefined;
+              if (lease !== undefined) {
+                const thread = created.storedEvents.find(
+                  ({ event }) => event.type === "thread.created",
+                )?.event;
+                const acceptedTitle =
+                  thread?.type === "thread.created" ? thread.payload.title : title;
+                const selection =
+                  thread?.type === "thread.created"
+                    ? thread.payload.modelSelection
+                    : target.modelSelection;
+                recordAcceptance({
+                  threadId,
+                  link: formatThreadLink(
+                    { environmentId: scope.environmentId, threadId },
+                    acceptedTitle,
                   ),
-                );
+                  title: acceptedTitle,
+                  createdBy: "agent",
+                  creationSource: "mcp",
+                  providerInstanceId: selection.instanceId,
+                  model: selection.model,
+                  runId: launchRun?.id ?? null,
+                  status: launchRun?.status ?? "idle",
+                });
+              }
               // A receipt can appear after target resolution; use the committed thread's selection.
               const resolvedModelSelection = (yield* threadManagement
                 .getThreadRecords(threadId, [])
                 .pipe(Effect.mapError(threadManagementFailure))).thread.modelSelection;
               // A replayed creation that carried no prompt has no run yet.
-              if (
-                initialMessage !== undefined &&
-                !created.storedEvents.some(({ event }) => event.type === "run.created")
-              ) {
-                yield* threadManagement
-                  .dispatch({
+              if (initialMessage !== undefined && launchRun === undefined) {
+                const dispatched = yield* withAdmission(
+                  threadManagement.dispatch({
                     ...initialMessage,
                     type: "message.dispatch",
                     createdBy: "agent",
                     creationSource: "mcp",
-                    commandId: stableCommandId({
-                      scope,
-                      requestKey: key,
-                      operation: "dispatch-thread",
-                      index,
-                    }),
+                    commandId: messageCommandId,
                     threadId,
                     modelSelection: resolvedModelSelection,
                     dispatchMode: { type: "start_immediately" },
-                  })
-                  .pipe(
-                    Effect.mapError((error) =>
-                      error._tag === "ThreadManagementProviderInstanceDisabledError"
+                  }),
+                ).pipe(
+                  Effect.mapError(
+                    (error) =>
+                      McpPanePlacement.placementDispatchFailure(error) ??
+                      (error._tag === "ThreadManagementProviderInstanceDisabledError"
                         ? threadManagementFailure(error)
                         : failure(
                             "orchestration_error",
                             `Unable to start thread ${index + 1}: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
-                          ),
-                    ),
-                  );
+                          )),
+                  ),
+                );
+                const run = dispatched.storedEvents.find(
+                  ({ event }) => event.type === "run.created",
+                )?.event;
+                if (run?.type === "run.created") {
+                  launchRun = run.payload;
+                  recordRunAcceptance(launchRun);
+                }
               }
               const projection = yield* loadThreadRecords(threadId, ["runs"]);
-              const run = projection.runs.at(-1);
+              const run =
+                lease === undefined
+                  ? projection.runs.at(-1)
+                  : (projection.runs.find(({ id }) => id === launchRun?.id) ?? launchRun);
+              const latest = {
+                threadId,
+                link: formatThreadLink(
+                  { environmentId: scope.environmentId, threadId },
+                  projection.thread.title,
+                ),
+                runId: run?.id ?? null,
+                status: run?.status ?? "idle",
+                title: projection.thread.title,
+                createdBy: projection.thread.createdBy,
+                creationSource: projection.thread.creationSource,
+                providerInstanceId: resolvedModelSelection.instanceId,
+                model: resolvedModelSelection.model,
+              } satisfies OrchestratorMcpCreatedThread;
+              recordAcceptance(latest);
               yield* threadManagement
                 .dispatch({
                   type: "thread.created.record",
@@ -3179,24 +3267,136 @@ const make = Effect.gen(function* () {
                     ),
                   ),
                 );
+              return latest;
+            },
+          );
+          if (leases === undefined) {
+            const created = yield* Effect.forEach(input.threads, (request, index) =>
+              createMember(
+                request,
+                index,
+                () => {},
+                () => {},
+              ),
+            );
+            return { threads: created };
+          }
+          const threads: OrchestratorMcpCreatedThread[] = [];
+          for (const [index, request] of input.threads.entries()) {
+            const threadId = stableThreadId({ scope, requestKey: key, index });
+            const lease = leases.get(threadId)!;
+            let accepted: OrchestratorMcpCreatedThread | undefined;
+            const result = yield* createMember(
+              request,
+              index,
+              (thread) => {
+                accepted = thread;
+              },
+              (run) => {
+                if (accepted !== undefined)
+                  accepted = { ...accepted, runId: run.id, status: run.status };
+              },
+            ).pipe(Effect.result);
+            if (result._tag === "Failure") {
+              if (accepted !== undefined) {
+                threads.push({
+                  ...accepted,
+                  launchError: result.failure.message,
+                  ...(yield* lease.present),
+                });
+                continue;
+              }
+              if (threads.length === 0) return yield* result.failure;
               return {
-                threadId,
-                link: formatThreadLink(
-                  { environmentId: scope.environmentId, threadId },
-                  projection.thread.title,
-                ),
-                runId: run?.id ?? null,
-                status: run?.status ?? "idle",
-                title: projection.thread.title,
-                createdBy: projection.thread.createdBy,
-                creationSource: projection.thread.creationSource,
-                providerInstanceId: resolvedModelSelection.instanceId,
-                model: resolvedModelSelection.model,
-              } satisfies OrchestratorMcpCreatedThread;
-            }),
-          { concurrency: 1 },
+                threads,
+                unaccepted: [
+                  { index, message: result.failure.message },
+                  ...input.threads.slice(index + 1).map((_, offset) => ({
+                    index: index + offset + 1,
+                    message: "Stopped after an earlier member could not be accepted.",
+                  })),
+                ],
+              } satisfies OrchestratorMcpCreateThreadsResult;
+            }
+            threads.push({ ...result.success, ...(yield* lease.present) });
+          }
+          return { threads };
+        });
+        if (input.placement === undefined) return yield* create();
+        const caller = yield* threadManagement
+          .getThreadShell(scope.thread.threadId)
+          .pipe(Effect.mapError(threadManagementFailure));
+        if (caller === null || caller.activeRunId !== parentRun.id)
+          return yield* PanePlacement.placementUnavailable;
+        const targets = Effect.forEach(input.threads, (_, index) =>
+          Effect.gen(function* () {
+            const threadId = stableThreadId({ scope, requestKey: key, index });
+            const shell = yield* threadManagement
+              .getThreadShell(threadId)
+              .pipe(Effect.mapError(threadManagementFailure));
+            if (shell !== null && !McpPanePlacement.eligiblePaneThread(shell))
+              return yield* PanePlacement.ineligiblePaneThread;
+            return { threadId, target: shell === null ? ("new" as const) : ("existing" as const) };
+          }),
         );
-        return { threads: created };
+        return yield* McpPanePlacement.withPanePlacements(
+          panePlacement,
+          { scope, caller, threads: threadManagement },
+          stableCommandId({ scope, requestKey: key, operation: "place-created-threads" }),
+          targets,
+          create,
+          (refusal) =>
+            Effect.gen(function* () {
+              const threads: OrchestratorMcpCreatedThread[] = [];
+              const unaccepted: NonNullable<
+                OrchestratorMcpCreateThreadsResult["unaccepted"]
+              >[number][] = [];
+              for (const [index] of input.threads.entries()) {
+                const threadId = stableThreadId({ scope, requestKey: key, index });
+                const accepted = yield* McpPanePlacement.readAcceptedLaunch(threadManagement, {
+                  threadId,
+                  commandId: stableCommandId({
+                    scope,
+                    requestKey: key,
+                    operation: "create-thread",
+                    index,
+                  }),
+                  messageCommandId: stableCommandId({
+                    scope,
+                    requestKey: key,
+                    operation: "dispatch-thread",
+                    index,
+                  }),
+                }).pipe(Effect.result);
+                if (accepted._tag === "Failure" || accepted.success === undefined) {
+                  unaccepted.push({
+                    index,
+                    message:
+                      accepted._tag === "Failure" ? accepted.failure.message : refusal.message,
+                  });
+                  continue;
+                }
+                const { title, modelSelection, runId, status } = accepted.success;
+                threads.push({
+                  threadId,
+                  link: formatThreadLink({ environmentId: scope.environmentId, threadId }, title),
+                  title,
+                  createdBy: "agent",
+                  creationSource: "mcp",
+                  providerInstanceId: modelSelection.instanceId,
+                  model: modelSelection.model,
+                  runId,
+                  status: status ?? "idle",
+                  placementError: refusal.message,
+                });
+              }
+              if (threads.length === 0) return yield* refusal;
+              return {
+                threads,
+                ...(unaccepted.length === 0 ? {} : { unaccepted }),
+              } satisfies OrchestratorMcpCreateThreadsResult;
+            }),
+        );
       },
     ),
     listThreads: Effect.fn("OrchestratorMcpService.listThreads")(function* (scope, input) {

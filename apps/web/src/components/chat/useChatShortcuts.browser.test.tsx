@@ -1,6 +1,6 @@
 import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { useEffect, useState } from "react";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
@@ -47,9 +47,13 @@ function Launcher(props: { keys: string; received: string[] }) {
 
 // The chat's shortcut listener registers when the chat mounts, so a launcher that opens
 // later registers after it. Tests mount the chat first and add the launcher by rerendering.
-function Chat(props: { composerKeys: string[]; launcher?: { keys: string; received: string[] } }) {
+function Chat(props: {
+  composerKeys: string[];
+  enabled?: boolean;
+  launcher?: { keys: string; received: string[] };
+}) {
   useChatShortcuts({
-    enabled: true,
+    enabled: props.enabled ?? true,
     keybindings: [],
     scriptKeybindings: [],
     getShortcutContext: () => shortcutContext,
@@ -73,6 +77,19 @@ function Chat(props: { composerKeys: string[]; launcher?: { keys: string; receiv
 
 // router: false because the chat shortcuts and the launcher stand-in never navigate.
 const options = { router: false } as const;
+
+it("only installs global chat listeners while the pane owns shortcuts", async () => {
+  const composerKeys: string[] = [];
+  await using screen = await render(<Chat composerKeys={composerKeys} />, options);
+  using remove = vi.spyOn(window, "removeEventListener");
+  await screen.rerender(<Chat composerKeys={composerKeys} enabled={false} />);
+  expect.soft(remove.mock.calls.filter(([type]) => type === "keydown")).toHaveLength(2);
+  await userEvent.keyboard("a");
+  expect(composerKeys).toEqual([]);
+  await screen.rerender(<Chat composerKeys={composerKeys} />);
+  await userEvent.keyboard("b");
+  expect(composerKeys).toEqual(["b"]);
+});
 
 it("leaves the launcher's letters to the launcher, in either case", async () => {
   const composerKeys: string[] = [];

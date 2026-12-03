@@ -11,6 +11,7 @@ import {
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
@@ -1033,6 +1034,24 @@ export function createEnvironmentRpcSubscriptionAtomFamily<
   });
 }
 
+function environmentRpcCommandPermissions<R, E>(
+  runtime: Atom.AtomRuntime<EnvironmentRegistry.EnvironmentRegistry | R, E>,
+  registry: AtomRegistry.AtomRegistry,
+) {
+  return RpcPermissionGuard.of({
+    authorize: Effect.fn("RpcPermissionGuard.authorize")((id, method, input) =>
+      createCommandPermissions(runtime, method).authorize(registry, id, input),
+    ),
+  });
+}
+
+export function environmentRpcCommandPermissionsLayer<R, E>(
+  runtime: Atom.AtomRuntime<EnvironmentRegistry.EnvironmentRegistry | R, E>,
+  registry: AtomRegistry.AtomRegistry,
+) {
+  return Layer.succeed(RpcPermissionGuard, environmentRpcCommandPermissions(runtime, registry));
+}
+
 export function createEnvironmentRpcCommand<
   R,
   ER,
@@ -1104,10 +1123,10 @@ export function createEnvironmentRpcCommand<
             options.execute?.(input, registry, environmentId) ?? requestGuarded(options.tag, input)
           );
         }),
-        Effect.provideService(RpcPermissionGuard, {
-          authorize: (id, method, payload) =>
-            createCommandPermissions(runtime, method).authorize(registry, id, payload),
-        }),
+        Effect.provideService(
+          RpcPermissionGuard,
+          environmentRpcCommandPermissions(runtime, registry),
+        ),
         Effect.tap(
           (result) => options.onSuccess?.(target, registry, result, started) ?? Effect.void,
         ),

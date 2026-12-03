@@ -20,7 +20,7 @@ import {
   type PersistentTerminalLaunchContext,
 } from "../PersistentThreadTerminals";
 
-interface ChatTerminalDrawersProps {
+export interface ChatTerminalDrawersProps {
   readonly activeThreadKey: string | null;
   readonly activeTerminalOpen: boolean;
   readonly composerHeight: number;

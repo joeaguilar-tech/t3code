@@ -1,6 +1,8 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ThreadRouteView } from "../components/ThreadRouteView";
+import { ThreadPaneWorkspace } from "../components/chat/ThreadPaneWorkspace";
+import { PanePlacementConnections } from "../components/chat/PanePlacementConnections";
 import { isAppModalPage } from "../components/sidebar/mainAppLocation";
 import { SidebarInset } from "../components/ui/sidebar";
 import { resolveThreadRouteTarget } from "../threadRoutes";
@@ -13,6 +15,7 @@ function ChatRouteLayout() {
   const { shownTarget, modalOpen } = useShownThreadRouteTarget();
   return (
     <>
+      <PanePlacementConnections />
       {shownTarget?.kind === "server" && !modalOpen ? (
         <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
       ) : null}
@@ -21,7 +24,9 @@ function ChatRouteLayout() {
       ) : modalOpen ? (
         <SidebarInset className="h-dvh" />
       ) : (
-        <Outlet />
+        <ThreadPaneWorkspace active focusedThread={null} renderThread={() => null}>
+          <Outlet />
+        </ThreadPaneWorkspace>
       )}
       {modalOpen ? <Outlet /> : null}
     </>

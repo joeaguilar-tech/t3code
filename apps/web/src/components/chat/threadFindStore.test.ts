@@ -48,6 +48,30 @@ describe("thread find store", () => {
     detach();
   });
 
+  it("keeps each pane's reader across another pane's refresh and stale teardown", () => {
+    const { navigate, readPosition, timeline } = setup();
+    const detachFirst = attachThreadFindTimeline(timeline);
+    const detachReplacement = attachThreadFindTimeline({ ...timeline });
+    const other = { ...timeline, threadKey: "env-1:thread-2", navigate: vi.fn() };
+    const detachOther = attachThreadFindTimeline(other);
+    const detachRefresh = attachThreadFindTimeline({ ...other });
+    try {
+      detachFirst();
+      detachOther();
+      openThreadFind(threadKey);
+      setThreadFindQuery(threadKey, "needle");
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(readPosition).toHaveBeenCalledWith("needle");
+      expect(useThreadFindStore.getState().start).toEqual({ entryId: "entry-9", occurrence: 1 });
+      openThreadFind(other.threadKey);
+      expect(other.navigate).toHaveBeenCalledTimes(1);
+    } finally {
+      detachReplacement();
+      detachRefresh();
+      closeThreadFind();
+    }
+  });
+
   it("opens a search result's find for a thread before its timeline shows it", () => {
     const { navigate, readPosition, timeline } = setup();
     const detach = attachThreadFindTimeline({ ...timeline, threadKey: "env-1:thread-2" });

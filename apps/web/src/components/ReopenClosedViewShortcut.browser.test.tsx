@@ -1,7 +1,11 @@
 import type { ResolvedKeybindingsConfig, ScopedThreadRef } from "@t3tools/contracts";
-import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
+import {
+  compileResolvedKeybindingsConfig,
+  DEFAULT_RESOLVED_KEYBINDINGS,
+} from "@t3tools/shared/keybindings";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../test/render";
@@ -65,6 +69,7 @@ vi.mock(import("../state/shell"), async (original) => {
 });
 vi.mock(import("../state/entities"), async (original) => ({
   ...(await original()),
+  useEnvironmentSupportsServerBrowser: () => false,
   readThreadShell: (() => ({ projectId: "project-1", worktreePath: null })) as never,
   readProject: (() =>
     state.workspaceAvailable ? { workspaceRoot: "/work/project" } : null) as never,
@@ -74,6 +79,10 @@ vi.mock(import("./ui/toast"), async (original) => {
   return { ...actual, toastManager: { ...actual.toastManager, add: state.toast } };
 });
 
+import { setPaneWorkspace } from "../lib/panePlacement";
+import { useStableCallback } from "../hooks/useStableCallback";
+import { usePublishFocusedChatShortcutContext } from "../shortcuts/focusedChatShortcutContext";
+import { useShortcutPanelContext } from "../shortcuts/useShortcutPanelContext";
 import { useClosedViewStore } from "../closedViewStore";
 import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -107,7 +116,7 @@ function setup() {
   });
 }
 
-async function renderShortcut() {
+async function renderShortcut(children?: ReactNode) {
   await using stack = new AsyncDisposableStack();
   stack.use(vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64"));
   window.desktopBridge = {
@@ -122,7 +131,14 @@ async function renderShortcut() {
   stack.defer(() => {
     delete window.desktopBridge;
   });
-  stack.use(await render(<ReopenClosedViewShortcut />));
+  stack.use(
+    await render(
+      <>
+        {children}
+        <ReopenClosedViewShortcut />
+      </>,
+    ),
+  );
   const environment = stack.move();
   return {
     /** Attaches an element to the document until the test ends. */
@@ -265,6 +281,60 @@ describe("root reopen shortcut", () => {
       expect(useClosedViewStore.getState().entries).toEqual([]);
     },
   );
+  it("forwards pane chords using the focused pane's turn state and guest focus", async () => {
+    function FocusedChat() {
+      const panel = useShortcutPanelContext(ref);
+      usePublishFocusedChatShortcutContext(
+        "remote:thread-1",
+        useStableCallback(() => ({
+          ...panel,
+          turnRunning: true,
+          composerFocus: true,
+          terminalFocus: true,
+          editableFocus: true,
+          previewFocus: false,
+          isDesktop: true,
+          isWeb: false,
+        })),
+      );
+      return null;
+    }
+
+    setup();
+    state.params = { environmentId: ref.environmentId, threadId: ref.threadId };
+    state.keybindings = compileResolvedKeybindingsConfig([
+      {
+        key: "ctrl+alt+j",
+        command: "threadPane.focusNext",
+        when: "terminalOpen && !previewOpen && turnRunning && previewFocus && !composerFocus && !terminalFocus && !editableFocus",
+      },
+      {
+        key: "ctrl+alt+k",
+        command: "threadPane.focusPrevious",
+        when: "terminalOpen && previewOpen",
+      },
+      { key: "ctrl+alt+k", command: "workspace.focusNext", when: "rightPanelOpen && turnRunning" },
+    ]);
+    setPaneWorkspace({
+      canCycle: true,
+      focusedThreadKey: "remote:thread-1",
+      measureCapacity: () => 2,
+      eligibility: () => "eligible",
+      show: () => {},
+    });
+    using _workspace = { [Symbol.dispose]: () => setPaneWorkspace(null) };
+    useTerminalUiStateStore.getState().setTerminalOpen(ref, true);
+    await using _shortcut = await renderShortcut(<FocusedChat />);
+    expect
+      .soft(state.setShortcuts)
+      .toHaveBeenLastCalledWith([expect.objectContaining({ command: "threadPane.focusNext" })]);
+
+    await act(() => useRightPanelStore.getState().open(ref, "preview"));
+    expect(state.setShortcuts).toHaveBeenLastCalledWith([
+      expect.objectContaining({ command: "workspace.focusNext" }),
+    ]);
+  });
+
   it("forwards address-bar focus and zoom from a focused desktop page", async () => {
     setup();
     await using _shortcut = await renderShortcut();

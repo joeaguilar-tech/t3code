@@ -1,6 +1,7 @@
 import {
   CommandId,
   GitCommandError,
+  type OrchestratorMcpFailure,
   type GitManagerServiceError,
   ProjectId,
   type ThreadId,
@@ -23,6 +24,7 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "../config.ts";
+import { DispatchAdmission } from "../orchestration-v2/DispatchAdmission.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProjectService from "./ProjectService.ts";
@@ -107,6 +109,10 @@ export class NamedProjectCreateError extends Schema.TaggedError<NamedProjectCrea
 }
 
 export type NamedProjectError = NamedProjectFolderError | NamedProjectCreateError;
+
+export const ScratchBootstrapAdmission = Context.Reference<
+  Effect.Effect<void, OrchestratorMcpFailure> | undefined
+>("t3/project/ScratchBootstrapAdmission", { defaultValue: () => undefined });
 
 export class ManagedProjectFolders extends Context.Service<
   ManagedProjectFolders,
@@ -313,24 +319,31 @@ const make = Effect.gen(function* () {
       const id = yield* random
         .uuidV4()
         .pipe(Effect.mapError((cause) => new ScratchProjectError({ workspaceRoot, cause })));
-      const bootstrapped = yield* projects
-        .bootstrap({
-          commandId: CommandId.make(`scratch-project:${id}`),
-          projectId: ProjectId.make(id),
-          title: "No project",
-          workspaceRoot,
-        })
-        .pipe(
-          // bootstrap reads before locking; racing creates return the winner in a conflict.
-          Effect.catchTags({
-            ProjectConflictError: (conflict) =>
-              Effect.succeed({
-                project: { id: conflict.conflictingProjectId },
-                created: false,
-              }),
-          }),
-          Effect.mapError((cause) => new ScratchProjectError({ workspaceRoot, cause })),
-        );
+      const commandId = CommandId.make(`scratch-project:${id}`);
+      const check = yield* ScratchBootstrapAdmission;
+      const bootstrap = projects.bootstrap({
+        commandId,
+        projectId: ProjectId.make(id),
+        title: "No project",
+        workspaceRoot,
+      });
+      const bootstrapped = yield* (
+        check === undefined
+          ? bootstrap
+          : bootstrap.pipe(
+              Effect.provideService(DispatchAdmission, { commands: new Set([commandId]), check }),
+            )
+      ).pipe(
+        // bootstrap reads before locking; racing creates return the winner in a conflict.
+        Effect.catchTags({
+          ProjectConflictError: (conflict) =>
+            Effect.succeed({
+              project: { id: conflict.conflictingProjectId },
+              created: false,
+            }),
+        }),
+        Effect.mapError((cause) => new ScratchProjectError({ workspaceRoot, cause })),
+      );
       if (bootstrapped.created) {
         // Set once at create, so a user's own icon choice is never overwritten.
         yield* projects

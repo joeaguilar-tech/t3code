@@ -47,6 +47,7 @@ export function ChatCanvas({
   threadRef,
   preview,
   composerOverlayElement,
+  observePanelTransitions = true,
   detailsCardTopInset = 0,
   children,
   ...props
@@ -57,6 +58,7 @@ export function ChatCanvas({
   /** The thread's mini player while it renders on this canvas. */
   preview: ChatCanvasPreview | null;
   composerOverlayElement: HTMLElement | null;
+  observePanelTransitions?: boolean;
   detailsCardTopInset?: number;
 }) {
   const elementRef = useRef<HTMLDivElement | null>(null);
@@ -76,7 +78,7 @@ export function ChatCanvas({
     let transitionWidths: ReturnType<typeof measureTransitionWidths> = null;
     const measure = () => {
       const width = element.clientWidth;
-      const transitions = panelWidthTransitions(element);
+      const transitions = observePanelTransitions ? panelWidthTransitions(element) : [];
       if (
         transitions.length !== (transitionWidths?.transitions.length ?? 0) ||
         transitions.some((animation, index) => animation !== transitionWidths?.transitions[index])
@@ -133,7 +135,13 @@ export function ChatCanvas({
       disposed = true;
       stopObserving();
     };
-  }, [store, composerOverlayElement, timelineElement, detailsCardTopInset]);
+  }, [
+    store,
+    composerOverlayElement,
+    timelineElement,
+    detailsCardTopInset,
+    observePanelTransitions,
+  ]);
   const detailsCardInlineOpen = useRightPanelStore((state) =>
     threadRef === null
       ? false

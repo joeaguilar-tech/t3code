@@ -16,8 +16,8 @@ export type CommandHandlers = Partial<Record<KeybindingCommand, CommandHandler>>
 export interface CommandScopeOptions {
   /** Read at event time; a scope whose guard fails is skipped. */
   readonly when?: (event: KeyboardEvent) => boolean;
-  /** When-clause context the dispatcher cannot know (terminalOpen, previewOpen), read at event time. */
-  readonly context?: () => Partial<ShortcutMatchContext>;
+  /** When-clause context supplied by the scope at event time. */
+  readonly context?: (event: KeyboardEvent) => Partial<ShortcutMatchContext> | undefined;
   readonly keybindings?: () => ResolvedKeybindingsConfig;
   /** For shortcuts that are not keybinding commands (Escape, "/"); runs before command lookup. */
   readonly onKeyDown?: CommandHandler;
@@ -62,7 +62,7 @@ function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
   const command = resolveShortcutCommand(
     event,
     options.keybindings?.() ?? appAtomRegistry.get(primaryServerKeybindingsAtom),
-    { context: { ...readFocusContext(event), ...options.context?.() } },
+    { context: { ...readFocusContext(event), ...options.context?.(event) } },
   );
   return command === null ? undefined : commands[command];
 }

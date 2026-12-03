@@ -372,3 +372,41 @@ describe("workspace card beside chat", () => {
     expect(place(900, 1344)).toBeNull();
   });
 });
+
+describe("remembered thread pane capacity", () => {
+  const first = "local:first";
+  const second = "local:second";
+  const focused = "remote:third";
+  const members = [first, second, focused];
+
+  const visibleAt = (width: number) => {
+    const input = {
+      container: { width, height: 900 },
+      preview: null,
+      paneGroup: {
+        members,
+        focusedThreadKey: focused,
+        comfortableTextWidth: 736,
+        paneInlinePadding: 96,
+        separatorWidth: 1,
+      },
+    };
+    const layout = resolveChatCanvasLayout(input);
+    return layout.visibleThreadKeys;
+  };
+
+  it.each([
+    [2498, [first, second, focused]],
+    [2497, [first, focused]],
+    [1665, [first, focused]],
+    [1664, [focused]],
+    [500, [focused]],
+  ] as const)("keeps the focused thread in sidebar order at %ipx", (width, expected) => {
+    expect(visibleAt(width)).toEqual(expected);
+  });
+
+  it("restores all remembered members in order after a temporary width reduction", () => {
+    expect(visibleAt(1664)).toEqual([focused]);
+    expect(visibleAt(2498)).toEqual([first, second, focused]);
+  });
+});

@@ -1,3 +1,5 @@
+import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import { checkDispatchAdmission } from "./DispatchAdmission.ts";
 import type {
   OrchestrationV2ThreadLinkMetadata,
   GuestShareId,
@@ -311,6 +313,7 @@ export class OrchestratorProviderSelectionBusyError extends Schema.TaggedError<O
 }
 
 const isOrchestratorDispatchError = Schema.is(OrchestratorDispatchError);
+const isMcpFailure = Schema.is(OrchestratorMcpFailure);
 
 /** The ceiling refusal under however many dispatch errors wrapped it on the way out. */
 function runtimePolicyCeilingCause(error: unknown) {
@@ -519,6 +522,11 @@ export interface OrchestratorV2Shape {
     Effect.Effect<OrchestrationV2ThreadShellSnapshot, OrchestratorV2Error>,
     OrchestratorV2Error
   >;
+  readonly readAcceptedThreadCommand: (input: {
+    readonly commandId: CommandId;
+    readonly commandType: "thread.create" | "message.dispatch";
+    readonly threadId: ThreadId;
+  }) => Effect.Effect<ReadonlyArray<OrchestrationV2StoredEvent>, OrchestratorDispatchError>;
   readonly getThreadShell: (
     threadId: ThreadId,
   ) => Effect.Effect<OrchestrationV2ThreadShell | null, OrchestratorV2Error>;
@@ -15361,6 +15369,44 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     };
   });
 
+  const readCommandEvents = Effect.fn("OrchestratorV2.readCommandEvents")(function* (command: {
+    readonly commandId: CommandId;
+    readonly type: OrchestrationV2ServerCommand["type"];
+  }) {
+    return yield* eventSink.readByCommandId({ commandId: command.commandId }).pipe(
+      Stream.runCollect,
+      Effect.map((events): ReadonlyArray<OrchestrationV2StoredEvent> => Array.from(events)),
+      Effect.mapError(
+        (cause) =>
+          new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause,
+          }),
+      ),
+    );
+  });
+
+  const readAcceptedThreadCommand: OrchestratorV2["Service"]["readAcceptedThreadCommand"] =
+    Effect.fn("OrchestratorV2.readAcceptedThreadCommand")(function* (input) {
+      const { commandId, commandType, threadId } = input;
+      const receipt = yield* commandReceipts
+        .getByCommandId(commandId)
+        .pipe(
+          Effect.mapError(
+            (cause) => new OrchestratorDispatchError({ commandId, commandType, cause }),
+          ),
+        );
+      if (
+        Option.isNone(receipt) ||
+        receipt.value.status !== "accepted" ||
+        receipt.value.commandType !== commandType ||
+        receipt.value.threadId !== threadId
+      )
+        return [];
+      return yield* readCommandEvents({ commandId, type: commandType });
+    });
+
   const replayCommandReceipt = Effect.fn("orchestrationV2.dispatch.replayReceipt")(function* (
     command: OrchestrationV2ServerCommand,
     receipt: CommandReceiptV2,
@@ -15382,18 +15428,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         commandThreadId: dispatchThreadId,
       });
     }
-    const storedEvents = yield* eventSink.readByCommandId({ commandId: command.commandId }).pipe(
-      Stream.runCollect,
-      Effect.map((events): ReadonlyArray<OrchestrationV2StoredEvent> => Array.from(events)),
-      Effect.mapError(
-        (cause) =>
-          new OrchestratorDispatchError({
-            commandId: command.commandId,
-            commandType: command.type,
-            cause,
-          }),
-      ),
-    );
+    const storedEvents = yield* readCommandEvents(command);
     if (command.type === "queue.resume" || command.type === "queued-run.start") {
       yield* mapDispatchError(command)(
         startNextQueuedRun(command.threadId, {
@@ -15435,6 +15470,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     if (Option.isSome(existingReceipt)) {
       return yield* replayCommandReceipt(command, existingReceipt.value);
     }
+
+    yield* mapDispatchError(command)(checkDispatchAdmission(command.commandId));
 
     // Recheck under the lock; the user may have raised modes since sender preflight.
     const limit = yield* DispatchModeLimit;
@@ -15620,7 +15657,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             new OrchestratorDispatchError({
               commandId: command.commandId,
               commandType: command.type,
-              cause,
+              cause:
+                cause._tag === "EventSinkWriteError" && isMcpFailure(cause.cause)
+                  ? cause.cause
+                  : cause,
             }),
         ),
       );
@@ -16393,6 +16433,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           Effect.map(Effect.mapError(shellProjectionError)),
         );
     }),
+    readAcceptedThreadCommand,
     getThreadShell: Effect.fn("OrchestratorV2.getThreadShell")(function (threadId) {
       return projectionStore
         .getThreadShell(threadId)

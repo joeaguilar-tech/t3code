@@ -18,6 +18,36 @@ export interface ChatCanvasPreview {
   readonly lastInteraction?: PreviewMiniPlayerState["lastInteraction"];
 }
 
+interface ChatPaneGroup {
+  readonly members: readonly string[];
+  readonly focusedThreadKey: string;
+  readonly comfortableTextWidth: number;
+  readonly paneInlinePadding: number;
+  readonly separatorWidth: number;
+}
+
+export function getFittingChatPanes(
+  width: number,
+  {
+    comfortableTextWidth,
+    paneInlinePadding,
+    separatorWidth,
+  }: Omit<ChatPaneGroup, "members" | "focusedThreadKey">,
+): number {
+  return Math.max(
+    1,
+    Math.floor(
+      (width + separatorWidth) / (comfortableTextWidth + paneInlinePadding + separatorWidth),
+    ),
+  );
+}
+
+export function getVisibleChatPanes(members: readonly string[], focus: string, capacity: number) {
+  const prefix = members.slice(0, capacity);
+  if (prefix.includes(focus)) return prefix;
+  return [...prefix.slice(0, Math.max(0, capacity - 1)), focus];
+}
+
 const GAP = 12;
 export const DETAILS_CARD_CLEARANCE = 32;
 
@@ -30,6 +60,7 @@ export function resolveChatCanvasLayout({
   composerHeight = 0,
   detailsCard = null,
   findBar = null,
+  paneGroup,
 }: {
   container: PreviewMiniPlayerSize;
   preview: ChatCanvasPreview | null;
@@ -39,6 +70,7 @@ export function resolveChatCanvasLayout({
   composerHeight?: number;
   detailsCard?: PreviewMiniPlayerObstacles["detailsCard"];
   findBar?: PreviewMiniPlayerObstacles["detailsCard"];
+  paneGroup?: ChatPaneGroup;
 }) {
   const centeredWidth = Math.max(0, Math.min(maxChatWidth, container.width - padding * 2));
   const laneRight = detailsCard
@@ -176,5 +208,17 @@ export function resolveChatCanvasLayout({
     frame.x + frame.width > detailsCard.left &&
     frame.y < detailsCard.bottom,
   );
-  return { chat, frame, overlapsChat, overlapsDetailsCard };
+  return {
+    chat,
+    frame,
+    overlapsChat,
+    overlapsDetailsCard,
+    visibleThreadKeys: paneGroup
+      ? getVisibleChatPanes(
+          paneGroup.members,
+          paneGroup.focusedThreadKey,
+          getFittingChatPanes(container.width, paneGroup),
+        )
+      : undefined,
+  };
 }
