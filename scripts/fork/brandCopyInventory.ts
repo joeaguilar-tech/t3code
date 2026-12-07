@@ -1,160 +1,171 @@
 export const BRAND = {
   web: {
-    b5899546709c27ef: ["ICU", '"{organization} manages T3 Code updates."'],
-    "4160b5f3b4d6ccb0": [
-      "ICU",
-      '"{organization} manages T3 Code updates. Only stable releases can be installed."',
+    "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
+    "3790963245580be2": [
+      "MESSAGE_TREE",
+      '[["organization"]," manages T3 Code updates. Only stable releases can be installed."]',
     ],
-    "322d9662c37ead48": [
-      "ICU",
+    "5ca851d41763ed6e": [
+      "MESSAGE_TREE",
       '"Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry."',
     ],
-    b73e30d8d9cf80ae: [
-      "ICU",
+    b3fb340aca1c3cf1: [
+      "MESSAGE_TREE",
       '"Connect this device to the internet. T3 Code reconnects on its own."',
     ],
-    c8a0daf6db0928f3: ["ICU", '"Wait a moment. T3 Code retries on its own."'],
-    "25bb53e6f08b6ce6": ["ICU", '"If it keeps waiting, reload or restart T3 Code on this device."'],
-    "3ca9e905a0e76944": ["ICU", '"Wait a minute. T3 Code retries on its own."'],
-    "62d01449990d28a4": ["ICU", '"Wait a few minutes. T3 Code retries on its own."'],
-    a11d4c010567faac: ["ICU", '"Restart T3 Code on this device."'],
-    "3e46fbf3eadf0745": [
-      "ICU",
+    "6c121f1343c70355": ["MESSAGE_TREE", '"Wait a moment. T3 Code retries on its own."'],
+    "50aa3d832d08ed63": [
+      "MESSAGE_TREE",
+      '"If it keeps waiting, reload or restart T3 Code on this device."',
+    ],
+    "5aa542d96a0586e4": ["MESSAGE_TREE", '"Wait a minute. T3 Code retries on its own."'],
+    da20a85d67fc4a71: ["MESSAGE_TREE", '"Wait a few minutes. T3 Code retries on its own."'],
+    "66be29976146fa46": ["MESSAGE_TREE", '"Restart T3 Code on this device."'],
+    "883dcb0264d65bf1": [
+      "MESSAGE_TREE",
       '"Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept."',
     ],
-    "1a50cbc984f8fe1c": [
-      "ICU",
+    f8991a490732b907: [
+      "MESSAGE_TREE",
       '"Any archived threads are deleted from T3 Code. Provider sessions are kept."',
     ],
-    "0b3de745be8aee67": [
-      "ICU",
+    fc2ffe5f298d89fa: [
+      "MESSAGE_TREE",
       '"This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code."',
     ],
-    "3f9101f696c738a8": [
-      "ICU",
+    ec72bcb7a2beb08b: [
+      "MESSAGE_TREE",
       "\"Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.\"",
     ],
-    "0553a5ffe0a59780": [
-      "ICU",
-      '"This prompt is longer than {maxLength} characters, so T3 Code did not open it."',
+    "1d532ae8b2574e59": [
+      "MESSAGE_TREE",
+      '["This prompt is longer than ",["maxLength"]," characters, so T3 Code did not open it."]',
     ],
-    "5d559770ea1ee096": [
-      "ICU",
+    "6c259b0d84925fb1": [
+      "MESSAGE_TREE",
       '"This prompt had only hidden characters, so it may be malicious. T3 Code did not open it."',
     ],
-    "4410caad205bcac7": ["ICU", '"This link names a pull request T3 Code cannot read."'],
-    "6024bfa21d5b2f40": ["ICU", '"This link names a repository T3 Code cannot read."'],
-    f1db0a234c777a1d: ["ICU", '"Use T3 Code in another app (MCP)"'],
-    "0c01f791ecef34ad": ["ICU", '"T3 Code environment"'],
-    "9371d8cc390a8a1b": [
-      "ICU",
+    "5ce2e1997e265e92": ["MESSAGE_TREE", '"This link names a pull request T3 Code cannot read."'],
+    a1c2c8fb58478ef7: ["MESSAGE_TREE", '"This link names a repository T3 Code cannot read."'],
+    c239ef746faef305: ["MESSAGE_TREE", '"Use T3 Code in another app (MCP)"'],
+    "6d1ddb14a32cd331": ["MESSAGE_TREE", '"T3 Code environment"'],
+    bd64f274f3a7c225: [
+      "MESSAGE_TREE",
       '"Browser previews are only available in the T3 Code desktop app."',
     ],
-    "007ab0ba4a0318eb": [
-      "ICU",
+    "0a9ab095e055f9f1": [
+      "MESSAGE_TREE",
       '"This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build."',
     ],
-    "0fe3e0e043327f70": [
-      "ICU",
+    f7fa423b8e364a86: [
+      "MESSAGE_TREE",
       '"This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build."',
     ],
-    "054fe66b7627aa05": [
-      "ICU",
+    "8f474b265b1c1c18": [
+      "MESSAGE_TREE",
       '"This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build."',
     ],
-    edcda9e8ee4ccad8: [
-      "ICU",
-      '"Install update {version} and restart T3 Code?\\n\\nAny running tasks will be interrupted. Make sure you\'re ready before continuing."',
+    "3ac5c5f3a546423a": [
+      "MESSAGE_TREE",
+      '["Install update ",["version"]," and restart T3 Code?\\n\\nAny running tasks will be interrupted. Make sure you\'re ready before continuing."]',
     ],
-    "02eba0f7cc90f759": [
-      "ICU",
+    "3675d866837f3ca0": [
+      "MESSAGE_TREE",
       '"Install update and restart T3 Code?\\n\\nAny running tasks will be interrupted. Make sure you\'re ready before continuing."',
     ],
-    ee8d5e90fd58f838: ["ICU", '"T3 Code could not add the project."'],
-    d51dbcd93da79694: ["ICU", '"T3 Code could not open a new thread."'],
-    "075aa3cad9e5bf40": ["ICU", '"Open T3 Code in the desktop app to use the in-app preview."'],
+    d2c9a067a5175e4c: ["MESSAGE_TREE", '"T3 Code could not add the project."'],
+    "540d71acaee1e158": ["MESSAGE_TREE", '"T3 Code could not open a new thread."'],
+    "5941315e5a7107f4": [
+      "MESSAGE_TREE",
+      '"Open T3 Code in the desktop app to use the in-app preview."',
+    ],
     "33194f3e1b80f838": [
       "JSX",
       '["Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or"," ",{"t":"code","i":1,"c":"t3 auth pairing create"}," on this machine."]',
     ],
-    d783af11f0615e84: [
+    f52e87345a345e4a: ["MESSAGE_TREE", '[["server"]," needs a sign-in in T3 Code"]'],
+    cfbb06329c48922a: [
       "JSX",
-      '["Enter the password or verification code required by"," ",{"t":"code","i":1,"c":{"i":2,"k":"_gt_value_2","v":"v"}},". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."]',
+      '["Enter the password or verification code required by"," ",{"t":"code","i":1,"c":{"i":2,"v":"v"}},". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."]',
     ],
-    "0d22cd9e3b9d94f0": ["ICU", '"T3 Code could not confirm this workspace."'],
+    ea18b97c64846a15: ["MESSAGE_TREE", '"T3 Code could not confirm this workspace."'],
     edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
-    fbaa47ab5f038cfc: ["ICU", '"Preview is only available in the T3 Code desktop app."'],
+    "01c6bbc1f4d6794d": [
+      "JSX",
+      '["T3 Code can read your ",{"i":1,"v":"v"}," session history to find the folders you worked in, and their git remotes."]',
+    ],
+    "08f60905277199d4": ["MESSAGE_TREE", '"Preview is only available in the T3 Code desktop app."'],
     "770d6036de8dbcb7": ["JSX", '"This tab is open in the T3 Code desktop app."'],
-    c13814bf1983bede: [
-      "ICU",
+    f66c1ed8d17e4dd5: [
+      "MESSAGE_TREE",
       '"It opens in T3 Code if you\'re connected to the machine it runs on."',
     ],
-    fcbeef090e9a49cf: [
-      "ICU",
-      '"{count, plural, one {T3 Code removed {count} hidden character. Read the prompt before you send it.} other {T3 Code removed {count} hidden characters. Read the prompt before you send it.}}"',
+    "69ece49dd9a80d0f": [
+      "MESSAGE_TREE",
+      '[["count","plural",{"one":["T3 Code removed ",["count"]," hidden character. Read the prompt before you send it."],"other":["T3 Code removed ",["count"]," hidden characters. Read the prompt before you send it."]}]]',
     ],
-    "9d7376f252f4b80f": [
-      "ICU",
+    "77251d338cdf52b3": [
+      "MESSAGE_TREE",
       '"Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import."',
     ],
-    a134bbc40d0bb293: [
-      "ICU",
+    "21e392c4f60f319d": [
+      "MESSAGE_TREE",
       '"If access doesn\'t update after you allow it, quit and reopen T3 Code, then retry the import."',
     ],
-    "4244ad5e8e097a55": [
+    "9623c035979e93f8": ["JSX", '["Let T3 Code read ",{"i":1,"v":"v"},"’s cookies"]'],
+    a3129436abe86cbd: [
       "JSX",
-      '["Let T3 Code read ",{"i":1,"k":"_gt_value_1","v":"v"},"’s cookies"]',
+      '["To import cookies from ",{"i":1,"v":"v"},", T3 Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."]',
     ],
-    "8f8f31363cbae72f": [
-      "JSX",
-      '["To import cookies from ",{"i":1,"k":"_gt_value_1","v":"v"},", T3 Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."]',
-    ],
-    "3e19ea9973d25861": ["ICU", '"Restart T3 Code to finish connecting your shortcut."'],
+    a0b6b4d806b5ec1a: ["MESSAGE_TREE", '"Restart T3 Code to finish connecting your shortcut."'],
     "95e47bf4ef6fd9ca": [
       "JSX",
       '"Allow T3 Code to read your desktop settings. You\'ll review any changes here before saving."',
     ],
     "09015c1f17899798": ["JSX", '"T3 Code also reads any files included by this file."'],
-    "302d4a8ec8a13479": [
+    "5d5c589966c37d41": [
       "JSX",
-      '["Turn capture off in T3 Code to stop it. Remove the shortcut from ",{"i":1,"k":"_gt_value_1","v":"v"}," ","to free up the keys."]',
+      '["Turn capture off in T3 Code to stop it. Remove the shortcut from ",{"i":1,"v":"v"}," ","to free up the keys."]',
     ],
-    dbd9a279df913da0: [
-      "ICU",
-      '"Another t3 at {path} runs first in a new terminal. Remove it to use T3 Code\'s."',
+    c194e14b8355cfd1: [
+      "MESSAGE_TREE",
+      '["Another t3 at ",["path"]," runs first in a new terminal. Remove it to use T3 Code\'s."]',
     ],
-    "20a48e388fd71c1d": ["ICU", '"Run T3 Code\'s CLI as `t3` from any terminal."'],
-    "9dac6b3f0fb48521": ["ICU", '"Managed by T3 Code · v{version}."'],
-    bef658b9305f1c7b: ["ICU", '"Managed by T3 Code."'],
-    "21812e407893acb8": ["ICU", '"T3 Code downloads and manages Codex for you."'],
-    f2313e33cf0bfd4e: ["ICU", '"Selected by T3 Code."'],
+    "003d296d65c98d09": ["MESSAGE_TREE", '"Run T3 Code\'s CLI as `t3` from any terminal."'],
+    "8ab39dcbb580141d": ["MESSAGE_TREE", '["Managed by T3 Code · v",["version"],"."]'],
+    "971ac9e4c3a1fbad": ["MESSAGE_TREE", '"Managed by T3 Code."'],
+    "76b43259ce12e1d7": ["MESSAGE_TREE", '"T3 Code downloads and manages Codex for you."'],
+    "1e1898a41b16669f": ["MESSAGE_TREE", '"Selected by T3 Code."'],
     "631ca7968ee42f73": [
       "JSX",
       '"If sign-in doesn\'t return to T3 Code, paste the URL from the final localhost page."',
     ],
-    e3729d401c68961e: ["ICU", '"Run only the WSL backend. T3 Code restarts when this changes."'],
-    "161e8b5715b55fdc": [
-      "ICU",
+    b9afdfa7a2a0bdc8: [
+      "MESSAGE_TREE",
+      '"Run only the WSL backend. T3 Code restarts when this changes."',
+    ],
+    "3b8f7de77090e308": [
+      "MESSAGE_TREE",
       '"Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart."',
     ],
-    "7da9fdb497073305": [
-      "ICU",
+    "3cc29418bc44d000": [
+      "MESSAGE_TREE",
       '"T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL."',
     ],
-    f3f37d95189003c1: [
-      "ICU",
+    fe18ba9e7509e759: [
+      "MESSAGE_TREE",
       '"The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they\'ll be unavailable in T3 Code until you re-enable WSL."',
     ],
-    f11a22fba7730a97: [
-      "ICU",
+    fbf7274fe7a1fbfe: [
+      "MESSAGE_TREE",
       '"T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted."',
     ],
-    a4492b563c0e0eb1: [
-      "ICU",
+    "0255a98cce960cf6": [
+      "MESSAGE_TREE",
       '"T3 Code will restart and start only the WSL backend. Your Windows-side projects won\'t be accessible until you turn this off again."',
     ],
-    "4e7cf721d1c75cb8": [
-      "ICU",
+    "1014abcc6eb046f1": [
+      "MESSAGE_TREE",
       '"T3 Code will restart and bring the Windows backend back up alongside WSL."',
     ],
     ffc4349140138783: ["JSX", '"T3 Code will restart the local backend without Tailscale Serve."'],
@@ -162,468 +173,614 @@ export const BRAND = {
       "JSX",
       '"T3 Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend."',
     ],
-    "84b0f6ddab031f84": [
-      "ICU",
+    "990d57f287b68a18": [
+      "MESSAGE_TREE",
       '"Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host."',
     ],
-    b9335f8e528f91d6: ["ICU", '"Reset open pull requests in T3 Code to default"'],
-    d5a0a7ab5da467aa: ["ICU", '"Open pull requests in T3 Code"'],
+    "7db68e9926f245ec": ["MESSAGE_TREE", '"Reset open pull requests in T3 Code to default"'],
+    "90aa1603550454ad": ["MESSAGE_TREE", '"Open pull requests in T3 Code"'],
     "64b7e0256ef5677d": [
       "JSX",
       '"T3 Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it."',
+    ],
+    "4674823505f89562": [
+      "MESSAGE_TREE",
+      '"Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent\'s config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts."',
     ],
     ce6a3933a976ac7e: [
       "JSX",
       '["Let the Device panel lease simulators and emulators from your own"," ",{"t":"a","i":1,"c":"Simlock"}," ","pool, added in"," ",{"t":"Link","i":2,"c":"Devices"},". An alpha that may change or break. T3 Code never installs Simlock."]',
     ],
-    d1781a918f8a11cf: [
-      "ICU",
+    d05c902c7595fac6: [
+      "MESSAGE_TREE",
       '"Run agents on this computer. Turn off to use T3 Code only with remote environments."',
     ],
-    "2bb64ad2007e3c6a": [
-      "ICU",
+    "7df5338e0ff40aa1": [
+      "MESSAGE_TREE",
       '"T3 Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected."',
     ],
-    "06ed78c51947fdb7": [
-      "ICU",
+    e23483a27292247a: [
+      "MESSAGE_TREE",
       '"T3 Code will restart and start running a server on this computer again."',
     ],
-    "78196d04f05923d0": [
-      "ICU",
+    "66436082d2f0231b": ["MESSAGE_TREE", '["Add ",["server"]," to T3 Code"]'],
+    "8c7e8e15a62e2dea": ["MESSAGE_TREE", '"How T3 Code reaches it"'],
+    a09e9567c6f08d66: [
+      "MESSAGE_TREE",
+      '["T3 Code doesn\'t keep these settings: ",["settings"],"."]',
+    ],
+    "6c0859dc1af3b156": [
+      "JSX",
+      '"Every agent gets it from T3 Code. The agent\'s own config stays as it is."',
+    ],
+    f119b08bc6441449: [
+      "JSX",
+      "\"Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.\"",
+    ],
+    "86e96d05466345ab": [
+      "JSX",
+      '"T3 Code registers a client itself when the server signs in with OAuth and allows it."',
+    ],
+    "47ad995f980033f7": ["JSX", '"T3 Code already has a server with this name."'],
+    b98758fde5f1896b: [
+      "MESSAGE_TREE",
       '"System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open."',
     ],
-    b7e33c69bf8a50d0: ["ICU", '"Leave blank to let T3 Code spawn the server when needed."'],
-    "0bea89b44e5a2d70": ["ICU", '"T3 Code already uses this for \\"{command}\\"."'],
-    b3fde588367c4157: [
-      "ICU",
+    a52641d13d0ce376: [
+      "MESSAGE_TREE",
+      '"Leave blank to let T3 Code spawn the server when needed."',
+    ],
+    fe5dae7423558ddf: ["MESSAGE_TREE", '["T3 Code already uses this for \\"",["command"],"\\"."]'],
+    be40edef8eae1849: [
+      "MESSAGE_TREE",
       "\"T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.\"",
     ],
     cb2d986e3d65b30a: ["JSX", '"Included with T3 Code. No download needed."'],
-    "6e697e075e4a6719": ["ICU", '"If T3 Code does not reopen after it restarts, open it again."'],
-    "7b4990ffdca7c727": [
-      "ICU",
+    "7146ffd6532f52e0": ["MESSAGE_TREE", '["Already in T3 Code. From ",["agents"],"."]'],
+    "2df577e0378886e8": [
+      "MESSAGE_TREE",
+      '["Uses SSE, which T3 Code doesn\'t support. From ",["agents"],"."]',
+    ],
+    b8754f7527d78d38: [
+      "JSX",
+      '"Agents stop getting it from T3 Code, and T3 Code signs out of it."',
+    ],
+    e1c877654d08f0ac: ["JSX", '"Agents stop getting it from T3 Code."'],
+    e9527838e38b52d1: ["JSX", '"Turned off in settings. T3 Code still holds its sign-in."'],
+    "03e5beb5c9f04c32": [
+      "JSX",
+      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
+    ],
+    "3813b5c58b2276b0": ["JSX", '"Signed in. Every agent reaches it through T3 Code."'],
+    a50daba49bf3deeb: [
+      "JSX",
+      '"Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent\'s own config stays as it is."',
+    ],
+    "11d647aba8edc375": ["JSX", '"Add to T3 Code"'],
+    b5e89aa812a44aa8: [
+      "MESSAGE_TREE",
+      '"If T3 Code does not reopen after it restarts, open it again."',
+    ],
+    c0e943a50a58a9bf: [
+      "MESSAGE_TREE",
       '"This provider is installed but disabled for new sessions in T3 Code."',
     ],
-    "8aa6404c8018ea67": ["ICU", '"T3 Code home"'],
-    cc07974b25287234: ["ICU", '"T3 Code could not read the folder\'s path."'],
-    "626bcbe04dc55f93": [
-      "ICU",
-      '"T3 Code is still on {current}. Install {version} again from the update button."',
+    "18600b36873c0a35": ["MESSAGE_TREE", '"T3 Code home"'],
+    b77bc7ec08065beb: ["MESSAGE_TREE", '"T3 Code could not read the folder\'s path."'],
+    "03deefc7f37055c1": [
+      "MESSAGE_TREE",
+      '["T3 Code is still on ",["current"],". Install ",["version"]," again from the update button."]',
+    ],
+    "7722abfa18e471c0": [
+      "JSX",
+      '"T3 Code reads these from each agent, system-wide. Pick which agents to allow."',
+    ],
+    c28218a21b0c1bc4: [
+      "JSX",
+      '"Asks Grok Build for your account\'s usage, using the API key you gave T3 Code."',
     ],
   },
   desktop: {
-    "743bb98558dcdddf": ["ICU", '"T3 Code failed to start"'],
-    ca9838012a0eb084: [
-      "ICU",
-      '"Downloading {version}. T3 Code restarts when the download is done."',
+    eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
+    f5d6ce2d99bfd656: [
+      "MESSAGE_TREE",
+      '["Downloading ",["version"],". T3 Code restarts when the download is done."]',
     ],
-    c38cbed9acc5b0d1: [
-      "ICU",
-      '"Downloading {version} ({percent}%). T3 Code restarts when the download is done."',
+    "0bd4046617777107": [
+      "MESSAGE_TREE",
+      '["Downloading ",["version"]," (",["percent"],"%). T3 Code restarts when the download is done."]',
     ],
-    "7e21da2485a8e0bb": [
-      "ICU",
+    d9798df2bfdb7606: [
+      "MESSAGE_TREE",
       '"Your organization\'s managed policy stopped T3 Code from starting. Send the details below to your IT administrator."',
     ],
-    "55a19ca527948aaa": ["ICU", '"T3 Code could not start"'],
-    "6cb1b68bddf39b35": [
-      "ICU",
-      '"Version {version}. T3 Code tries again in the background. Logs: {logDir}"',
+    c92718b6fe31d19d: ["MESSAGE_TREE", '"T3 Code could not start"'],
+    c7854618856ecd2f: [
+      "MESSAGE_TREE",
+      '["Version ",["version"],". T3 Code tries again in the background. Logs: ",["logDir"]]',
     ],
-    eeb7ea62dc4706c1: [
-      "ICU",
+    "1f0546c43b56fda7": [
+      "MESSAGE_TREE",
       '"T3 Code will use the Windows backend for this launch and retry WSL the next time the app starts."',
     ],
-    d82d7c96e1904629: [
-      "ICU",
+    c3833e8fb4e7d79b: [
+      "MESSAGE_TREE",
       '"Falling back to the Windows backend so T3 Code can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed."',
     ],
-    ea4f056c8f6b5c15: ["ICU", '"↑ Drag T3 Code into the list above"'],
-    "4bcb0f4db00936b1": ["ICU", '"Drag T3 Code to System Settings, or click to reveal in Finder"'],
-    "935a340963533dcf": [
-      "ICU",
+    "66f4021184b218f3": ["MESSAGE_TREE", '"↑ Drag T3 Code into the list above"'],
+    "0ba0dfc92fae4ea6": [
+      "MESSAGE_TREE",
+      '"Drag T3 Code to System Settings, or click to reveal in Finder"',
+    ],
+    "30a8ef3bc97aaaae": [
+      "MESSAGE_TREE",
+      '"macOS blocked T3 Code from using your camera and microphone"',
+    ],
+    "124158efd50f261b": ["MESSAGE_TREE", '"macOS blocked T3 Code from using your microphone"'],
+    f000bce73720651f: ["MESSAGE_TREE", '"macOS blocked T3 Code from using your camera"'],
+    ee00a5e4bf95c9bf: [
+      "MESSAGE_TREE",
       '"T3 Code could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again."',
     ],
-    c6399b55619e2f67: ["ICU", '"T3 Code {version} is currently the newest version available."'],
-    d3104b65052b993b: ["ICU", '"A new version of T3 Code is available."'],
-    "35fff5a1cd1d6473": ["ICU", '"T3 Code {version} is available."'],
-    "63fbea040532a9ab": ["ICU", '"You\'re running T3 Code {version}."'],
-    bbaf6039d665a7a7: ["ICU", '"A new version of T3 Code is already downloading."'],
-    "27b49ef7007c126d": ["ICU", '"T3 Code {version} is already downloading."'],
-    e0e13c85665bd62f: ["ICU", '"A new version of T3 Code is ready to install."'],
-    dfe6e415877b0533: ["ICU", '"T3 Code {version} is ready to install."'],
-    d1d10979d6dcb162: [
-      "ICU",
-      '"T3 Code will restart to install it. Any running tasks will be interrupted."',
-    ],
-    d8d5fbd2529b6bd3: ["ICU", '"macOS blocked T3 Code from using your camera and microphone"'],
-    "65dff766a75b43d5": ["ICU", '"macOS blocked T3 Code from using your microphone"'],
-    "39e3d7326db9af25": ["ICU", '"macOS blocked T3 Code from using your camera"'],
-    fb7c135eaced773b: [
-      "ICU",
+    "3e5d36d1fd7f2bf4": [
+      "MESSAGE_TREE",
       '"Allow T3 Code in System Settings › Privacy & Security, then restart T3 Code."',
+    ],
+    "8fad8b3d58041567": [
+      "MESSAGE_TREE",
+      '["T3 Code ",["version"]," is currently the newest version available."]',
+    ],
+    a26766a65f6111e3: ["MESSAGE_TREE", '"A new version of T3 Code is available."'],
+    e63b9fa18a099b0c: ["MESSAGE_TREE", '["T3 Code ",["version"]," is available."]'],
+    ea99dc48faea2f7d: ["MESSAGE_TREE", '["You\'re running T3 Code ",["version"],"."]'],
+    c9d7dc5db1cde9e3: ["MESSAGE_TREE", '"A new version of T3 Code is already downloading."'],
+    "5145d26d268fab9c": ["MESSAGE_TREE", '["T3 Code ",["version"]," is already downloading."]'],
+    "5565c71b971fc3dd": ["MESSAGE_TREE", '"A new version of T3 Code is ready to install."'],
+    "302750b9666e25e9": ["MESSAGE_TREE", '["T3 Code ",["version"]," is ready to install."]'],
+    "20e91b9d22c2f46f": [
+      "MESSAGE_TREE",
+      '"T3 Code will restart to install it. Any running tasks will be interrupted."',
     ],
   },
   mobile: {
-    b5899546709c27ef: ["ICU", '"{organization} manages T3 Code updates."'],
-    "4160b5f3b4d6ccb0": [
-      "ICU",
-      '"{organization} manages T3 Code updates. Only stable releases can be installed."',
+    "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
+    "3790963245580be2": [
+      "MESSAGE_TREE",
+      '[["organization"]," manages T3 Code updates. Only stable releases can be installed."]',
     ],
-    "322d9662c37ead48": [
-      "ICU",
+    "5ca851d41763ed6e": [
+      "MESSAGE_TREE",
       '"Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry."',
     ],
-    b73e30d8d9cf80ae: [
-      "ICU",
+    b3fb340aca1c3cf1: [
+      "MESSAGE_TREE",
       '"Connect this device to the internet. T3 Code reconnects on its own."',
     ],
-    c8a0daf6db0928f3: ["ICU", '"Wait a moment. T3 Code retries on its own."'],
-    "25bb53e6f08b6ce6": ["ICU", '"If it keeps waiting, reload or restart T3 Code on this device."'],
-    "3ca9e905a0e76944": ["ICU", '"Wait a minute. T3 Code retries on its own."'],
-    "62d01449990d28a4": ["ICU", '"Wait a few minutes. T3 Code retries on its own."'],
-    a11d4c010567faac: ["ICU", '"Restart T3 Code on this device."'],
-    "3e46fbf3eadf0745": [
-      "ICU",
+    "6c121f1343c70355": ["MESSAGE_TREE", '"Wait a moment. T3 Code retries on its own."'],
+    "50aa3d832d08ed63": [
+      "MESSAGE_TREE",
+      '"If it keeps waiting, reload or restart T3 Code on this device."',
+    ],
+    "5aa542d96a0586e4": ["MESSAGE_TREE", '"Wait a minute. T3 Code retries on its own."'],
+    da20a85d67fc4a71: ["MESSAGE_TREE", '"Wait a few minutes. T3 Code retries on its own."'],
+    "66be29976146fa46": ["MESSAGE_TREE", '"Restart T3 Code on this device."'],
+    "883dcb0264d65bf1": [
+      "MESSAGE_TREE",
       '"Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept."',
     ],
-    "1a50cbc984f8fe1c": [
-      "ICU",
+    f8991a490732b907: [
+      "MESSAGE_TREE",
       '"Any archived threads are deleted from T3 Code. Provider sessions are kept."',
     ],
-    "0b3de745be8aee67": [
-      "ICU",
+    fc2ffe5f298d89fa: [
+      "MESSAGE_TREE",
       '"This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code."',
     ],
-    "3f9101f696c738a8": [
-      "ICU",
+    ec72bcb7a2beb08b: [
+      "MESSAGE_TREE",
       "\"Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.\"",
     ],
-    "0553a5ffe0a59780": [
-      "ICU",
-      '"This prompt is longer than {maxLength} characters, so T3 Code did not open it."',
+    "1d532ae8b2574e59": [
+      "MESSAGE_TREE",
+      '["This prompt is longer than ",["maxLength"]," characters, so T3 Code did not open it."]',
     ],
-    "5d559770ea1ee096": [
-      "ICU",
+    "6c259b0d84925fb1": [
+      "MESSAGE_TREE",
       '"This prompt had only hidden characters, so it may be malicious. T3 Code did not open it."',
     ],
-    "4410caad205bcac7": ["ICU", '"This link names a pull request T3 Code cannot read."'],
-    "6024bfa21d5b2f40": ["ICU", '"This link names a repository T3 Code cannot read."'],
-    "30958cbc5d9ac66a": ["ICU", '"T3 Code, Threads"'],
-    b34935e6e057ff8e: ["ICU", '"Update T3 Code to transcribe on an environment."'],
+    "5ce2e1997e265e92": ["MESSAGE_TREE", '"This link names a pull request T3 Code cannot read."'],
+    a1c2c8fb58478ef7: ["MESSAGE_TREE", '"This link names a repository T3 Code cannot read."'],
+    "4dff75c6cde64b6e": ["MESSAGE_TREE", '"T3 Code, Threads"'],
+    b8621dc367f22530: [
+      "MESSAGE_TREE",
+      '"T3 Code reads these from each agent, system-wide. Pick which agents to allow."',
+    ],
+    "8aa3e3ac3bbc5255": ["MESSAGE_TREE", '"Update T3 Code to transcribe on an environment."'],
   },
 } as const;
 
 export const KEEP = {
   web: {
     // The host may run upstream T3 Code.
-    "64d380898f3dc4ee": [
-      "ICU",
-      '"This client requires a newer server. Update T3 Code on {host} to connect."',
+    c74f5d4944999841: [
+      "MESSAGE_TREE",
+      '["This client requires a newer server. Update T3 Code on ",["host"]," to connect."]',
     ],
     // The host may run upstream T3 Code.
-    "64e8bf8f894e8d4b": ["ICU", '"{host} runs an older T3 Code"'],
+    "48914c27b7c236c1": ["MESSAGE_TREE", '[["host"]," runs an older T3 Code"]'],
     // The host may run upstream T3 Code.
-    "34e205f55d30b081": ["ICU", '"Tunnel works, but T3 Code on {host} did not answer"'],
+    ff7dd3aab2eb7853: [
+      "MESSAGE_TREE",
+      '["Tunnel works, but T3 Code on ",["host"]," did not answer"]',
+    ],
     // The host may run upstream T3 Code.
-    ff444db47a6c5d7b: ["ICU", '"T3 Code on {host} sent an unexpected answer"'],
+    d5e292bd317ce0f5: ["MESSAGE_TREE", '["T3 Code on ",["host"]," sent an unexpected answer"]'],
     // The host may run upstream T3 Code.
-    e7d37a933a7e89f5: ["ICU", '"T3 Code on {host} did not accept this device"'],
+    "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
     // The host may run upstream T3 Code.
-    b7e1fa98dd44a903: ["ICU", '"T3 Code on {host} did not answer"'],
+    "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.
-    "6c043146ff104471": ["ICU", '"Update T3 Code on {host}."'],
+    "2cdb53a074eaf3e2": ["MESSAGE_TREE", '["Update T3 Code on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "6671e2adfb0e35b3": ["ICU", '"Make sure {host} is awake and T3 Code is running on it."'],
+    "22c061bbf746d551": [
+      "MESSAGE_TREE",
+      '["Make sure ",["host"]," is awake and T3 Code is running on it."]',
+    ],
     // The host may run upstream T3 Code.
-    b5aacc0b9163c0e3: ["ICU", '"Open or restart T3 Code on {host}."'],
+    "3819e28f9f4791d8": ["MESSAGE_TREE", '["Open or restart T3 Code on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "964a38e20cc7ecda": ["ICU", '"Make sure T3 Code is running on {host}."'],
+    af6e26f55b8534f4: ["MESSAGE_TREE", '["Make sure T3 Code is running on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "11e2222747466460": ["ICU", '"T3 Code on {host}"'],
+    "77cf0dd437e97fc8": ["MESSAGE_TREE", '["T3 Code on ",["host"]]'],
+    // The other install at that address may be upstream T3 Code.
+    "14c3786a3f156c23": [
+      "MESSAGE_TREE",
+      '["This address now runs a different T3 Code install (",["actual"],", not ",["expected"],"). Remove this connection and add it again."]',
+    ],
     // The host may run upstream T3 Code.
-    "93e37fedae7eaa5b": ["ICU", '"T3 Code on {host} was too busy to answer."'],
+    c8b5aa11f271a13f: ["MESSAGE_TREE", '["T3 Code on ",["host"]," was too busy to answer."]'],
     // The host may run upstream T3 Code.
-    "3aa15bfbe1920376": ["ICU", '"Update T3 Code on {host} manually; it cannot update itself."'],
+    b621c5f18bf15dbe: [
+      "MESSAGE_TREE",
+      '["Update T3 Code on ",["host"]," manually; it cannot update itself."]',
+    ],
     // The host may run upstream T3 Code.
-    "71907f57b7ec64d5": ["ICU", '"{host} did not come back on a compatible T3 Code version."'],
+    eb5348123c451d7e: [
+      "MESSAGE_TREE",
+      '[["host"]," did not come back on a compatible T3 Code version."]',
+    ],
     // Names the upstream T3 Connect service.
-    e17ef8aff174e6fe: [
-      "ICU",
+    "9aaa21da01497d8d": [
+      "MESSAGE_TREE",
       '"Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect."',
     ],
     // The server in a version mismatch may be upstream T3 Code.
-    "111a308f2cba6e4b": [
-      "ICU",
+    e053282fe38fdc95: [
+      "MESSAGE_TREE",
       '"Version mismatch. Try syncing the client and server to the same T3 Code version."',
     ],
+    // The relay-client install dialog speaks for the selected environment next to kept T3 Connect rows.
+    a70625f38285bc8f: [
+      "MESSAGE_TREE",
+      '["T3 Code cannot install the relay client automatically on ",["platform"],"-",["arch"],"."]',
+    ],
     // The selected environment may run upstream T3 Code.
-    "2dc0997e37a2287f": ["ICU", '"Update this environment\'s T3 Code server to use side chats."'],
+    d8eefaa63f4e7c6d: [
+      "MESSAGE_TREE",
+      '"Update this environment\'s T3 Code server to use side chats."',
+    ],
+    e11e974339bb75ad: [
+      "MESSAGE_TREE",
+      '"An agent investigates a T3 Code problem and helps file an issue"',
+    ],
+    db949852ac5b4c41: ["MESSAGE_TREE", '"It really helps T3 Code grow."'],
+    dd3a8796f47ecdb8: ["MESSAGE_TREE", '"Enjoying T3 Code?"'],
     // The app on the user's other computer may be upstream T3 Code.
     "5ba39b13f1bfe4f5": ["JSX", '"Your agents run on your computer. Start T3 Code there first."'],
     // The desktop app on the remote machine may be upstream T3 Code.
-    c5422ea828b540ed: [
-      "ICU",
-      '"Update the T3 Code desktop apps on {servers}? They will close and relaunch on those machines."',
+    "5212684812814585": [
+      "MESSAGE_TREE",
+      '["Update the T3 Code desktop apps on ",["servers"],"? They will close and relaunch on those machines."]',
     ],
     // The desktop app on the remote machine may be upstream T3 Code.
-    c10262062b7f9a5e: [
-      "ICU",
-      '"Update the T3 Code desktop app that runs the {serverLabel}? It will close and relaunch on that machine."',
+    "1b9a7ec8537ef018": [
+      "MESSAGE_TREE",
+      '["Update the T3 Code desktop app that runs the ",["serverLabel"],"? It will close and relaunch on that machine."]',
     ],
     // The pairing target may run upstream T3 Code.
-    "2e79897eb713ed26": [
-      "ICU",
-      '"{label} runs T3 Code {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the T3 server on {label} so it runs {appVersion}, then retry."',
+    "5931f5f876e1383d": [
+      "MESSAGE_TREE",
+      '[["label"]," runs T3 Code ",["serverVersion"],", but this desktop is ",["appVersion"],", and that server could not accept its pairing. Restart the T3 server on ",["label"]," so it runs ",["appVersion"],", then retry."]',
     ],
     // The sender may be an upstream T3 Code server.
     de5c52c3f47ff209: ["JSX", '"Sent by T3 Code"'],
     // The selected environment may run upstream T3 Code.
-    "90062342f04966ff": [
-      "ICU",
+    "41a63028636d3638": [
+      "MESSAGE_TREE",
       '"Update this environment\'s T3 Code server to browse pull requests."',
     ],
     // The selected environment may run upstream T3 Code.
-    "42ade0e14ff6af94": ["ICU", '"Update this environment\'s T3 Code server to browse issues."'],
+    c9036646186708d6: [
+      "MESSAGE_TREE",
+      '"Update this environment\'s T3 Code server to browse issues."',
+    ],
+    // The thread's machine may run upstream T3 Code.
+    b1f5101e4ce5006d: ["MESSAGE_TREE", '"Where T3 Code keeps its data and worktrees"'],
     // Triage reads upstream source and files issues upstream.
     "0cb5a221e9e13a4e": [
       "JSX",
       '"The agent reads T3 Code\'s logs and source here, and asks before it applies a fix or posts anything."',
     ],
-    // Names the upstream T3 Connect service.
-    fe2ff84504c41600: [
-      "ICU",
-      '"T3 Code is preparing this environment for secure access through T3 Connect."',
-    ],
-    // Names the upstream T3 Connect service.
-    afdd35f49f2ab0a7: [
-      "ICU",
-      '"T3 Code needs the relay client to make this environment available through T3 Connect."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    "6bf09d4b7e4ba53b": ["ICU", '"Update T3 Code on {environment}"'],
-    // The selected environment may run upstream T3 Code.
-    "1505e983a4f9b08d": ["JSX", '["Restart T3 Code on ",{"i":1,"k":"_gt_value_1","v":"v"},"."]'],
-    // The selected environment may run upstream T3 Code.
-    "9dc5ed64675c0a3d": [
-      "ICU",
-      '"This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    ebf96a2bb1345a4b: ["ICU", '"Update your T3 Code servers to browse pull requests."'],
-    // Names the upstream T3 Connect service.
-    a3fe8c741fd5c391: [
-      "ICU",
-      '"Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    "9a0d99b375ecd0b0": ["ICU", '"T3 Code there restarts and is back in about {minutes} min."'],
-    // The selected environment may run upstream T3 Code.
-    "98d92702c1426703": [
-      "ICU",
-      '"Restarts T3 Code there. It will be offline for about {minutes} min."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    f264722f7ad117ad: [
-      "JSX",
-      '["T3 Code on ",{"i":1,"k":"_gt_value_1","v":"v"}," stops, rebuilds its database, and starts again. It will be offline for about ",{"i":2,"k":"_gt_value_2","v":"v"}," min. Running agents stop when it restarts."]',
-    ],
-    // The linked machine may run upstream T3 Code.
-    "6698127fcc912f23": [
-      "ICU",
-      '"Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there."',
-    ],
-    // The More info link opens upstream's FAQ.
-    "73da41e93823fd71": [
-      "JSX",
-      '["We do not recommend managing multiple ",{"i":1,"k":"_gt_value_1","v":"v"}," accounts in T3 Code."," ",{"t":"a","i":2,"c":"More info"}]',
-    ],
-    // The selected environment may run upstream T3 Code.
-    "818e1ff39ebdf4a6": ["ICU", '"Run `t3 connect link` on the host, then restart T3 Code there."'],
-    // The selected environment may run upstream T3 Code.
-    e450f26e1af0a074: [
-      "ICU",
-      '"This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    "69dc1b9968c66243": [
-      "JSX",
-      '["Update T3 Code on ",{"i":1,"k":"_gt_value_1","v":"v"}," to manage its secret providers."]',
-    ],
-    // The selected environment may run upstream T3 Code.
-    "4832594df0aad785": [
-      "ICU",
-      '"This environment does not support this setting. Update T3 Code on it."',
-    ],
-    // The selected environment may run upstream T3 Code.
-    f13e08bd3614112e: ["ICU", '"update T3 Code on that machine"'],
-    cce3d80a2ddf1125: ["ICU", '"An agent investigates a T3 Code problem and helps file an issue"'],
-    eaaab38a83bf32cf: ["ICU", '"It really helps T3 Code grow."'],
-    a76da92cec318964: ["ICU", '"Enjoying T3 Code?"'],
     "3260726e13a6882b": [
       "JSX",
       '"Install T3 Code on your phone and sign in to T3 Connect to get push notifications and Live Activities."',
     ],
-    "0f7c08d8284fee68": ["ICU", '"T3 Code app for iPhone and Android"'],
-    "71f3822326109c8e": [
-      "JSX",
-      '["T3 Code collects anonymous usage data to improve the app. To opt out, see the"," ",{"t":"a","i":1,"c":"privacy policy"},"."]',
+    // Names the upstream T3 Connect service.
+    cf6558acffa20924: [
+      "MESSAGE_TREE",
+      '"T3 Code is preparing this environment for secure access through T3 Connect."',
     ],
-    "0070a15f6b693068": ["JSX", '"Use T3 Code on your phone"'],
-    "5765f408ae142259": ["JSX", '"Get T3 Code"'],
-    "8eadb8b01f860f30": [
-      "JSX",
-      '"Eligible usage in T3 Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT."',
-    ],
-    "93c4c53562d30a98": [
-      "ICU",
-      '"When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve."',
-    ],
-    cd9ee803e8727017: [
-      "ICU",
-      '"Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed."',
-    ],
-    "34ccbdf619b83be3": [
-      "ICU",
-      '"Revoke \\"T3 Code · …\\" in {label}\'\'s Sharing & access to end the session there too."',
-    ],
-    d6d3ea46ac979e1c: [
-      "ICU",
-      '"How we handle your data, including the anonymous usage data T3 Code collects."',
-    ],
-    "0bffbbf4d7f780c0": [
-      "ICU",
-      '"Notices for dependencies, assets, and optional tools used by T3 Code."',
-    ],
-    "54576be78e68ef2e": [
-      "ICU",
-      '"The T3 Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing."',
-    ],
-    badde72b8abcf6f1: ["ICU", '"Enable T3 Code SnapShots to start capturing windows."'],
-    ccf65aac5ca40975: ["ICU", '"Check T3 Code SnapShots in GNOME Extensions, then try again."'],
-    "09b4af0d2181cbbb": ["ICU", '"Drop T3 Code or VS Code .json files"'],
-    // The relay-client install dialog speaks for the selected environment next to kept T3 Connect rows.
-    "5913ebf4c3738995": [
-      "ICU",
-      '"T3 Code cannot install the relay client automatically on {platform}-{arch}."',
+    // Names the upstream T3 Connect service.
+    c9916e8ceda11dc2: [
+      "MESSAGE_TREE",
+      '"T3 Code needs the relay client to make this environment available through T3 Connect."',
     ],
     // The relay-client install dialog speaks for the selected environment next to kept T3 Connect rows.
     "2eadb8e0944eeee6": ["JSX", '"Keep T3 Code open while the relay client is installed."'],
     // The relay-client install dialog speaks for the selected environment next to kept T3 Connect rows.
-    "3683040758069062": [
+    "09e245b0d699fee4": [
       "JSX",
-      '["T3 Code will download and install version"," ",{"i":1,"k":"_gt_value_1","v":"v"}," locally."]',
+      '["T3 Code will download and install version"," ",{"i":1,"v":"v"}," locally."]',
     ],
-    // The other install at that address may be upstream T3 Code.
-    b39d1428ec8b23f5: [
-      "ICU",
-      '"This address now runs a different T3 Code install ({actual}, not {expected}). Remove this connection and add it again."',
+    // The selected environment may run upstream T3 Code.
+    dfeb121b3d5b58c6: ["MESSAGE_TREE", '["Update T3 Code on ",["environment"]]'],
+    // The selected environment may run upstream T3 Code.
+    "303d2bfe3f92dfd1": ["JSX", '["Restart T3 Code on ",{"i":1,"v":"v"},"."]'],
+    a561dea696a57dbd: ["MESSAGE_TREE", '"T3 Code app for iPhone and Android"'],
+    // Names who collects product usage data (telemetry).
+    b089e0792d542bed: [
+      "JSX",
+      '["T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the"," ",{"t":"a","i":1,"c":"privacy policy"},"."]',
     ],
+    "0070a15f6b693068": ["JSX", '"Use T3 Code on your phone"'],
+    "5765f408ae142259": ["JSX", '"Get T3 Code"'],
+    // The selected environment may run upstream T3 Code.
+    fb8af8e37b486a3b: [
+      "MESSAGE_TREE",
+      '"This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette."',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "7b70b87449bbc2ac": ["MESSAGE_TREE", '"Update your T3 Code servers to browse pull requests."'],
+    "8eadb8b01f860f30": [
+      "JSX",
+      '"Eligible usage in T3 Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT."',
+    ],
+    // Names the upstream T3 Connect service.
+    c54e82dfb776c756: [
+      "MESSAGE_TREE",
+      '"Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart."',
+    ],
+    // The selected environment may run upstream T3 Code.
+    b1212aaa86cd9e37: [
+      "MESSAGE_TREE",
+      '["T3 Code there restarts and is back in about ",["minutes"]," min."]',
+    ],
+    // The selected environment may run upstream T3 Code.
+    ef19ce3a31623053: [
+      "MESSAGE_TREE",
+      '["Restarts T3 Code there. It will be offline for about ",["minutes"]," min."]',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "40864ced7f2450e1": [
+      "JSX",
+      '["T3 Code on ",{"i":1,"v":"v"}," stops, rebuilds its database, and starts again. It will be offline for about ",{"i":2,"v":"v"}," min. Running agents stop when it restarts."]',
+    ],
+    a5660eb857f3a3e2: [
+      "MESSAGE_TREE",
+      '"When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve."',
+    ],
+    f3bab99c3035d8e4: [
+      "MESSAGE_TREE",
+      '"Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed."',
+    ],
+    // The linked machine may run upstream T3 Code.
+    d50466100b38d76a: [
+      "MESSAGE_TREE",
+      '"Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there."',
+    ],
+    "17acf807aa38a29a": [
+      "MESSAGE_TREE",
+      '["Revoke \\"T3 Code · …\\" in ",["label"],"\'s Sharing & access to end the session there too."]',
+    ],
+    // The More info link opens upstream's FAQ.
+    "3f2d35c74165d3fb": [
+      "JSX",
+      '["We do not recommend managing multiple ",{"i":1,"v":"v"}," accounts in T3 Code."," ",{"t":"a","i":2,"c":"More info"}]',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "1e152e52e1854268": [
+      "MESSAGE_TREE",
+      '"This environment does not support this setting. Update T3 Code on it."',
+    ],
+    // The selected environment may run upstream T3 Code.
+    a34cfac991ecd766: [
+      "MESSAGE_TREE",
+      '"Run `t3 connect link` on the host, then restart T3 Code there."',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "5c0fceefa6b12b2c": [
+      "MESSAGE_TREE",
+      '"This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule."',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "4894cdf29cd39a41": [
+      "JSX",
+      '["Update T3 Code on ",{"i":1,"v":"v"}," to manage its secret providers."]',
+    ],
+    // Privacy policy copy names who collects product usage data.
+    "3f03f3e80b3c8c28": [
+      "MESSAGE_TREE",
+      '"How we handle your data, including the pseudonymous product usage data T3 Code collects."',
+    ],
+    "54519fa37a8ba2b2": [
+      "MESSAGE_TREE",
+      '"Notices for dependencies, assets, and optional tools used by T3 Code."',
+    ],
+    "61012ca3fada17ac": [
+      "MESSAGE_TREE",
+      '"The T3 Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing."',
+    ],
+    d68983a388835743: ["MESSAGE_TREE", '"Enable T3 Code SnapShots to start capturing windows."'],
+    b699ae86604091ff: [
+      "MESSAGE_TREE",
+      '"Check T3 Code SnapShots in GNOME Extensions, then try again."',
+    ],
+    d9faaa2e9a656592: ["MESSAGE_TREE", '"Drop T3 Code or VS Code .json files"'],
+    // The named machine may run upstream T3 Code.
+    "54088d2b7b56b87b": [
+      "MESSAGE_TREE",
+      '[["free"]," left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."]',
+    ],
+    // The selected environment may run upstream T3 Code.
+    c7a96a282279387e: ["MESSAGE_TREE", '"update T3 Code on that machine"'],
   },
   desktop: {
     // The suggested npx command installs upstream's CLI.
-    a4acf18834787a4f: [
-      "ICU",
+    f2fcf18e12c0e62e: [
+      "MESSAGE_TREE",
       '"Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service\'s T3 home to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
     ],
     // The background service may be upstream T3 Code.
-    "0e306130a55a3954": [
-      "ICU",
-      '"The T3 Code background service is using this T3 home (PID {pid}, port {port}, version {version}). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
+    f8a451b31416092a: [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
     // The background service may be upstream T3 Code.
-    "7379a43c1ac009d2": [
-      "ICU",
-      '"The T3 Code background service is using this T3 home (PID {pid}, port {port}). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
+    d330689bf4d09b3c: [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
     // The other server or SSH app may be upstream T3 Code.
-    "1510c6547cde9c2e": [
-      "ICU",
-      '"Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID {pid}, port {port}, version {version}). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
+    "57a607f86f2e172e": [
+      "MESSAGE_TREE",
+      '["Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
     // The other server or SSH app may be upstream T3 Code.
-    "8d8628520de0d9f1": [
-      "ICU",
-      '"Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID {pid}, port {port}). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
+    ced465c680b76749: [
+      "MESSAGE_TREE",
+      '["Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",["pid"],", port ",["port"],"). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
   },
   mobile: {
+    // The selected environment may run upstream T3 Code.
+    dfeb121b3d5b58c6: ["MESSAGE_TREE", '["Update T3 Code on ",["environment"]]'],
+    // The selected environment may run upstream T3 Code.
+    af5b12bdf2165f3d: [
+      "MESSAGE_TREE",
+      '[["environment"]," runs a version of T3 Code that can\'t open its localhost pages on this device. Update it there, then try again."]',
+    ],
+    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
+    dc169b011b0738a6: [
+      "MESSAGE_TREE",
+      '[["device"]," connected through ",["product"],". If this was not you, remove it in Settings → Access in T3 Code on that computer."]',
+    ],
+    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
+    c8b9648b261cadc6: [
+      "MESSAGE_TREE",
+      '[["count","plural",{"one":[["count"]," device"],"other":[["count"]," devices"]}]," connected through ",["product"],". If this was not you, remove them in Settings → Access in T3 Code on that computer."]',
+    ],
+    // The named machine may run upstream T3 Code.
+    "54088d2b7b56b87b": [
+      "MESSAGE_TREE",
+      '[["free"]," left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."]',
+    ],
+    // The selected environment may run upstream T3 Code.
+    "129754340233135d": [
+      "MESSAGE_TREE",
+      '"Update the environment\'s T3 Code server to browse issues."',
+    ],
+    "1c3550ca6f3e631a": [
+      "MESSAGE_TREE",
+      '"Agents also report T3 Code problems they hit on their own."',
+    ],
+    // The sender may be an upstream T3 Code server.
+    "202218c66cf95127": ["MESSAGE_TREE", '"Sent by T3 Code"'],
     // The host may run upstream T3 Code.
-    "64d380898f3dc4ee": [
-      "ICU",
-      '"This client requires a newer server. Update T3 Code on {host} to connect."',
+    c74f5d4944999841: [
+      "MESSAGE_TREE",
+      '["This client requires a newer server. Update T3 Code on ",["host"]," to connect."]',
     ],
     // The host may run upstream T3 Code.
-    "64e8bf8f894e8d4b": ["ICU", '"{host} runs an older T3 Code"'],
+    "48914c27b7c236c1": ["MESSAGE_TREE", '[["host"]," runs an older T3 Code"]'],
     // The host may run upstream T3 Code.
-    "34e205f55d30b081": ["ICU", '"Tunnel works, but T3 Code on {host} did not answer"'],
+    ff7dd3aab2eb7853: [
+      "MESSAGE_TREE",
+      '["Tunnel works, but T3 Code on ",["host"]," did not answer"]',
+    ],
     // The host may run upstream T3 Code.
-    ff444db47a6c5d7b: ["ICU", '"T3 Code on {host} sent an unexpected answer"'],
+    d5e292bd317ce0f5: ["MESSAGE_TREE", '["T3 Code on ",["host"]," sent an unexpected answer"]'],
     // The host may run upstream T3 Code.
-    e7d37a933a7e89f5: ["ICU", '"T3 Code on {host} did not accept this device"'],
+    "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
     // The host may run upstream T3 Code.
-    b7e1fa98dd44a903: ["ICU", '"T3 Code on {host} did not answer"'],
+    "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.
-    "6c043146ff104471": ["ICU", '"Update T3 Code on {host}."'],
+    "2cdb53a074eaf3e2": ["MESSAGE_TREE", '["Update T3 Code on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "6671e2adfb0e35b3": ["ICU", '"Make sure {host} is awake and T3 Code is running on it."'],
+    "22c061bbf746d551": [
+      "MESSAGE_TREE",
+      '["Make sure ",["host"]," is awake and T3 Code is running on it."]',
+    ],
     // The host may run upstream T3 Code.
-    b5aacc0b9163c0e3: ["ICU", '"Open or restart T3 Code on {host}."'],
+    "3819e28f9f4791d8": ["MESSAGE_TREE", '["Open or restart T3 Code on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "964a38e20cc7ecda": ["ICU", '"Make sure T3 Code is running on {host}."'],
+    af6e26f55b8534f4: ["MESSAGE_TREE", '["Make sure T3 Code is running on ",["host"],"."]'],
     // The host may run upstream T3 Code.
-    "11e2222747466460": ["ICU", '"T3 Code on {host}"'],
+    "77cf0dd437e97fc8": ["MESSAGE_TREE", '["T3 Code on ",["host"]]'],
+    // The other install at that address may be upstream T3 Code.
+    "14c3786a3f156c23": [
+      "MESSAGE_TREE",
+      '["This address now runs a different T3 Code install (",["actual"],", not ",["expected"],"). Remove this connection and add it again."]',
+    ],
     // The host may run upstream T3 Code.
-    "93e37fedae7eaa5b": ["ICU", '"T3 Code on {host} was too busy to answer."'],
+    c8b5aa11f271a13f: ["MESSAGE_TREE", '["T3 Code on ",["host"]," was too busy to answer."]'],
     // The host may run upstream T3 Code.
-    "3aa15bfbe1920376": ["ICU", '"Update T3 Code on {host} manually; it cannot update itself."'],
+    b621c5f18bf15dbe: [
+      "MESSAGE_TREE",
+      '["Update T3 Code on ",["host"]," manually; it cannot update itself."]',
+    ],
     // The host may run upstream T3 Code.
-    "71907f57b7ec64d5": ["ICU", '"{host} did not come back on a compatible T3 Code version."'],
+    eb5348123c451d7e: [
+      "MESSAGE_TREE",
+      '[["host"]," did not come back on a compatible T3 Code version."]',
+    ],
     // Names the upstream T3 Connect service.
-    e17ef8aff174e6fe: [
-      "ICU",
+    "9aaa21da01497d8d": [
+      "MESSAGE_TREE",
       '"Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect."',
     ],
-    // The selected environment may run upstream T3 Code.
-    "6bf09d4b7e4ba53b": ["ICU", '"Update T3 Code on {environment}"'],
-    // The selected environment may run upstream T3 Code.
-    b42f0ff267623384: [
-      "ICU",
-      '"{environment} runs a version of T3 Code that can\'t open its localhost pages on this device. Update it there, then try again."',
+    // Connection traces go to the T3 Code team.
+    bb42e5259b4a0da4: [
+      "MESSAGE_TREE",
+      '"Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics."',
     ],
-    // The selected environment may run upstream T3 Code.
-    cc0ec193d9b3dff0: ["ICU", '"Update the environment\'s T3 Code server to browse issues."'],
-    // The sender may be an upstream T3 Code server.
-    f85d094706a8e4a6: ["ICU", '"Sent by T3 Code"'],
+    // T3 Connect sign-in notice; each computer may run upstream T3 Code.
+    "264a434905bff2fe": [
+      "MESSAGE_TREE",
+      '[["device"]," connected through ",["product"],". If this was not you, remove it in Settings → Access in T3 Code on each computer."]',
+    ],
+    // T3 Connect sign-in notice; each computer may run upstream T3 Code.
+    "6d9f3fb9c7f97392": [
+      "MESSAGE_TREE",
+      '[["count","plural",{"one":[["count"]," device"],"other":[["count"]," devices"]}]," connected through ",["product"],". If this was not you, remove them in Settings → Access in T3 Code on each computer."]',
+    ],
+    // Connection traces go to the T3 Code team.
+    e98d7b1583b5057c: [
+      "MESSAGE_TREE",
+      '["When the app connects to a computer through ",["product"],", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."]',
+    ],
     "58df920ec2681250": [
       "JSX",
       '"When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install."',
-    ],
-    "5b4b3003b87b4737": ["ICU", '"Agents also report T3 Code problems they hit on their own."'],
-    // The other install at that address may be upstream T3 Code.
-    b39d1428ec8b23f5: [
-      "ICU",
-      '"This address now runs a different T3 Code install ({actual}, not {expected}). Remove this connection and add it again."',
-    ],
-    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
-    c94b5fe9ef372bc0: [
-      "ICU",
-      '"{device} connected through {product}. If this was not you, remove it in Settings → Access in T3 Code on that computer."',
-    ],
-    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
-    bec67d0ed485f885: [
-      "ICU",
-      '"{count, plural, one {{count} device} other {{count} devices}} connected through {product}. If this was not you, remove them in Settings → Access in T3 Code on that computer."',
-    ],
-    // Connection traces go to the T3 Code team.
-    "6787f93bbf6ce0b6": [
-      "ICU",
-      '"Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics."',
-    ],
-    // Connection traces go to the T3 Code team.
-    "0b1e4aecbd38e0cf": [
-      "ICU",
-      '"When the app connects to a computer through {product}, it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."',
     ],
   },
 } as const;

@@ -5,13 +5,13 @@ import * as NodeURL from "node:url";
 import { parseSync } from "vite-plus";
 
 import { resolveForkBrand } from "@t3tools/shared/forkBrand";
-import { BRAND } from "./brandCopyInventory.ts";
+import { BRAND, KEEP } from "./brandCopyInventory.ts";
 import { EXTRA_COPY } from "./brandCopyExtras.ts";
 
 export { BRAND, KEEP } from "./brandCopyInventory.ts";
 
 type Surface = keyof typeof BRAND;
-type Format = "ICU" | "JSX";
+type Format = "MESSAGE_TREE" | "JSX";
 type Edit = { start: number; end: number; text: string };
 const root = NodeURL.fileURLToPath(new URL("../..", import.meta.url));
 const sharedRequire = NodeModule.createRequire(
@@ -37,12 +37,45 @@ function mapStrings(value: unknown, map: (value: string) => string): unknown {
   return value;
 }
 
+// A message tree's text runs, one per template GT built it from: the outer template and each
+// plural or select branch. Text stays text and every placeholder becomes null.
+function treeRuns(tree: unknown, runs: string[] = []): string[] {
+  if (typeof tree === "string") runs.push(JSON.stringify([tree]));
+  if (!Array.isArray(tree)) return runs;
+  runs.push(JSON.stringify(tree.map((node) => (typeof node === "string" ? node : null))));
+  for (const node of tree) {
+    if (Array.isArray(node) && node[2] && typeof node[2] === "object") {
+      for (const branch of Object.values(node[2])) treeRuns(branch, runs);
+    }
+  }
+  return runs;
+}
+
 interface AstNode {
   type: string;
   start: number;
   end: number;
   value?: unknown;
+  quasis?: AstNode[];
+  expressions?: AstNode[];
   openingElement?: { name: { name?: string } };
+}
+
+const textOf = (node: AstNode) =>
+  node.type === "TemplateElement"
+    ? (node.value as { cooked?: string }).cooked
+    : node.type === "Literal" || node.type === "JSXText"
+      ? node.value
+      : undefined;
+
+function templateRun(node: AstNode) {
+  const run: (string | null)[] = [];
+  node.quasis!.forEach((quasi, index) => {
+    const text = textOf(quasi);
+    if (text) run.push(text as string);
+    if (index < node.expressions!.length) run.push(null);
+  });
+  return JSON.stringify(run);
 }
 
 function walk(
@@ -69,26 +102,48 @@ function createCopyEdits(
   const brand = resolveForkBrand(selection);
   if (!brand) return undefined;
 
-  const { hashMessage } = sharedRequire("gt-i18n/internal") as {
-    hashMessage: (source: unknown, options: { $format: Format }) => string;
+  // The hash GT computes at runtime and that its compiler inlines at build time.
+  const { hashContent } = sharedRequire("gt-i18n/internal") as {
+    hashContent: (source: unknown, options: { $format: Format }) => string;
   };
   const rename = (text: string) =>
     text.replace(product, (match) =>
       match.includes("-") ? brand.name.replaceAll(" ", "-") : brand.name,
     );
-  const icu = new Map<string, string>();
-  const jsx = new Map<string, string>();
+  const runs = new Map<string, { brand: Set<string>; keep: Set<string> }>();
+  const jsx = new Map<string, { brand: Set<string>; keep: Set<string> }>();
   const rekeys = new Map<string, string>();
+  const index = (map: typeof runs, text: string, key: string, branded: boolean) => {
+    const entry = map.get(text) ?? { brand: new Set<string>(), keep: new Set<string>() };
+    (branded ? entry.brand : entry.keep).add(key);
+    map.set(text, entry);
+  };
 
-  for (const [key, [format, encoded]] of Object.entries(BRAND[surface])) {
-    const source: unknown = JSON.parse(encoded);
-    rekeys.set(key, hashMessage(mapStrings(source, rename), { $format: format }));
-    mapStrings(source, (text) => {
-      if (text !== rename(text))
-        (format === "ICU" ? icu : jsx).set(format === "ICU" ? text : normalize(text), key);
-      return text;
-    });
+  for (const [inventory, branded] of [
+    [BRAND, true],
+    [KEEP, false],
+  ] as const) {
+    for (const [key, [format, encoded]] of Object.entries(inventory[surface])) {
+      const source: unknown = JSON.parse(encoded);
+      if (branded) rekeys.set(key, hashContent(mapStrings(source, rename), { $format: format }));
+      if (format === "MESSAGE_TREE") {
+        for (const run of treeRuns(source)) {
+          if (run !== rename(run)) index(runs, run, key, branded);
+        }
+      } else {
+        mapStrings(source, (text) => {
+          if (text !== rename(text)) index(jsx, normalize(text), key, branded);
+          return text;
+        });
+      }
+    }
   }
+  const branded = (path: string, text: string, entry: ReturnType<typeof runs.get>) => {
+    if (!entry || entry.brand.size === 0) return undefined;
+    if (entry.keep.size > 0)
+      throw new Error(`Brand copy cannot tell BRAND from KEEP in ${path}: ${text}`);
+    return entry.brand;
+  };
 
   const appRoot = `apps/${surface}/`;
   return (code: string, id: string): Edit[] => {
@@ -130,40 +185,45 @@ function createCopyEdits(
     )
       return [];
 
-    const edits: Edit[] = [];
+    const edits = new Map<number, Edit>();
     const extraMatches = new Map<string, AstNode[]>();
     for (const entry of extras ?? []) {
       extraMatches.set(typeof entry === "string" ? entry : entry.text, []);
     }
-    const renameNode = (node: AstNode) => {
+    const renameNode = (node: AstNode, extra = false) => {
       const raw = code.slice(node.start, node.end);
       for (const match of raw.matchAll(/T3(?:-|\s+)Code/g)) {
         const start = node.start + match.index;
+        if (extra && edits.has(start))
+          throw new Error(`Extra brand copy overlaps a translation in ${path}: ${raw}`);
         const text = rename(match[0].replace(/\s+/g, " "));
-        edits.push({ start, end: start + match[0].length, text });
+        edits.set(start, { start, end: start + match[0].length, text });
       }
     };
+    const brandNode = (node: AstNode, keys: Set<string>) => {
+      for (const part of node.type === "TemplateLiteral" ? node.quasis! : [node]) renameNode(part);
+      for (const key of keys) onSourceMatch?.(key);
+    };
     walk(parseSync(path, code).program, false, (node, translated) => {
-      const value =
-        node.type === "TemplateElement"
-          ? (node.value as { cooked?: string }).cooked
-          : node.type === "Literal" || node.type === "JSXText"
-            ? node.value
-            : undefined;
+      if (node.type === "TemplateLiteral") {
+        const run = templateRun(node);
+        const keys = run !== rename(run) ? branded(path, run, runs.get(run)) : undefined;
+        if (keys) brandNode(node, keys);
+      }
+      const value = textOf(node);
       if (typeof value !== "string") return;
-      const key =
-        (node.type === "JSXText" ? undefined : icu.get(value)) ??
-        (translated ? jsx.get(normalize(value)) : undefined);
+      const keys =
+        (node.type === "Literal"
+          ? branded(path, value, runs.get(JSON.stringify([value])))
+          : undefined) ??
+        (translated ? branded(path, value, jsx.get(normalize(value))) : undefined);
       const matches = extras && extraMatches.get(normalize(value));
       if (matches) {
-        if (key || translated)
+        if (keys || translated)
           throw new Error(`Extra brand copy overlaps a translation in ${path}: ${value}`);
         matches.push(node);
       }
-      if (key) {
-        renameNode(node);
-        onSourceMatch?.(key);
-      }
+      if (keys) brandNode(node, keys);
     });
     for (const entry of extras ?? []) {
       const { text, matchCount, occurrences, precededBy } =
@@ -184,10 +244,10 @@ function createCopyEdits(
         ) {
           throw new Error(`Extra brand copy anchor changed in ${path}: "${text}"`);
         }
-        renameNode(node);
+        renameNode(node, true);
       }
     }
-    return edits;
+    return [...edits.values()];
   };
 }
 
@@ -213,31 +273,33 @@ export function brandCopyPlugin(selection: string | undefined, surface: Surface)
   if (!collect) return undefined;
   const require = NodeModule.createRequire(import.meta.url);
   const viteRequire = NodeModule.createRequire(require.resolve("vite-plus"));
-  const { MagicString } = viteRequire("magic-string") as {
-    MagicString: new (code: string) => {
-      overwrite(start: number, end: number, text: string): void;
-      toString(): string;
-      generateMap(options: { source: string; hires: boolean; includeContent: boolean }): {
-        version: number;
-        sources: string[];
-        sourcesContent: string[];
-        names: string[];
-        mappings: string;
-      };
+  const MagicString = viteRequire("magic-string") as new (code: string) => {
+    overwrite(start: number, end: number, text: string): void;
+    toString(): string;
+    generateMap(options: { source: string; hires: boolean; includeContent: boolean }): {
+      version: number;
+      sources: string[];
+      sourcesContent: string[];
+      names: string[];
+      mappings: string;
     };
   };
   return {
     name: "t3code:fork-brand-copy",
     enforce: "pre" as const,
-    transform(code: string, id: string) {
-      const edits = collect(code, id);
-      if (edits.length === 0) return null;
-      const output = new MagicString(code);
-      for (const { start, end, text } of edits) output.overwrite(start, end, text);
-      return {
-        code: output.toString(),
-        map: output.generateMap({ source: id, hires: false, includeContent: true }),
-      };
+    // GT's compiler hashes messages in an order "pre" transform; this one must run before it.
+    transform: {
+      order: "pre" as const,
+      handler(code: string, id: string) {
+        const edits = collect(code, id);
+        if (edits.length === 0) return null;
+        const output = new MagicString(code);
+        for (const { start, end, text } of edits) output.overwrite(start, end, text);
+        return {
+          code: output.toString(),
+          map: output.generateMap({ source: id, hires: false, includeContent: true }),
+        };
+      },
     },
   };
 }

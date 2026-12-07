@@ -9,8 +9,12 @@ import { EXTRA_COPY } from "./brandCopyExtras.ts";
 
 const root = (path: string) => NodeURL.fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const require = NodeModule.createRequire(root("apps/desktop/package.json"));
-const { hashMessage } = require("gt-i18n/internal");
-const { gtFallback, msg } = require("gt-i18n");
+const { hashContent } = require("gt-i18n/internal");
+const mobileRequire = NodeModule.createRequire(root("apps/mobile/package.json"));
+const babel = mobileRequire("@babel/core");
+const { precomputeMessages } = mobileRequire("@generaltranslation/compiler/babel");
+type Format = "MESSAGE_TREE" | "JSX";
+const hash = (source: unknown, format: Format) => hashContent(source, { $format: format });
 const read = (path: string) => NodeFS.readFileSync(root(path), "utf8");
 const catalogDir = (app: string) => `apps/${app}/src/i18n/translations`;
 const english = (app: string) => JSON.parse(read(`${catalogDir(app)}/en.json`));
@@ -43,9 +47,9 @@ describe.each(["web", "desktop", "mobile"])("%s brand copy", (app) => {
         .sort(),
     );
     for (const [key, row] of Object.entries({ ...brand, ...keep })) {
-      const [format, source] = row as ["ICU" | "JSX", string];
+      const [format, source] = row as [Format, string];
       expect(JSON.stringify(en[key]), key).toBe(source);
-      expect(hashMessage(en[key], { $format: format }), key).toBe(key);
+      expect(hash(en[key], format), key).toBe(key);
     }
   });
 
@@ -57,9 +61,9 @@ describe.each(["web", "desktop", "mobile"])("%s brand copy", (app) => {
       const original = JSON.parse(read(path));
       const expected = { ...original };
       for (const [key, row] of Object.entries(BRAND[app])) {
-        const [format, source] = row as ["ICU" | "JSX", string];
+        const [format, source] = row as [Format, string];
         if (!Object.hasOwn(original, key)) continue;
-        const next = hashMessage(rewrite(JSON.parse(source)), { $format: format });
+        const next = hash(rewrite(JSON.parse(source)), format);
         expect(Object.hasOwn(original, next), key).toBe(false);
         expected[next] = rewrite(original[key]);
         delete expected[key];
@@ -92,20 +96,54 @@ describe.each(["web", "desktop", "mobile"])("%s brand copy", (app) => {
   });
 });
 
-it("resolves a branded ICU message via msg and a re-keyed German catalog", async () => {
-  const { createBrandCopy } = await implementation();
+// GT's own compiler hashes each tagged template the way the app builds it (Metro runs this plugin;
+// the web build runs the same pass), so its hashes are the keys the branded app looks up.
+const compiledHashes = (code: string, filename: string) => {
+  const output = babel.transformSync(code, {
+    filename,
+    babelrc: false,
+    configFile: false,
+    parserOpts: { plugins: ["jsx", "typescript"] },
+    plugins: [precomputeMessages],
+  }).code as string;
+  return new Set(Array.from(output.matchAll(/\$_hash: "([0-9a-f]{16})"/g), (match) => match[1]!));
+};
+
+it("re-keys tagged templates, plurals and German compounds to the hash GT compiles", async () => {
+  const { BRAND, createBrandCopy } = await implementation();
   const transform = createBrandCopy("j3", "web");
-  const id = root("apps/web/src/example.ts");
-  const source = "{organization} manages T3 Code updates.";
-  const next = JSON.parse(transform(JSON.stringify(source), id));
-  expect(gtFallback(msg(next), { organization: "Example" })).toBe(
-    "Example manages J3 Code updates.",
-  );
+  const id = root("apps/web/src/example.tsx");
+  const source = [
+    'import { msg, plural, part } from "gt-react";',
+    "export const updates = (organization: string) =>",
+    "  msg`${{ organization }} manages T3 Code updates.`;",
+    "export const removed = (count: number) =>",
+    "  msg`${plural({ count }, { one: part`T3 Code removed ${{ count }} hidden character. Read the prompt before you send it.`, other: part`T3 Code removed ${{ count }} hidden characters. Read the prompt before you send it.` })}`;",
+    "export const host = (host: string) => msg`T3 Code on ${{ host }} did not answer`;",
+  ].join("\n");
+  const code = transform(source, id);
+  expect(code).toContain("manages J3 Code updates.");
+  expect(code).toContain("J3 Code removed ${{ count }} hidden characters.");
+  expect(code).toContain("T3 Code on ${{ host }} did not answer");
+  const hashes = compiledHashes(code, id);
+  const updates = [["organization"], " manages J3 Code updates."];
+  expect(hashes).toContain(hash(updates, "MESSAGE_TREE"));
   const path = `${catalogDir("web")}/de.json`;
   const de = JSON.parse(transform(read(path), root(path)));
-  const translated = de[hashMessage(next, { $format: "ICU" })];
-  expect(translated).toContain("J3 Code");
-  expect(gtFallback(translated, { organization: "Example", $locale: "de" })).toContain("Example");
+  expect(JSON.stringify(de[hash(updates, "MESSAGE_TREE")])).toContain("J3 Code");
+  const removed = JSON.parse(BRAND.web["69ece49dd9a80d0f"][1]);
+  expect(hashes).toContain(hash(rewrite(removed), "MESSAGE_TREE"));
+  expect(JSON.stringify(de[hash(rewrite(removed), "MESSAGE_TREE")])).toMatch(/J3 Code/);
+  const original = JSON.parse(read(path));
+  const compounds = Object.entries(BRAND.web).filter(([key]) =>
+    JSON.stringify(original[key] ?? "").includes("T3-Code-"),
+  );
+  expect(compounds.length).toBeGreaterThan(0);
+  for (const [key, [format, english]] of compounds as [string, [Format, string]][]) {
+    const branded = JSON.stringify(de[hash(rewrite(JSON.parse(english)), format)]);
+    expect(branded, key).toContain("J3-Code-");
+    expect(branded, key).not.toMatch(/T3[ -]Code/);
+  }
 });
 
 it("resolves the rewritten JSX children by their branded hash", async () => {
@@ -115,7 +153,38 @@ it("resolves the rewritten JSX children by their branded hash", async () => {
   expect(code).toBe("<T>Welcome to J3 Code</T>");
   const path = `${catalogDir("web")}/de.json`;
   const de = JSON.parse(transform(read(path), root(path)));
-  expect(de[hashMessage("Welcome to J3 Code", { $format: "JSX" })]).toContain("J3 Code");
+  expect(de[hash("Welcome to J3 Code", "JSX")]).toContain("J3 Code");
+});
+
+describe.each(["web", "desktop", "mobile"])("%s compiled brand copy", (app) => {
+  it("compiles every branded template to its re-keyed hash and leaves kept ones alone", async () => {
+    const { BRAND, KEEP, createBrandCopy } = await implementation();
+    const transform = createBrandCopy("j3", app);
+    const before = new Set<string>();
+    const after = new Set<string>();
+    const { src } = JSON.parse(read(`apps/${app}/gt.config.json`));
+    for (const path of NodeFS.globSync(
+      src.filter((pattern: string) => !pattern.startsWith("!")),
+      { cwd: root(`apps/${app}`) },
+    )) {
+      if (path.includes(".test.")) continue;
+      const absolute = root(`apps/${app}/${path}`);
+      const code = NodeFS.readFileSync(absolute, "utf8");
+      if (!/T3[ -]Code/.test(code)) continue;
+      for (const key of compiledHashes(code, absolute)) before.add(key);
+      for (const key of compiledHashes(transform(code, absolute) ?? code, absolute)) after.add(key);
+    }
+    const branded = Object.entries(BRAND[app]).filter(([key]) => before.has(key));
+    expect(branded.length).toBeGreaterThan(0);
+    for (const [key, row] of branded) {
+      const [format, source] = row as [Format, string];
+      expect(after.has(key), key).toBe(false);
+      expect(after.has(hash(rewrite(JSON.parse(source)), format)), key).toBe(true);
+    }
+    for (const key of Object.keys(KEEP[app]).filter((key) => before.has(key))) {
+      expect(after.has(key), key).toBe(true);
+    }
+  });
 });
 
 it("brands the boot-error heading and keeps upstream reporting copy", async () => {
@@ -168,13 +237,13 @@ it("keeps upstream catalog references", async () => {
   expect(Object.keys(KEEP.web)).toEqual(
     expect.arrayContaining([
       "0cb5a221e9e13a4e",
-      "73da41e93823fd71",
-      "2e79897eb713ed26",
-      "e17ef8aff174e6fe",
+      "3f2d35c74165d3fb",
+      "5931f5f876e1383d",
+      "9aaa21da01497d8d",
     ]),
   );
-  expect(Object.keys(KEEP.mobile)).toContain("e17ef8aff174e6fe");
-  expect(Object.keys(KEEP.desktop)).toContain("a4acf18834787a4f");
+  expect(Object.keys(KEEP.mobile)).toContain("9aaa21da01497d8d");
+  expect(Object.keys(KEEP.desktop)).toContain("f2fcf18e12c0e62e");
 });
 
 it("preserves mobile asset module exports and changes only icon dependencies", async () => {
@@ -186,4 +255,15 @@ it("preserves mobile asset module exports and changes only icon dependencies", a
   expect(code).toBe(
     source.replace(/assets\/(?:dev|nightly|prod)\/[^"]+\.png/g, "assets/fork/j3/icon-1024.png"),
   );
+});
+
+it("rewrites source through the Vite plugin with a source map", async () => {
+  const { brandCopyPlugin } = await implementation();
+  expect(brandCopyPlugin(undefined, "web")).toBeUndefined();
+  const path = "apps/web/src/lib/bootError.ts";
+  const { transform } = brandCopyPlugin("j3", "web");
+  expect(transform.order).toBe("pre");
+  const result = transform.handler(read(path), root(path));
+  expect(result.code).toContain('element("h1", { textContent: "J3 Code failed to start" })');
+  expect(result.map.mappings).not.toBe("");
 });
