@@ -55,8 +55,13 @@ if (!crashReportingAvailable) {
         changedSinceLoad()
           ? undefined
           : setCrashReportsEnabled(upstreamTelemetryOptedIn(preferences.crashReportsEnabled)),
-      // Observe keeps the last choice it was given, which stands in for the unreadable one.
-      (error: unknown) => console.warn("[observe] could not read the crash report setting", error),
+      // Fork: an unreadable setting falls back to the fork default (off), not Observe's last choice.
+      (error: unknown) => {
+        console.warn("[observe] could not read the crash report setting", error);
+        return changedSinceLoad()
+          ? undefined
+          : setCrashReportsEnabled(upstreamTelemetryOptedIn(undefined));
+      },
     )
     .catch((error: unknown) => {
       console.warn("[observe] could not apply the crash report setting", error);
