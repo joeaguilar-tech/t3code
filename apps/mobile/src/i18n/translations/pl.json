@@ -329,19 +329,6 @@
   "79be67c8885af022": "Połącz ponownie",
   "d3525873a1d4f72a": "Nowa karta",
   "25ac3bfd75b701a9": ["Nowe urządzenie zalogowało się do ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "Nowe urządzenie zalogowało się do ",
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " środowisk"],
-        "many": [["count"], " środowisk"],
-        "one": [["count"], " środowiska"],
-        "other": [["count"], " środowiska"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " połączyło się przez ",
@@ -362,27 +349,6 @@
     " przez ",
     ["product"],
     ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na tym komputerze."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " połączyło się przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Połączono ", ["count"], " urządzenia"],
-        "many": ["Połączono ", ["count"], " urządzeń"],
-        "one": ["Połączono ", ["count"], " urządzenie"],
-        "other": ["Połączono ", ["count"], " urządzeń"]
-      }
-    ],
-    " przez ",
-    ["product"],
-    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
   ],
   "1b724aa461039271": "Odmów",
   "24cb27df6ff1c9fc": "Zatwierdź",
@@ -983,14 +949,14 @@
   "c64ab020a8d1c210": "Model",
   "aaefb2f83f151149": "Domyślny",
   "0487e070e5500e83": "Starsza",
+  "7c8d8879807f87f4": "Pokaż mniej",
+  "31339673e5f0d894": "Pokaż więcej",
   "9102cb0042528fe0": "Środowisko uruchomieniowe",
   "7ea4418c69b344ce": "Opcje",
   "3affeaee1763fbcb": "Ulubione",
   "64f1aeaf473ec492": "Brak pasujących modeli",
   "7aad45683a1c4096": "Brak ulubionych modeli",
   "d6fc8b1c41dc890e": "Brak dostępnych modeli",
-  "056a7d2d40da10d3": "Tylko ulubione",
-  "3810eda57e4cf9bb": "Pokaż starsze modele",
   "c5d0d5f1f2266b17": "Znajdź model",
   "8c56b3d0091c0616": "bieżąca",
   "7b40332712128cb9": "worktree",
@@ -1585,8 +1551,6 @@
   "aab252b6f21fd9e3": "Edytuj",
   "a23adc330fb9a3a3": "Pokaż mniej",
   "c269e209043238c5": "Pokaż więcej",
-  "7c8d8879807f87f4": "Pokaż mniej",
-  "31339673e5f0d894": "Pokaż więcej",
   "9ff8fea51677383d": "Kontrole zakończone",
   "157fff4c984665e4": "Kontrole nie przechodzą",
   "e4069c27c3532b77": "Kontrole trwają",
@@ -6472,6 +6436,78 @@
       }
     ]
   ],
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
+        "few": ["Sprawdzono serwery MCP ", ["count"], " razy"],
+        "many": ["Sprawdzono serwery MCP ", ["count"], " razy"],
+        "other": ["Sprawdzono serwery MCP ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
+        "few": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
+        "many": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
+        "other": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
+        "few": ["Skonfigurowano ", ["count"], " serwery MCP"],
+        "many": ["Skonfigurowano ", ["count"], " serwerów MCP"],
+        "other": ["Skonfigurowano ", ["count"], " serwera MCP"]
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
+        "few": ["Próbowano skonfigurować ", ["count"], " serwery MCP"],
+        "many": ["Próbowano skonfigurować ", ["count"], " serwerów MCP"],
+        "other": ["Próbowano skonfigurować ", ["count"], " serwera MCP"]
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Usunięto ", ["count"], " serwer MCP"],
+        "few": ["Usunięto ", ["count"], " serwery MCP"],
+        "many": ["Usunięto ", ["count"], " serwerów MCP"],
+        "other": ["Usunięto ", ["count"], " serwera MCP"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
+        "few": ["Próbowano usunąć ", ["count"], " serwery MCP"],
+        "many": ["Próbowano usunąć ", ["count"], " serwerów MCP"],
+        "other": ["Próbowano usunąć ", ["count"], " serwera MCP"]
+      }
+    ]
+  ],
   "615176df27d7c853": [
     [
       "count",
@@ -10408,6 +10444,48 @@
       }
     ]
   ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wyświetlono serwery MCP",
+        "declined": "Odrzucono wyświetlanie serwerów MCP",
+        "failed": "Nie udało się wyświetlić serwerów MCP",
+        "inProgress": "Wyświetlanie serwerów MCP",
+        "other": "Wyświetlanie serwerów MCP",
+        "stopped": "Zatrzymano wyświetlanie serwerów MCP"
+      }
+    ]
+  ],
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skonfigurowano serwer MCP",
+        "declined": "Odrzucono konfigurowanie serwera MCP",
+        "failed": "Nie udało się skonfigurować serwera MCP",
+        "inProgress": "Konfigurowanie serwera MCP",
+        "other": "Konfigurowanie serwera MCP",
+        "stopped": "Zatrzymano konfigurowanie serwera MCP"
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Usunięto serwer MCP",
+        "declined": "Odrzucono usuwanie serwera MCP",
+        "failed": "Nie udało się usunąć serwera MCP",
+        "inProgress": "Usuwanie serwera MCP",
+        "other": "Usuwanie serwera MCP",
+        "stopped": "Zatrzymano usuwanie serwera MCP"
+      }
+    ]
+  ],
   "18b653ce619754d2": [
     [
       "status",
@@ -10818,6 +10896,9 @@
   "4dd1e2dd1d52ded5": "Zaktualizuj preferencje środowiska",
   "ed540e076c53684e": "Przeczytaj motywy",
   "d2adc348f98c2ee6": "Ustaw motyw",
+  "97c5edf5963a188d": "Wyświetl serwery MCP",
+  "eb9a5eca00ab1289": "Skonfiguruj serwer MCP",
+  "8c543c73a3b7c3f5": "Usuń serwer MCP",
   "5d0073f8f89c6872": "Uruchom wątek projektu",
   "4409a4deca3eda41": "Wyświetl listę projektów",
   "f9e808763f69d497": "Przeczytaj projekt",
@@ -10964,6 +11045,7 @@
   "5d4dcc8a1fbee6bf": "Podgląd",
   "11d80d67a8861a8c": "Beta",
   "72204cfcf2944f48": "Mobilna powierzchnia sterowania dla Twoich środowisk kodowania na żywo",
+  "ed052a9db03205a9": [["appName"], ", Wątki"],
   "4dff75c6cde64b6e": "T3 Code, Wątki",
   "fef8fba3d31d6e90": ["Ponów wysyłanie ", ["name"]],
   "c487d01b5d9e8bf4": ["Wysyłanie ", ["name"], ", ", ["percent"], "%"],
@@ -11105,6 +11187,9 @@
   "0040c138248ec6f9": "Nie udało się odczytać wklejonego obrazu.",
   "d4abb271b3db1c3c": "Ten załącznik nie jest już dostępny. Załącz plik ponownie.",
   "e86433b0366d0b28": "Szczegóły",
+  "d2cbdd8046eafc71": "Dev",
+  "542ca63ca70cbbe1": "Nightly",
+  "d1d708b0a484a451": "Beta",
   "d7bdf02787f3c1b2": ["Polityka Twojej organizacji nie zezwala na dostawcę ", ["label"], "."],
   "d97bd583d69dc5a9": [
     "Polityka organizacji ",
@@ -11773,6 +11858,7 @@
   "52149553c01146a9": ["Najpierw uruchom wątek ", ["provider"]],
   "bae08e8a0a01c39a": "Wyślij wiadomość przed przesłaniem informacji zwrotnej.",
   "b5b36c15ab6a86c1": "Nie udało się zapisać wiadomości w kolejce.",
+  "763a5247069dc9a7": "The thread is unavailable.",
   "dda9fdfd76d93cca": ["Działa od ", ["elapsed"], "s"],
   "1e9683e8ced34c3f": "Przejdź w górę",
   "3d7bbc303ccd2dd1": "Więcej akcji",
@@ -11890,6 +11976,40 @@
   "607d719bf7cd6933": ["Włącz ", ["environment"]],
   "a35685d9ad9de747": "Wczytywanie połączonych środowisk chmurowych.",
   "91ca3ba7b2f9d6b6": "Brak dodatkowych połączonych środowisk chmurowych.",
+  "eafabd7f251f7a5b": [
+    "Nowe urządzenie zalogowało się do ",
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " środowisk"],
+        "many": [["count"], " środowisk"],
+        "one": [["count"], " środowiska"],
+        "other": [["count"], " środowiska"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " połączyło się przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Połączono ", ["count"], " urządzenia"],
+        "many": ["Połączono ", ["count"], " urządzeń"],
+        "one": ["Połączono ", ["count"], " urządzenie"],
+        "other": ["Połączono ", ["count"], " urządzeń"]
+      }
+    ],
+    " przez ",
+    ["product"],
+    ". Jeśli to nie ty, usuń je w Ustawienia → Dostęp w T3 Code na każdym komputerze."
+  ],
   "30da3cd3e5597bc9": "Co spróbować",
   "561f8e3097bf9636": ["Zwiń szczegóły ", ["environment"]],
   "e3bd74271920fc48": ["Rozwiń szczegóły ", ["environment"]],
@@ -12128,6 +12248,8 @@
   "002002033d8524aa": ["“", ["title"], "” zostanie usunięty."],
   "1abf6226cbbaa6cb": "Odrzuć",
   "12a912f709be37d3": "Nie udało się usunąć oczekującego zadania.",
+  "1460e727aca3aa91": "Could not update notifications",
+  "a50c9eed813900e8": "The notification setting could not be changed.",
   "ec7b0cdfbad3781b": "Ostatnie wyszukiwania",
   "864ca44018ff0359": "Wyczyść historię wyszukiwania",
   "6a66deb361123960": "Wysyłanie komentarza",
@@ -12763,6 +12885,7 @@
   "fb3e47fd490abb12": "Wyczyść wyszukiwanie wątków",
   "73c444d8a301d049": "Najpierw otwórz formularz zaplanowanego zadania.",
   "82d19e72f239570e": "Brak pasujących wątków",
+  "95847416a132a5d5": [["forkNotice"]],
   "bff2cac3aec08574": "Pobieranie…",
   "e53efea34895f488": "Aktualizacja gotowa",
   "e0f68c2e11d6a0a1": "Ponowne uruchamianie…",
@@ -12957,6 +13080,8 @@
   ],
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Użyj filtru powyżej, aby wybrać połączone środowisko.",
+  "12530fc1451a5df1": "Hold phone alerts while I'm using this computer",
+  "3e79800a2c276a2e": "Approvals and questions ring your phone once you step away.",
   "5debd2174f396089": "Wybrane checkouty projektu używają różnych wartości",
   "2e07ac73a545eb58": "Wybrane środowiska używają różnych wartości",
   "3c65f5fcf5915911": "Mieszane",
@@ -12998,6 +13123,9 @@
   ],
   "8555dc2bbbcff497": "Dyktowanie na tym urządzeniu wymaga Androida 12 lub nowszego i usług mowy Google obsługujących Twój język. Wprowadzanie głosowe klawiatury jest osobne.",
   "f643b88554b29310": "Dyktowanie na tym urządzeniu wymaga iOS 26 lub nowszego, obsługiwanego urządzenia i obsługiwanego języka. Dyktowanie klawiatury jest osobne.",
+  "73b02b9ddc6e39c0": "Voice mode",
+  "325c53937953de5c": "Auto-mute",
+  "520e091917187757": "Mute while the agent works and after a short silence following its reply.",
   "e24e7413a7f190ff": "Wprowadzanie głosowe używa pierwszego połączonego mikrofonu z tej listy. Mikrofon przewodowy lub Bluetooth jest dodawany po nazwie przy pierwszym dyktowaniu z nim połączonym; do tego czasu jest w Inne. Przesuń w lewo nazwany mikrofon, aby go zapomnieć. Android może nadal używać innego mikrofonu, jeśli preferowanego nie da się skierować.",
   "a8d3f1c412a28aa6": "Wprowadzanie głosowe używa pierwszego połączonego mikrofonu z tej listy. Mikrofon przewodowy lub Bluetooth jest dodawany po nazwie przy pierwszym dyktowaniu z nim połączonym; do tego czasu jest w Inne. Przesuń w lewo nazwany mikrofon, aby go zapomnieć.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " z ", ["count"]],
@@ -13077,6 +13205,8 @@
   "6bf89f76f3c14957": "karty",
   "7dfe676a6cb0b4da": "zmień kolejność",
   "de082c52595ec918": "ukryj karty",
+  "c3994033ee9e718c": "voice mode",
+  "aa44d4944b6f237e": "auto-mute",
   "b4c6180d93ec8095": "transkrybuj na",
   "72040d29ddaad9b9": "to urządzenie",
   "9af34f01e4a7048c": "wejście audio",
@@ -13094,6 +13224,7 @@
   "c574c9ec59fa6145": "limity użycia",
   "0fd8b9a4441ca901": "automatyczne wznawianie",
   "4fa5f8de74277060": "zachowanie wątków",
+  "caae097e5b6dcdbb": "hold phone alerts",
   "71f9ecae9e2b676f": "współautorzy",
   "b97458947ebf9019": "klonuj do folderów hosta",
   "a9030c9eba6d00fd": "połącz maszynę",
@@ -13520,6 +13651,7 @@
   "7ad36fe589384935": "Zachowuje pełną historię",
   "7761fa9716fb211b": "Wklejony tekst jest za duży dla tej wiadomości",
   "9b670a4e1fb62e4a": "Usuń trochę tekstu lub załącznik, a następnie wklej ponownie.",
+  "3071bc6959f83193": "Start voice mode",
   "3731005840e1f431": "Zatrzymaj agenta",
   "80391d61ed9e0839": "Wznów wątek",
   "c19358bac32e58e8": "To połączenie nie może kontrolować tego zadania. Nadal możesz edytować szkic.",
@@ -13640,7 +13772,6 @@
   "470e06009bb38fb8": "Niedostępne · dotknij odtwórz, aby ponowić",
   "b3aaece85b792759": "Obraz Markdown",
   "280c97ea2a4db41e": "Ładowanie obrazu…",
-  "ed052a9db03205a9": [["appName"], ", Wątki"],
   "5576fbfe6ee82d77": "Ładowanie wątków…",
   "234faf7d865dd9e7": "Nie udało się przeszukać wiadomości wątku",
   "de4527462589ccca": ["Brak wątków w ", ["project"]],
@@ -13699,7 +13830,9 @@
   "fd0e3dabf28f6c06": "Ustawienia wątku",
   "92482884b20a2264": "Anuluj ustawienia wątku",
   "686ff5c5493e3e5b": "Filtry modeli",
+  "056a7d2d40da10d3": "Tylko ulubione",
   "c1899370994a56c8": "Dostawca",
+  "3810eda57e4cf9bb": "Pokaż starsze modele",
   "6981a79a41fb2188": "Zapisz",
   "58ca2fa0558f5710": "Gotowe",
   "44e006e05711cd76": "Opcja",
@@ -13835,6 +13968,19 @@
   ],
   "ef26178bd63b5b75": "Zwija działające wątki.",
   "59f956b4745a8a17": "Rozwija działające wątki.",
+  "e7f595cc0e3dd612": "Automations",
+  "b1d9c4d1ff137cb7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " automation thread"],
+        "other": [["count"], " automation threads"]
+      }
+    ]
+  ],
+  "1cf4b3b23de3a748": "Collapses the automation threads.",
+  "f53dd3fc7dfbda17": "Expands the automation threads.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13895,6 +14041,8 @@
     ]
   ],
   "44cce1ae2a0c6181": "Uporządkuj wątki…",
+  "83f4910b9deaae96": "Unmute notifications",
+  "b9d2f18d8979851f": "Mute notifications",
   "76381aba1fa60acd": "Spróbuj skopiować ten wątek ponownie.",
   "3f2c947ba5cd21d9": "Otwiera wątek. Przesuń w lewo, aby zarchiwizować.",
   "efa198520bc8e843": "Otwiera wątek. Przesuń w lewo, aby zarchiwizować lub uśpić.",
@@ -14236,6 +14384,19 @@
   "6cd19936ba9f9f89": "Ponów dyktowanie",
   "136e886dfbe5951a": "Rejestrator głosu nie jest gotowy. Spróbuj ponownie.",
   "8aa3e3ac3bbc5255": "Zaktualizuj T3 Code, aby transkrybować na środowisku.",
+  "22c8a03f2744b6db": "End voice mode",
+  "ef84de1d6d09d9da": "Muted",
+  "1c4e8f979f5fe1f0": "Listening",
+  "e3ab2e2511c53475": "Sending",
+  "1f743ee23a0ec5ed": "Speaking",
+  "93efe2d31392f93f": "Paused",
+  "7777229329a92acb": "Mute microphone",
+  "077f9ec884e17e9e": "Unmute microphone",
+  "1746e3dbc40c6b9c": "Preparing microphone",
+  "79433223e9de337d": "Discard this recording",
+  "18754ea331daaa7b": "Send recording now",
+  "a37556a687c4c4c6": "Interrupt speech",
+  "201a70f2d49b8eba": "Voice mode stopped",
   "60fbd9ca94b40a70": ["Powód dla ", ["title"]],
   "5609160185fd6322": [
     "zapytano",
@@ -14474,122 +14635,5 @@
   "1ab119761e56e578": "Ustawia zarówno jasny, jak i ciemny wygląd",
   "24acaf6376f08666": ["Motyw ", ["theme"]],
   "fc81bc22e1922b68": ["Wygląd ", ["mode"]],
-  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne.",
-  "8c543c73a3b7c3f5": "Usuń serwer MCP",
-  "97c5edf5963a188d": "Wyświetl serwery MCP",
-  "aef5df95b3f3c660": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
-        "few": ["Sprawdzono serwery MCP ", ["count"], " razy"],
-        "many": ["Sprawdzono serwery MCP ", ["count"], " razy"],
-        "other": ["Sprawdzono serwery MCP ", ["count"], " razy"]
-      }
-    ]
-  ],
-  "51963f5d0bd9ccdf": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Wyświetlono serwery MCP",
-        "declined": "Odrzucono wyświetlanie serwerów MCP",
-        "failed": "Nie udało się wyświetlić serwerów MCP",
-        "inProgress": "Wyświetlanie serwerów MCP",
-        "other": "Wyświetlanie serwerów MCP",
-        "stopped": "Zatrzymano wyświetlanie serwerów MCP"
-      }
-    ]
-  ],
-  "b4bd920198f2446f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Usunięto ", ["count"], " serwer MCP"],
-        "few": ["Usunięto ", ["count"], " serwery MCP"],
-        "many": ["Usunięto ", ["count"], " serwerów MCP"],
-        "other": ["Usunięto ", ["count"], " serwera MCP"]
-      }
-    ]
-  ],
-  "eb9a5eca00ab1289": "Skonfiguruj serwer MCP",
-  "e6cda34a73899236": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skonfigurowano serwer MCP",
-        "declined": "Odrzucono konfigurowanie serwera MCP",
-        "failed": "Nie udało się skonfigurować serwera MCP",
-        "inProgress": "Konfigurowanie serwera MCP",
-        "other": "Konfigurowanie serwera MCP",
-        "stopped": "Zatrzymano konfigurowanie serwera MCP"
-      }
-    ]
-  ],
-  "e9b9f9db57cc859f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
-        "few": ["Skonfigurowano ", ["count"], " serwery MCP"],
-        "many": ["Skonfigurowano ", ["count"], " serwerów MCP"],
-        "other": ["Skonfigurowano ", ["count"], " serwera MCP"]
-      }
-    ]
-  ],
-  "5ab61492f25b40ff": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Usunięto serwer MCP",
-        "declined": "Odrzucono usuwanie serwera MCP",
-        "failed": "Nie udało się usunąć serwera MCP",
-        "inProgress": "Usuwanie serwera MCP",
-        "other": "Usuwanie serwera MCP",
-        "stopped": "Zatrzymano usuwanie serwera MCP"
-      }
-    ]
-  ],
-  "f80b4b6d124f8863": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
-        "few": ["Próbowano skonfigurować ", ["count"], " serwery MCP"],
-        "many": ["Próbowano skonfigurować ", ["count"], " serwerów MCP"],
-        "other": ["Próbowano skonfigurować ", ["count"], " serwera MCP"]
-      }
-    ]
-  ],
-  "b9a1b086b2f18ed6": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
-        "few": ["Próbowano usunąć ", ["count"], " serwery MCP"],
-        "many": ["Próbowano usunąć ", ["count"], " serwerów MCP"],
-        "other": ["Próbowano usunąć ", ["count"], " serwera MCP"]
-      }
-    ]
-  ],
-  "888e374f90f72c5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
-        "few": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
-        "many": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
-        "other": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"]
-      }
-    ]
-  ]
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
 }

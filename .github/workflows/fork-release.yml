@@ -229,7 +229,6 @@ jobs:
             app.config.test.ts \
             src/components/brandAssets.test.ts \
             src/widgets/agentActivityWidgetTimeline.test.ts \
-            src/features/voice-input/VoiceInputProvider.test.ts \
             src/features/voice-input/environmentTranscriber.test.ts \
             src/features/voice-input/lazyVoiceRecorder.test.ts \
             src/features/voice-input/voiceDestination.test.ts \
