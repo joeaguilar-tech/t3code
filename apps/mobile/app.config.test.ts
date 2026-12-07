@@ -108,7 +108,6 @@ it.each([
     composer: "../../assets/dev/app-icon.icon",
     background: "./assets/android-icon-background-dev.png",
     color: "#347FF8",
-    splash: "./assets/android-splash-icon-dev.png",
     tint: "#00639B",
   },
   {
@@ -118,7 +117,6 @@ it.each([
     composer: "../../assets/nightly/app-icon.icon",
     background: "./assets/android-icon-background-nightly.png",
     color: "#111533",
-    splash: "./assets/android-splash-icon-nightly.png",
     tint: "#7565C7",
   },
   {
@@ -128,7 +126,6 @@ it.each([
     composer: "../../assets/prod/app-icon.icon",
     background: undefined,
     color: "#000000",
-    splash: "./assets/android-splash-icon-prod.png",
     tint: "#FFFFFF",
   },
 ])("keeps upstream art and usage strings for $variant", async (expected) => {
@@ -145,14 +142,7 @@ it.each([
       foregroundImage: "./assets/android-icon-foreground.png",
       monochromeImage: "./assets/android-icon-mark.png",
     },
-    splash: {
-      image: expected.icon,
-      resizeMode: "contain",
-      backgroundColor: "#ffffff",
-      imageWidth: 220,
-      dark: { image: expected.icon, backgroundColor: "#0a0a0a" },
-      android: { image: expected.splash, imageWidth: 288, dark: { image: expected.splash } },
-    },
+    splash: { backgroundColor: "#ffffff", dark: { backgroundColor: "#0a0a0a" } },
     notifications: {
       icon: "./assets/android-notification-icon.png",
       color: expected.tint,
@@ -161,7 +151,7 @@ it.each([
   });
   expect(usage(config)).toEqual({
     network: "Allow T3 Code to connect to T3 Code servers on your local network or tailnet.",
-    library: "Allow T3 Code to save images to your photo library.",
+    library: "Allow T3 Code to save images and videos to your photo library.",
     audio: "Allow T3 Code to use your microphone for voice input.",
     camera: "Allow T3 Code to access your camera so you can scan pairing QR codes.",
     picker: "Allow T3 Code to use your microphone for voice input.",
@@ -209,7 +199,7 @@ it.each(["development", "preview", "production"])(
     expect(branded.android?.adaptiveIcon).not.toHaveProperty("backgroundImage");
     expect(usage(branded)).toEqual({
       network: "Allow J3 Code to connect to T3 Code servers on your local network or tailnet.",
-      library: "Allow J3 Code to save images to your photo library.",
+      library: "Allow J3 Code to save images and videos to your photo library.",
       audio: "Allow J3 Code to use your microphone for voice input.",
       camera: "Allow J3 Code to access your camera so you can scan pairing QR codes.",
       picker: "Allow J3 Code to use your microphone for voice input.",
