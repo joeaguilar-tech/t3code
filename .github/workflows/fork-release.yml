@@ -205,7 +205,7 @@ jobs:
               }'
           }
           ok=true
-          (cd packages/shared && run vp test run src/forkBrand.test.ts) || ok=false
+          (cd packages/shared && run vp test run src/forkBrand.test.ts src/forkTelemetry.test.ts) || ok=false
           (cd apps/desktop && run vp test run src/app/DesktopAppIdentity.test.ts) || ok=false
           (cd apps/web && run vp test run --project unit src/branding.logic.test.ts) || ok=false
           run vp test run scripts/build-desktop-artifact.identity.test.ts || ok=false

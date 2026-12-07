@@ -1,3 +1,4 @@
+import { upstreamTelemetryOptedIn } from "@t3tools/shared/forkTelemetry";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react-native";
@@ -41,7 +42,7 @@ export function ConnectionTracesSwitch() {
   const gt = useGT();
   const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
   const enabled = AsyncResult.isSuccess(preferences)
-    ? preferences.value.connectionTracesEnabled !== false
+    ? upstreamTelemetryOptedIn(preferences.value.connectionTracesEnabled)
     : true;
 
   const change = (value: boolean) => {

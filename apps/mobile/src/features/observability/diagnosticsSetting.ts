@@ -1,3 +1,5 @@
+import { upstreamTelemetryOptedIn } from "@t3tools/shared/forkTelemetry";
+
 // Start off until the saved connection-traces preference loads.
 let sending = false;
 let changedSinceLoad = false;
@@ -12,7 +14,7 @@ export function setConnectionTracesEnabled(enabled: boolean): void {
 void import("../../persistence/imperative")
   .then(({ loadPreferences }) => loadPreferences())
   .then((preferences) => {
-    if (!changedSinceLoad) sending = preferences.connectionTracesEnabled !== false;
+    if (!changedSinceLoad) sending = upstreamTelemetryOptedIn(preferences.connectionTracesEnabled);
   })
   .catch((error: unknown) => {
     console.warn("[tracing] could not read the connection traces setting", error);

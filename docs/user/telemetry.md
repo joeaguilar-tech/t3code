@@ -1,5 +1,7 @@
 # Product usage data and diagnostics
 
+> **J3 Code:** this fork sends none of this to the T3 Code team by default. Product usage events, relay connection traces, and the mobile app's crash reports and connection traces stay off unless you opt in with `T3CODE_TELEMETRY_ENABLED=true` or the mobile **Diagnostics** switches. Agent feedback stays off until you turn it on.
+
 T3 Code sends lightweight product usage events and relay connection traces to keep the app reliable and fast. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
 ## Product usage events

@@ -1,3 +1,4 @@
+import { upstreamTelemetryOptedIn } from "@t3tools/shared/forkTelemetry";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import * as Application from "expo-application";
@@ -167,7 +168,7 @@ function CrashReportsSetting() {
   const gt = useGT();
   const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
   const enabled = AsyncResult.isSuccess(preferences)
-    ? preferences.value.crashReportsEnabled !== false
+    ? upstreamTelemetryOptedIn(preferences.value.crashReportsEnabled)
     : true;
 
   const change = (value: boolean) => {

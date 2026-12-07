@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./forkTelemetry": {
+      "types": "./src/forkTelemetry.ts",
+      "default": "./src/forkTelemetry.ts"
+    },
     "./forkBrand": {
       "types": "./src/forkBrand.ts",
       "default": "./src/forkBrand.ts"

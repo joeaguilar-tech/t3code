@@ -1,3 +1,4 @@
+import { upstreamTelemetryOptedIn } from "@t3tools/shared/forkTelemetry";
 import Constants from "expo-constants";
 import { Observe } from "expo-observe";
 
@@ -53,7 +54,7 @@ if (!crashReportingAvailable) {
       (preferences) =>
         changedSinceLoad()
           ? undefined
-          : setCrashReportsEnabled(preferences.crashReportsEnabled !== false),
+          : setCrashReportsEnabled(upstreamTelemetryOptedIn(preferences.crashReportsEnabled)),
       // Observe keeps the last choice it was given, which stands in for the unreadable one.
       (error: unknown) => console.warn("[observe] could not read the crash report setting", error),
     )
