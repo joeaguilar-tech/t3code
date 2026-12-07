@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { part, select, T, useGT } from "gt-react";
 // Fork-only: sidebar environment filter.
 import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
 import { CheckIcon, GlobeIcon } from "lucide-react";
@@ -23,7 +23,7 @@ function EnvironmentDot({
       {/* The trigger's label already announces the summary dot. */}
       {summary ? null : (
         <span className="sr-only">
-          {dot === "attention" ? gt("threads needing attention") : gt("unread threads")}
+          {dot === "attention" ? gt`threads needing attention` : gt`unread threads`}
         </span>
       )}
     </span>
@@ -52,14 +52,22 @@ export function SidebarEnvironmentFilter({
       ? "unread"
       : null;
   const label = selected
-    ? gt(
-        "{dot, select, attention {Filter threads by environment: {environment}, another environment needs you} unread {Filter threads by environment: {environment}, another environment has finished threads} other {Filter threads by environment: {environment}}}",
-        { dot: dot ?? "none", environment: selected.label },
-      )
-    : gt(
-        "{dot, select, attention {Filter threads by environment, another environment needs you} unread {Filter threads by environment, another environment has finished threads} other {Filter threads by environment}}",
+    ? gt`${select(
         { dot: dot ?? "none" },
-      );
+        {
+          attention: part`Filter threads by environment: ${{ environment: selected.label }}, another environment needs you`,
+          unread: part`Filter threads by environment: ${{ environment: selected.label }}, another environment has finished threads`,
+          other: part`Filter threads by environment: ${{ environment: selected.label }}`,
+        },
+      )}`
+    : gt`${select(
+        { dot: dot ?? "none" },
+        {
+          attention: "Filter threads by environment, another environment needs you",
+          unread: "Filter threads by environment, another environment has finished threads",
+          other: "Filter threads by environment",
+        },
+      )}`;
   return (
     <Menu>
       <MenuTrigger render={<SidebarHeaderIconButton label={label} />}>

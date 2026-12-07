@@ -7,9 +7,7 @@ export function resolveMobileStageLabel(
   resolve: MessageResolver = m,
 ): string {
   if (typeof override === "string" && override.length > 0) return override;
-  if (appVariant === "development")
-    return resolve(msg("Dev", { $context: "app build stage label" }));
-  if (appVariant === "preview")
-    return resolve(msg("Nightly", { $context: "app build stage label" }));
-  return resolve(msg("Beta", { $context: "app build stage label" }));
+  if (appVariant === "development") return resolve(msg({ context: "app build stage label" })`Dev`);
+  if (appVariant === "preview") return resolve(msg({ context: "app build stage label" })`Nightly`);
+  return resolve(msg({ context: "app build stage label" })`Beta`);
 }

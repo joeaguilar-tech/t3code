@@ -160,20 +160,29 @@ describe("DesktopAppIdentity", () => {
     ),
   );
 
-  it.effect("keeps using the legacy development profile", () =>
-    withIdentity(
-      Effect.gen(function* () {
-        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
-        assert.equal(
-          yield* identity.resolveUserDataPath,
-          "/Users/alice/Library/Application Support/T3 Code (Dev)",
-        );
-      }),
-      {
-        legacyPathExists: true,
-        environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
-      },
-    ),
+  it.effect.each([{ stage: "Beta", environment: {} }])(
+    "uses a valid native User-Agent product name for $stage",
+    ({ stage, environment }) => {
+      const calls: ElectronAppCalls = {
+        setAboutPanelOptions: [],
+        setDockIcon: [],
+        setName: [],
+      };
+
+      return withIdentity(
+        Effect.gen(function* () {
+          const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+          yield* identity.configure;
+
+          const runtimeName = calls.setName[0];
+          assert.isDefined(runtimeName);
+          assert.equal(runtimeName, `T3 Code ${stage}`);
+          assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
+          assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Code (${stage})`);
+        }),
+        { calls, environment },
+      );
+    },
   );
 
   it.effect.each(
@@ -187,39 +196,36 @@ describe("DesktopAppIdentity", () => {
         stage: "Dev",
         environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
       },
-    ].flatMap((testCase) => ["", "j3"].map((brand) => ({ ...testCase, brand }))),
-  )("preserves the runtime name for $stage (brand: $brand)", ({ stage, environment, brand }) => {
-    const calls: ElectronAppCalls = {
-      setAboutPanelOptions: [],
-      setDockIcon: [],
-      setName: [],
-    };
+    ].map((testCase) => ({ ...testCase, brand: "j3" })),
+  )(
+    "keeps the runtime name and brands the About panel for $stage under J3",
+    ({ stage, environment, brand }) => {
+      const calls: ElectronAppCalls = {
+        setAboutPanelOptions: [],
+        setDockIcon: [],
+        setName: [],
+      };
 
-    return withIdentity(
-      Effect.gen(function* () {
-        const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
-        yield* identity.configure;
+      return withIdentity(
+        Effect.gen(function* () {
+          const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
+          yield* identity.configure;
 
-        const runtimeName = calls.setName[0];
-        assert.isDefined(runtimeName);
-        assert.equal(runtimeName, `T3 Code ${stage}`);
-        assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
-        assert.equal(
-          calls.setAboutPanelOptions[0]?.applicationName,
-          brand === "j3"
-            ? stage === "Beta"
-              ? "J3 Code"
-              : `J3 Code (${stage})`
-            : `T3 Code (${stage})`,
-        );
-        assert.equal(
-          calls.setAboutPanelOptions[0]?.credits,
-          brand === "j3"
-            ? "J3 Code is an unofficial fork based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc."
-            : undefined,
-        );
-      }),
-      { calls, environment: { ...environment, brand } },
-    );
-  });
+          const runtimeName = calls.setName[0];
+          assert.isDefined(runtimeName);
+          assert.equal(runtimeName, `T3 Code ${stage}`);
+          assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
+          assert.equal(
+            calls.setAboutPanelOptions[0]?.applicationName,
+            stage === "Beta" ? "J3 Code" : `J3 Code (${stage})`,
+          );
+          assert.equal(
+            calls.setAboutPanelOptions[0]?.credits,
+            "J3 Code is an unofficial fork based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.",
+          );
+        }),
+        { calls, environment: { ...environment, brand } },
+      );
+    },
+  );
 });

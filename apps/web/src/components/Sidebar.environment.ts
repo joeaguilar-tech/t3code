@@ -90,7 +90,7 @@ export function buildSidebarEnvironmentPaletteItems(
       return {
         kind: "action",
         value: `action:sidebar-environment:${environment.environmentId}`,
-        title: resolve(msg("Show only {environment}", { environment: environment.label })),
+        title: resolve(msg`Show only ${{ environment: environment.label }}`),
         searchTerms: ["sidebar", "environment", "filter", environment.label],
         icon,
         ...(shortcutCommand ? { shortcutCommand } : {}),

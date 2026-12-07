@@ -1,7 +1,8 @@
 import { useGT } from "gt-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { hasUnseenCompletion, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { useUiStateStore } from "../../uiStateStore";
 import { SidebarSectionHeader } from "./SidebarListMarkers";
 
@@ -27,7 +28,7 @@ export function AutomationShelfHeader(props: {
   return (
     <SidebarSectionHeader
       marker="automations-header"
-      label={gt("Automations")}
+      label={gt`Automations`}
       count={props.threads.length}
       className={props.className ?? ""}
       toggle={props.toggle}

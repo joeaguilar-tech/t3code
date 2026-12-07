@@ -50,14 +50,8 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
     return Math.max(minWidth, Math.min(maxWidth, value));
   };
 
-  const readWidth = () => {
-    const stored = readSavedResizableWidth(storageKey);
-    return stored === null ? null : clamp(stored);
-  };
-  const [widthState, setWidthState] = useState(() => ({
-    storageKey,
-    width: readWidth(),
-  }));
+  const readWidth = () => readSavedResizableWidth(storageKey);
+  const [widthState, setWidthState] = useState(() => ({ storageKey, width: readWidth() }));
   if (widthState.storageKey !== storageKey) {
     setWidthState({ storageKey, width: readWidth() });
   }

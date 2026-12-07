@@ -1,7 +1,8 @@
 import { resolveDefaultProjectRef } from "../hooks/useHandleNewThread";
 import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { startNewThreadFromContext } from "../lib/chatThreadActions";
 import { makeThreadFixture } from "../test-fixtures";
 import {
   environmentForShortcutIndex,
@@ -140,5 +141,21 @@ describe("new thread environment choice", () => {
         environmentId,
       )?.projectId ?? null,
     ).toBe(want);
+  });
+
+  it("keeps explicit current-project actions while allowing the new-thread shortcut override", async () => {
+    const current = { environmentId: personal, projectId: ProjectId.make("current") };
+    const fallback = { environmentId: work, projectId: ProjectId.make("default") };
+    const handleNewThread = vi.fn(async () => undefined);
+    const context = {
+      activeThread: current,
+      activeDraftThread: null,
+      defaultProjectRef: fallback,
+      handleNewThread,
+    };
+    await startNewThreadFromContext(context);
+    expect(handleNewThread).toHaveBeenLastCalledWith(current);
+    await startNewThreadFromContext(context, { environmentId: fallback.environmentId });
+    expect(handleNewThread).toHaveBeenLastCalledWith(fallback);
   });
 });

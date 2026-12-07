@@ -149,7 +149,7 @@ export function SidebarSectionHeader(props: {
               {props.unread ? (
                 <span
                   role="img"
-                  aria-label={gt("Unread threads")}
+                  aria-label={gt`Unread threads`}
                   className="size-1.5 rounded-full bg-primary"
                 />
               ) : null}

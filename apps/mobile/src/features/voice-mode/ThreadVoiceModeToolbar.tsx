@@ -22,7 +22,7 @@ export function VoiceModeMuteButton(props: {
   const gt = useGT();
   return (
     <ComposerActionButton
-      accessibilityLabel={props.microphoneOpen ? gt("Mute microphone") : gt("Unmute microphone")}
+      accessibilityLabel={props.microphoneOpen ? gt`Mute microphone` : gt`Unmute microphone`}
       icon={props.microphoneOpen ? "mic" : "mic.slash"}
       onPress={props.onPress}
     />
@@ -36,9 +36,9 @@ export function ThreadVoiceModeToolbar({ voiceMode }: { voiceMode: ThreadVoiceMo
   if (!state || placement !== "inline") return null;
   const transcribing = capturePhase === "transcribing" || capturePhase === "post-processing";
   const status = transcribing
-    ? gt("Transcribing")
+    ? gt`Transcribing`
     : state.phase === "listening" && capturePhase !== "recording"
-      ? gt("Preparing microphone")
+      ? gt`Preparing microphone`
       : m(statusLabels[state.phase]);
   return (
     <View className="flex-row items-center px-4">
@@ -49,25 +49,25 @@ export function ThreadVoiceModeToolbar({ voiceMode }: { voiceMode: ThreadVoiceMo
       {state.microphoneOpen ? (
         <>
           <ComposerActionButton
-            accessibilityLabel={gt("Discard this recording")}
+            accessibilityLabel={gt`Discard this recording`}
             icon="xmark"
             onPress={voiceMode.cancelTurn}
           />
           <ComposerActionButton
-            accessibilityLabel={gt("Send recording now")}
+            accessibilityLabel={gt`Send recording now`}
             icon="arrow.up"
             onPress={voiceMode.tapToSend}
           />
         </>
       ) : state.playing ? (
         <ComposerActionButton
-          accessibilityLabel={gt("Interrupt speech")}
+          accessibilityLabel={gt`Interrupt speech`}
           icon="pause"
           onPress={voiceMode.interrupt}
         />
       ) : null}
       <ComposerActionButton
-        accessibilityLabel={gt("End voice mode")}
+        accessibilityLabel={gt`End voice mode`}
         icon="stop.fill"
         variant="danger"
         onPress={voiceMode.end}

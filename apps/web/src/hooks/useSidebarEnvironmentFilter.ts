@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
-import { filterSidebarV2VisibleThreads } from "../components/Sidebar.logic";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { resolveHiddenEnvironmentDots } from "../components/Sidebar.environment";
 import {
   pendingSidebarRouteReveal,
@@ -26,7 +26,7 @@ export function useSidebarEnvironmentFilter({
   delegatedUnderParent: ReadonlySet<string>;
 }) {
   const environmentScope = useSidebarEnvironmentScope();
-  const visibleThreads = filterSidebarV2VisibleThreads(allThreads, null, delegatedUnderParent);
+  const visibleThreads = filterVisibleThreadListThreads(allThreads, { delegatedUnderParent });
   const environmentRouteKey =
     routeTarget?.kind === "server"
       ? scopedThreadKey(resolveListedAncestorThreadRef(routeTarget.threadRef, allThreads))

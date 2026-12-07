@@ -25,7 +25,7 @@ export function FloatingVoiceModeControl() {
             onPress={control.toggleMute}
           />
           <ComposerActionButton
-            accessibilityLabel={gt("End voice mode")}
+            accessibilityLabel={gt`End voice mode`}
             icon="stop.fill"
             variant="danger"
             onPress={control.end}
