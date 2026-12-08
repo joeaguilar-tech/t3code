@@ -56,18 +56,20 @@ interface ThreadFindTimeline {
   readonly navigate: () => void;
 }
 
-const attachedTimelines = new Map<string, ThreadFindTimeline>();
+// One per mounted timeline, as a side chat shows its own beside the thread's.
+const attachedTimelines = new Set<ThreadFindTimeline>();
 
 function timelineFor(threadKey: string): ThreadFindTimeline | null {
-  return attachedTimelines.get(threadKey) ?? null;
+  let found: ThreadFindTimeline | null = null;
+  for (const timeline of attachedTimelines) if (timeline.threadKey === threadKey) found = timeline;
+  return found;
 }
 
 /** Attaches the timeline showing a thread; returns the detach. */
 export function attachThreadFindTimeline(timeline: ThreadFindTimeline): () => void {
-  const { threadKey } = timeline;
-  attachedTimelines.set(threadKey, timeline);
+  attachedTimelines.add(timeline);
   return () => {
-    if (attachedTimelines.get(threadKey) === timeline) attachedTimelines.delete(threadKey);
+    attachedTimelines.delete(timeline);
   };
 }
 

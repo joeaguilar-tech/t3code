@@ -14,9 +14,9 @@ afterEach(() => {
 });
 
 it.each([
-  ["development", undefined, "T3 Code", "dev/blueprint-ios-1024.png"],
-  ["preview", undefined, "T3 Code", "nightly/nightly-ios-1024.png"],
-  ["production", undefined, "T3 Code", "prod/black-ios-1024.png"],
+  ["development", undefined, "T3 Code", "dev/blueprint-web-apple-touch-180.png"],
+  ["preview", undefined, "T3 Code", "nightly/nightly-web-apple-touch-180.png"],
+  ["production", undefined, "T3 Code", "prod/t3-black-web-apple-touch-180.png"],
   ["development", "j3", "J3 Code", "fork/j3/icon-1024.png"],
   ["preview", "j3", "J3 Code", "fork/j3/icon-1024.png"],
   ["production", "j3", "J3 Code", "fork/j3/icon-1024.png"],

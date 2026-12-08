@@ -4,6 +4,7 @@ import * as PanePlacement from "../../../panePlacement/PanePlacement.ts";
 import {
   CommandId,
   type EnvironmentId,
+  linkOriginIsFenced,
   MessageId,
   type ModelSelection,
   ThreadId,
@@ -942,8 +943,10 @@ const handlers = (
             bundle === undefined
               ? undefined
               : handoffs.applyBundle({
+                  projectId: input.projectId,
                   repoRoot: project.workspaceRoot,
                   handoffId: input.source.handoffId,
+                  fenced: linkOrigin !== undefined && linkOriginIsFenced(linkOrigin),
                   bundle,
                   uploadOwner: McpInvocationContext.pendingUploadOwner(scope),
                 });

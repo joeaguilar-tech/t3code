@@ -170,7 +170,7 @@ function createCopyEdits(
       );
       return Array.from(
         code.matchAll(
-          /(?<=require\(")(?:\.\.\/)+assets\/(?:dev\/blueprint|nightly\/nightly|prod\/black)-ios-1024\.png(?="\))/g,
+          /(?<=require\(")(?:\.\.\/)+assets\/(?:dev\/blueprint|nightly\/nightly|prod\/t3-black)-web-apple-touch-180\.png(?="\))/g,
         ),
         (match) => ({ start: match.index, end: match.index + match[0].length, text: assetPath }),
       );

@@ -380,15 +380,17 @@ export function ReopenClosedViewShortcut() {
       )
         return;
       const command = resolveShortcutCommand(event, keybindings, {
-        context: readFocusedChatShortcutContext(threadKey, event.target) ?? {
-          terminalFocus: isTerminalFocused(),
-          terminalOpen,
-          previewFocus: isPreviewFocused(),
-          previewOpen,
-          rightPanelOpen,
-          editableFocus: isEditableFocused(event.target),
-          modelPickerOpen: isModelPickerOpen(),
-        },
+        matchCommand: (candidate) => candidate === "view.reopenClosed",
+        readContext: () =>
+          readFocusedChatShortcutContext(threadKey, event.target) ?? {
+            terminalFocus: isTerminalFocused(),
+            terminalOpen,
+            previewFocus: isPreviewFocused(),
+            previewOpen,
+            rightPanelOpen,
+            editableFocus: isEditableFocused(event.target),
+            modelPickerOpen: isModelPickerOpen(),
+          },
       });
       if (command !== "view.reopenClosed") return;
       if (blockConfirmationShortcut(event)) return;
