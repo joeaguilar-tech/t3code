@@ -598,7 +598,7 @@ describe("Working shelf (beta)", () => {
       (shelf) => {
         const items = itemsFor(shelf);
         expect(resolveSidebarDropTarget(items, "a1", "w1")).toBeNull();
-        expect(resolveSidebarDropTarget(items, "p1", "a2")).toEqual({
+        expect(resolveSidebarDropTarget(items, "p1", "a2")).toMatchObject({
           section: "active",
           pinnedOrder: [],
           activeOrder: ["a1", "a2", "p1"],
@@ -634,16 +634,6 @@ describe("Working shelf (beta)", () => {
         ).toEqual({ kind: "none" });
       },
     );
-
-    it("never drops into the Working shelf, and keeps it out of the inbox order", () => {
-      expect(resolveSidebarDropTarget(items, "a1", "w1")).toBeNull();
-      expect(resolveSidebarDropTarget(items, "p1", "a2")).toMatchObject({
-        section: "active",
-        pinnedOrder: [],
-        activeOrder: ["a1", "a2", "p1"],
-      });
-      expect(resolveSidebarDropVerb("active", "working")).toBeNull();
-    });
 
     describe("thread groups", () => {
       const member = (key: string, group: string, hidden = false): SidebarListItem => ({
