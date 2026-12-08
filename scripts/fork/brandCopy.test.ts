@@ -149,11 +149,14 @@ it("re-keys tagged templates, plurals and German compounds to the hash GT compil
 it("resolves the rewritten JSX children by their branded hash", async () => {
   const { createBrandCopy } = await implementation();
   const transform = createBrandCopy("j3", "web");
-  const code = transform("<T>Welcome to T3 Code</T>", root("apps/web/src/example.tsx"));
-  expect(code).toBe("<T>Welcome to J3 Code</T>");
+  const source =
+    "Servers from your agents' own configs. Adding one copies it to T3 Code without changing their files.";
+  const branded = source.replace("T3 Code", "J3 Code");
+  const code = transform(`<T>${source}</T>`, root("apps/web/src/example.tsx"));
+  expect(code).toBe(`<T>${branded}</T>`);
   const path = `${catalogDir("web")}/de.json`;
   const de = JSON.parse(transform(read(path), root(path)));
-  expect(de[hash("Welcome to J3 Code", "JSX")]).toContain("J3 Code");
+  expect(de[hash(branded, "JSX")]).toContain("J3 Code");
 });
 
 describe.each(["web", "desktop", "mobile"])("%s compiled brand copy", (app) => {

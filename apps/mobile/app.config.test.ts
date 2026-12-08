@@ -153,7 +153,7 @@ it.each([
     network: "Allow T3 Code to connect to T3 Code servers on your local network or tailnet.",
     library: "Allow T3 Code to save images and videos to your photo library.",
     audio: "Allow T3 Code to use your microphone for voice input.",
-    camera: "Allow T3 Code to access your camera so you can scan pairing QR codes.",
+    camera: "Allow T3 Code to use your camera to scan pairing QR codes and take photos to attach.",
     picker: "Allow T3 Code to use your microphone for voice input.",
   });
 });
@@ -201,7 +201,8 @@ it.each(["development", "preview", "production"])(
       network: "Allow J3 Code to connect to T3 Code servers on your local network or tailnet.",
       library: "Allow J3 Code to save images and videos to your photo library.",
       audio: "Allow J3 Code to use your microphone for voice input.",
-      camera: "Allow J3 Code to access your camera so you can scan pairing QR codes.",
+      camera:
+        "Allow J3 Code to use your camera to scan pairing QR codes and take photos to attach.",
       picker: "Allow J3 Code to use your microphone for voice input.",
     });
     expect(branded.ios?.infoPlist?.CFBundleDisplayName).toBe("J3 Code");

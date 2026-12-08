@@ -89,7 +89,6 @@ export const BRAND = {
       '["Enter the password or verification code required by"," ",{"t":"code","i":1,"c":{"i":2,"v":"v"}},". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."]',
     ],
     ea18b97c64846a15: ["MESSAGE_TREE", '"T3 Code could not confirm this workspace."'],
-    edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
     "01c6bbc1f4d6794d": [
       "JSX",
       '["T3 Code can read your ",{"i":1,"v":"v"}," session history to find the folders you worked in, and their git remotes."]',
@@ -236,27 +235,11 @@ export const BRAND = {
       "\"T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.\"",
     ],
     cb2d986e3d65b30a: ["JSX", '"Included with T3 Code. No download needed."'],
-    "7146ffd6532f52e0": ["MESSAGE_TREE", '["Already in T3 Code. From ",["agents"],"."]'],
-    "2df577e0378886e8": [
-      "MESSAGE_TREE",
-      '["Uses SSE, which T3 Code doesn\'t support. From ",["agents"],"."]',
-    ],
     b8754f7527d78d38: [
       "JSX",
       '"Agents stop getting it from T3 Code, and T3 Code signs out of it."',
     ],
     e1c877654d08f0ac: ["JSX", '"Agents stop getting it from T3 Code."'],
-    e9527838e38b52d1: ["JSX", '"Turned off in settings. T3 Code still holds its sign-in."'],
-    "03e5beb5c9f04c32": [
-      "JSX",
-      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
-    ],
-    "3813b5c58b2276b0": ["JSX", '"Signed in. Every agent reaches it through T3 Code."'],
-    a50daba49bf3deeb: [
-      "JSX",
-      '"Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent\'s own config stays as it is."',
-    ],
-    "11d647aba8edc375": ["JSX", '"Add to T3 Code"'],
     b5e89aa812a44aa8: [
       "MESSAGE_TREE",
       '"If T3 Code does not reopen after it restarts, open it again."',
@@ -278,6 +261,29 @@ export const BRAND = {
     c28218a21b0c1bc4: [
       "JSX",
       '"Asks Grok Build for your account\'s usage, using the API key you gave T3 Code."',
+    ],
+    "79a8700babd53540": ["MESSAGE_TREE", '"Already in T3 Code."'],
+    "4d1ac47e59ac5c68": ["MESSAGE_TREE", '"Uses SSE, which T3 Code doesn\'t support."'],
+    e2ee6e4a9f2bcaaa: [
+      "MESSAGE_TREE",
+      '"Turned off in settings. T3 Code still holds its sign-in."',
+    ],
+    cc1a9b02fe13c9a9: ["MESSAGE_TREE", '"Runs on this machine. T3 Code still holds its sign-in."'],
+    "507dc2d8e54de112": [
+      "MESSAGE_TREE",
+      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in. T3 Code still holds its sign-in."',
+    ],
+    "9707bea3eb79cb1a": [
+      "MESSAGE_TREE",
+      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
+    ],
+    "871c4d2ef9412bb1": [
+      "JSX",
+      '"Servers from your agents\' own configs. Adding one copies it to T3 Code without changing their files."',
+    ],
+    "184c28e16922152d": [
+      "MESSAGE_TREE",
+      '"This is T3 Code. Your agent’s response is ready to read aloud."',
     ],
   },
   desktop: {
@@ -396,6 +402,10 @@ export const BRAND = {
       '"T3 Code reads these from each agent, system-wide. Pick which agents to allow."',
     ],
     "8aa3e3ac3bbc5255": ["MESSAGE_TREE", '"Update T3 Code to transcribe on an environment."'],
+    "184c28e16922152d": [
+      "MESSAGE_TREE",
+      '"This is T3 Code. Your agent’s response is ready to read aloud."',
+    ],
   },
 } as const;
 
@@ -505,7 +515,6 @@ export const KEEP = {
       '"Update this environment\'s T3 Code server to browse issues."',
     ],
     // The thread's machine may run upstream T3 Code.
-    b1f5101e4ce5006d: ["MESSAGE_TREE", '"Where T3 Code keeps its data and worktrees"'],
     // Triage reads upstream source and files issues upstream.
     "0cb5a221e9e13a4e": [
       "JSX",
@@ -643,6 +652,13 @@ export const KEEP = {
     ],
     // The selected environment may run upstream T3 Code.
     c7a96a282279387e: ["MESSAGE_TREE", '"update T3 Code on that machine"'],
+    // Another environment, which may run upstream T3 Code.
+    b628f596e7e9e45d: ["MESSAGE_TREE", '"Update T3 Code on this environment to rename it."'],
+    // T3 Connect: the version another machine reports.
+    d0f0ffdbc8828415: [
+      "JSX",
+      '["Reported: ",{"i":1,"v":"v"}," ",{"i":2,"v":"v"},", T3 Code"," ",{"i":3,"v":"v"}]',
+    ],
   },
   desktop: {
     // The suggested npx command installs upstream's CLI.
@@ -782,5 +798,7 @@ export const KEEP = {
       "JSX",
       '"When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install."',
     ],
+    // Native iOS image-viewer error; no fork hook reaches Swift.
+    "3b4425712658dc07": ["MESSAGE_TREE", '"Allow T3 Code to add photos in Settings."'],
   },
 } as const;
