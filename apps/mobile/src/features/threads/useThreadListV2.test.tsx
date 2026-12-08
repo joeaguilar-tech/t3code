@@ -16,6 +16,8 @@ import { buildThreadListV2ListItems, threadListV2ListItemsAreEqual } from "./thr
 import { isSimpleActiveInsertion } from "./thread-list-scroll-anchor";
 import { useThreadListV2, useThreadListV2SnoozePresets } from "./useThreadListV2";
 
+const NO_AUTOMATION_THREADS: ReadonlySet<string> = new Set();
+
 vi.mock("../../state/threads", () => ({
   olderSettledThreads: { shelfAtom: vi.fn() },
   threadFamilies: { mountRows: () => () => {} },
@@ -343,7 +345,7 @@ it("keeps list layout, resolvers, and unaffected rows stable across 12 hosts bec
       shelfPreferencesLoaded: true,
       workingShelfEnabled: props.workingShelfEnabled,
       workingShelfExpanded: false,
-      automationThreadKeys: new Set(),
+      automationThreadKeys: NO_AUTOMATION_THREADS,
       automationsShelfExpanded: false,
       snoozedShelfExpanded: false,
       settledShelfExpanded: false,
@@ -550,7 +552,7 @@ it("computes per-row reorderSupported accurately across single pinned, active, s
       shelfPreferencesLoaded: true,
       workingShelfEnabled: props.workingShelfEnabled,
       workingShelfExpanded: false,
-      automationThreadKeys: new Set(),
+      automationThreadKeys: NO_AUTOMATION_THREADS,
       automationsShelfExpanded: false,
       snoozedShelfExpanded: true,
       settledShelfExpanded: true,
