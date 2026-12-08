@@ -5,11 +5,13 @@
 # newer than the last and installed apps update from these releases (the feed comes
 # from GITHUB_REPOSITORY).
 # packages/shared/src/forkVersion.ts maps it back for runtime downloads.
+# A push to `nightly` (upstream's newest nightly plus the fork, kept by the daily sync)
+# publishes a prerelease J3 nightly instead; scripts/fork/nightlyRelease.ts versions it.
 name: Fork release
 
 on:
   push:
-    branches: [main]
+    branches: [main, nightly]
   workflow_dispatch:
     inputs:
       force:
@@ -26,8 +28,10 @@ permissions:
   issues: write
   actions: write
 
+# Separate groups: a pending run is replaced by a newer one in its group, so a nightly push
+# must never be able to replace a queued stable release.
 concurrency:
-  group: fork-release
+  group: fork-release${{ github.ref_name == 'nightly' && '-nightly' || '' }}
   cancel-in-progress: false
 
 env:
@@ -57,6 +61,35 @@ jobs:
           FORCE: ${{ inputs.force }}
           INPUT_UPSTREAM_REF: ${{ inputs.upstream_ref }}
         run: |
+          if [[ "$GITHUB_REF_NAME" == nightly ]]; then
+            nightly_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/nightly" --jq .sha)"
+            # The newest upstream nightly that `nightly` contains, not upstream's newest overall.
+            tag=""
+            for candidate in $(gh release list -R "$UPSTREAM" --limit 60 --json tagName --jq '.[].tagName' | grep -- '-nightly\.'); do
+              sha="$(gh api "repos/$UPSTREAM/commits/$candidate" --jq .sha)"
+              status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$nightly_sha" --jq .status 2>/dev/null || echo unknown)"
+              if [[ "$status" == ahead || "$status" == identical ]]; then
+                tag="$candidate"
+                break
+              fi
+            done
+            if [[ -z "$tag" ]]; then
+              echo "::error::nightly contains none of upstream's recent nightlies."
+              exit 1
+            fi
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            last_tag="$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' | grep -m1 -- '-nightly\.' || true)"
+            last_sha=""
+            if [[ -n "$last_tag" ]]; then
+              last_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$last_tag" --jq .sha 2>/dev/null || true)"
+            fi
+            echo "nightly $nightly_sha (upstream $tag); last nightly $last_tag ($last_sha)"
+            if [[ "$FORCE" != "true" && "$nightly_sha" == "$last_sha" ]]; then
+              echo "Nothing new since $last_tag."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
           tag="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           main_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
@@ -113,13 +146,13 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
           token: ${{ secrets.FORK_SYNC_TOKEN }}
 
       - name: Merge upstream
         id: merge
-        if: env.UPSTREAM_REF != ''
+        if: env.UPSTREAM_REF != '' && github.ref_name != 'nightly'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -270,6 +303,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ "$GITHUB_REF_NAME" == nightly ]]; then
+            version="$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName' |
+              node scripts/fork/nightly-release.ts version "$TAG")"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "Releasing nightly $version (upstream $TAG)"
+            exit 0
+          fi
           IFS=. read -r major minor patch <<< "${TAG#v}"
           first=$((patch * 1000 + 100))
           last=$((first + 899))
@@ -353,14 +393,48 @@ jobs:
           fi
           brand_name="$(node scripts/fork/brand-field.ts name)"
           brand_statement="$(node scripts/fork/brand-field.ts statement)"
+          if [[ "$GITHUB_REF_NAME" == nightly ]]; then
+            upstream_nightly="upstream nightly [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG)"
+            gh release create "v$VERSION" release/*.dmg release/*.zip release/*.blockmap release/nightly-mac.yml \
+              --target "$(git rev-parse HEAD)" \
+              --prerelease --latest=false \
+              --title "$brand_name (Nightly) $VERSION" \
+              --notes "$brand_statement"$'\n\n'"Nightly: the $upstream_nightly plus the fork's changes. Built from \`nightly\` at $(git rev-parse --short HEAD). macOS Apple Silicon. Choose Nightly in Settings to receive these; Stable installs never see them."
+            exit 0
+          fi
           gh release create "v$VERSION" release/*.dmg release/*.zip release/*.blockmap release/latest-mac.yml \
             --target "$(git rev-parse HEAD)" \
             --title "$brand_name $VERSION" \
             --notes "$brand_statement"$'\n\n'"$upstream_note Released from \`main\` at $(git rev-parse --short HEAD). macOS Apple Silicon. Install once from the .dmg (or the .zip if no .dmg is attached); later versions arrive through the app's updater."
 
+      # Nightly installs read update-feed/nightly.json (patches/electron-updater@6.8.9.patch), because
+      # releases.atom lists only the 10 newest tags. Same pointer upstream's release.yml keeps.
+      - name: Point the update feed at this nightly
+        if: github.ref_name == 'nightly' && steps.verify.outputs.blocked != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          feed="$RUNNER_TEMP/nightly.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" --jq '{tag_name, name, body}' > "$feed"
+          gh release view update-feed -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+            gh release create update-feed -R "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Update feed" \
+              --notes "The desktop updater reads this release to find the newest nightly. Do not delete it."
+          gh release upload update-feed "$feed" -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit update-feed -R "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+
+      - name: Prune old nightlies
+        if: github.ref_name == 'nightly' && steps.verify.outputs.blocked != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName' |
+            node scripts/fork/nightly-release.ts prune 14 |
+            while read -r tag; do gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag -y; done
+
       # The sync token cannot comment on issues; the job token can.
       - name: Close blocked-sync issues
-        if: steps.merge.outputs.blocked != 'true' && steps.verify.outputs.blocked != 'true'
+        if: github.ref_name != 'nightly' && steps.merge.outputs.blocked != 'true' && steps.verify.outputs.blocked != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -369,7 +443,7 @@ jobs:
             while read -r n; do gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "Released v$VERSION."; done
 
       - name: Report blocked sync
-        if: steps.merge.outputs.blocked == 'true' || steps.verify.outputs.blocked == 'true'
+        if: github.ref_name != 'nightly' && (steps.merge.outputs.blocked == 'true' || steps.verify.outputs.blocked == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
           REASON: ${{ steps.merge.outputs.reason }}${{ steps.verify.outputs.reason }}
