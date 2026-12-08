@@ -420,6 +420,14 @@ export function readEnvironmentSupportsMute(environmentId: EnvironmentId): boole
   );
 }
 
+/** Whether the environment's Labs → Thread groups setting is on. */
+export function readEnvironmentThreadGroupsEnabled(environmentId: EnvironmentId): boolean {
+  return (
+    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings
+      .threadGroupsEnabled === true
+  );
+}
+
 export function readEnvironmentThreadRefs(
   environmentId: EnvironmentId,
 ): ReadonlyArray<ScopedThreadRef> {

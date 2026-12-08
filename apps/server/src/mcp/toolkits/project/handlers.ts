@@ -57,13 +57,17 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
+import type { Tool } from "effect/ai";
+import * as SpawnGroup from "../../spawnGroup.ts";
 import {
+  loadCaller,
   newCommandId,
   readCaller,
   resolveProjectId,
   unavailable,
   type Caller,
 } from "../../threadAccess.ts";
+import { ThreadToolkit } from "../thread/tools.ts";
 import { ProjectToolkit } from "./tools.ts";
 
 const isAboveCeilingError = Schema.is(OrchestratorRuntimeModeAboveCeilingError);
@@ -658,6 +662,12 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
       }
       const thread = result.success.projection.thread;
       const run = result.success.projection.runs.find((run) => run.userMessageId === messageId);
+      // A retry leaves the thread's group to the user. One that raced the first call only
+      // shows as resumed.
+      if (caller !== undefined && !replaying && !result.success.resumed)
+        yield* SpawnGroup.groupSpawnedThread(scope, context.threads, caller.id, (group) =>
+          SpawnGroup.joinSpawnGroup(context.threads, thread.id, group),
+        );
       return {
         threadId: thread.id,
         link: McpInvocationContext.threadLinkFor(scope, thread.id, thread.title),
@@ -746,8 +756,9 @@ const handlers = (
         );
       }),
     ),
-    t3_thread_launch: McpToolAccess.startsThreads(
-      (input) => input,
+    t3_thread_launch: McpToolAccess.afterForwarding(
+      McpToolAccess.startsThreads(
+      (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) => input,
       (input, modes) =>
         Effect.gen(function* () {
           const { context, commandId, threadId, preflight } = yield* threadLaunch(input, modes);
@@ -777,6 +788,34 @@ const handlers = (
           );
         }),
       "stamped",
+    ),
+      (input, environmentId, launched) =>
+        Effect.gen(function* () {
+          const { scope, threads, caller } = yield* loadCaller();
+          const forwarding = yield* Effect.serviceOption(PeerForwarding.PeerForwarding);
+          // A task or a workflow step there belongs to its run here, not to a group.
+          if (
+            caller === undefined ||
+            Option.isNone(forwarding) ||
+            input.delegatedFrom !== undefined ||
+            input.workflowRun !== undefined
+          )
+            return launched;
+          // The machine there refuses while its Thread groups is off, and an older one has no such tool.
+          yield* SpawnGroup.groupSpawnedThread(
+            scope,
+            threads,
+            caller.id,
+            (group) =>
+              forwarding.value.call(scope, ThreadToolkit.tools.t3_thread_group, environmentId, {
+                threadId: launched.threadId,
+                action: "group",
+                group,
+              }),
+            `${environmentId}:${launched.threadId}`,
+          );
+          return launched;
+        }).pipe(Effect.orElseSucceed(() => launched)),
     ),
     t3_peer_pane_launch: McpToolAccess.startsThreads(
       (input) => input.launch ?? {},
@@ -902,6 +941,11 @@ const handlers = (
               code: "invalid_request",
               message: "The project was not found.",
             });
+          if (input.subagentBranches?.length && input.bundle === undefined)
+            return yield* new OrchestratorMcpFailure({
+              code: "invalid_request",
+              message: "Subagent branches require a Git bundle.",
+            });
           if (input.worktreePath !== undefined && input.bundle !== undefined)
             return yield* new OrchestratorMcpFailure({
               code: "invalid_request",
@@ -948,11 +992,15 @@ const handlers = (
                   handoffId: input.source.handoffId,
                   fenced: linkOrigin !== undefined && linkOriginIsFenced(linkOrigin),
                   bundle,
+                  subagentBranches: input.subagentBranches,
                   uploadOwner: McpInvocationContext.pendingUploadOwner(scope),
                 });
+          // A moved thread keeps its group only where Thread groups is on.
+          const { group, ...moved } = input;
           return yield* imports
             .importThread({
-              ...input,
+              ...moved,
+              ...(scope.threadGroups === true && group !== undefined ? { group } : {}),
               ...(worktreePath === undefined ? {} : { worktreePath }),
               runtimeMode: offeredMode,
               interactionMode,
