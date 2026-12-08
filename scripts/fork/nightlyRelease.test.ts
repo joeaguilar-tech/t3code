@@ -39,6 +39,16 @@ describe("fork nightly versions", () => {
     );
   });
 
+  it("never reuses an index freed by pruning", () => {
+    const remaining = Array.from(
+      { length: 14 },
+      (_, index) => `v0.1.16100-nightly.20261208.5927${String(index + 1).padStart(3, "0")}`,
+    );
+    expect(nextForkNightlyVersion(upstreamTag, remaining)).toBe(
+      "0.1.16100-nightly.20261208.5927015",
+    );
+  });
+
   it("is a nightly between the current and next fork stable that maps back to upstream", () => {
     const version = nextForkNightlyVersion(upstreamTag, []);
     expect(desktopUpdateChannelOf(version)).toBe("nightly");

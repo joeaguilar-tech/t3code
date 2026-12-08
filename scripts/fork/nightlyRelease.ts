@@ -20,10 +20,13 @@ export function nextForkNightlyVersion(
   upstreamTag: string,
   existingForkTags: ReadonlyArray<string>,
 ): string {
-  const existing = new Set(existingForkTags);
-  let index = 0;
-  while (existing.has(`v${forkNightlyVersion(upstreamTag, index)}`)) index += 1;
-  return forkNightlyVersion(upstreamTag, index);
+  // One past the highest, never the first gap: pruning frees low indexes, and reusing one
+  // would publish a nightly older than the newest.
+  const base = forkNightlyVersion(upstreamTag, 0).slice(0, -3);
+  const used = existingForkTags
+    .filter((tag) => tag.startsWith(`v${base}`) && tag.length === base.length + 4)
+    .map((tag) => Number(tag.slice(-3)));
+  return forkNightlyVersion(upstreamTag, used.length === 0 ? 0 : Math.max(...used) + 1);
 }
 
 export function nightlyTagsToPrune(forkTags: ReadonlyArray<string>, keep: number): string[] {
