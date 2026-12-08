@@ -103,4 +103,83 @@ it.layer(NodeServices.layer)("desktop artifact identity", (it) => {
         ),
       ),
   );
+
+  const nightlyVersion = "0.1.16100-nightly.20261208.5927000";
+
+  it.effect.each(["", "j3"])(
+    "brands nightly desktop packaging for %s while preserving update identity",
+    (brand) =>
+      Effect.gen(function* () {
+        const config = yield* createBuildConfig(
+          "mac",
+          "zip",
+          nightlyVersion,
+          false,
+          false,
+          undefined,
+          undefined,
+        );
+        if (brand) {
+          const serialized = JSON.stringify(config);
+          assert.notMatch(serialized, /T3 Code/u);
+          assert.notMatch(serialized, upstreamAssetPath);
+        }
+        assert.equal(config.productName, brand ? "J3 Code (Nightly)" : "T3 Code (Nightly)");
+        assert.equal(config.appId, "tech.joeaguilar.t3code");
+        assert.deepStrictEqual(config.publish, [
+          {
+            provider: "github",
+            owner: "joeaguilar-tech",
+            repo: "t3code",
+            releaseType: "prerelease",
+            channel: "nightly",
+          },
+        ]);
+        const manifest = JSON.parse(
+          JSON.stringify(
+            createStagePackageJson({
+              version: nightlyVersion,
+              buildVersion: nightlyVersion,
+              t3codeCommitHash: "abc123",
+              private: true,
+              packageManager: "pnpm",
+              description: "Desktop app",
+              license: "MIT",
+              homepage: "https://t3.codes",
+              author: "T3 Tools",
+              main: "apps/desktop/dist-electron/boot.cjs",
+              build: config,
+              dependencies: {},
+              devDependencies: { electron: "1.0.0" },
+            }),
+          ),
+        );
+        assert.equal(manifest.name, "t3code");
+        assert.deepStrictEqual(
+          resolveDesktopBuildIconAssets(nightlyVersion, brand),
+          brand
+            ? {
+                macIconPng: "assets/fork/j3/nightly-icon-1024.png",
+                linuxIconPng: "assets/fork/j3/nightly-icon-1024.png",
+                windowsIconIco: "assets/fork/j3/windows.ico",
+              }
+            : {
+                macIconPng: "assets/nightly/nightly-macos-1024.png",
+                linuxIconPng: "assets/nightly/nightly-universal-1024.png",
+                windowsIconIco: "assets/nightly/nightly-windows.ico",
+              },
+        );
+      }).pipe(
+        Effect.provide(
+          ConfigProvider.layer(
+            ConfigProvider.fromEnv({
+              env: {
+                T3CODE_BRAND: brand,
+                T3CODE_DESKTOP_UPDATE_REPOSITORY: "joeaguilar-tech/t3code",
+              },
+            }),
+          ),
+        ),
+      ),
+  );
 });

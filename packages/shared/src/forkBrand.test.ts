@@ -25,6 +25,8 @@ describe("fork brand", () => {
     );
     expect(brand?.assets.mobile.widgetMarkSvg).toBe("assets/fork/j3/widget-mark.svg");
     expect(brand?.assets.source).toBe("assets/fork/j3/icon.svg");
+    expect(brand?.assets.nightlyMacIconPng).toBe("assets/fork/j3/nightly-icon-1024.png");
+    expect(brand?.assets.nightlyLinuxIconPng).toBe("assets/fork/j3/nightly-icon-1024.png");
   });
 
   it.each([

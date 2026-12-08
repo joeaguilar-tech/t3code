@@ -2787,9 +2787,10 @@ export function resolveDesktopBuildIconAssets(
 ): DesktopBuildIconAssets {
   const assets = resolveForkBrand(brand)?.assets;
   if (assets) {
+    const nightly = resolveDesktopUpdateChannel(version) === "nightly";
     return {
-      macIconPng: assets.macIconPng,
-      linuxIconPng: assets.linuxIconPng,
+      macIconPng: nightly ? assets.nightlyMacIconPng : assets.macIconPng,
+      linuxIconPng: nightly ? assets.nightlyLinuxIconPng : assets.linuxIconPng,
       windowsIconIco: assets.windowsIconIco,
     };
   }
@@ -2851,7 +2852,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     brandSelection ?? (yield* Config.String("T3CODE_BRAND").pipe(Config.withDefault(""))),
   );
   const baseName = brand?.name ?? "T3 Code";
-  const productName = brand?.name ?? resolveDesktopProductName(version);
+  const productName = brand
+    ? resolveDesktopUpdateChannel(version) === "nightly"
+      ? formatForkDisplayName(brand.name, "Nightly")
+      : brand.name
+    : resolveDesktopProductName(version);
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,

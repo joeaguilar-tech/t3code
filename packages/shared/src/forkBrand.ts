@@ -1,5 +1,6 @@
 const root = "assets/fork/j3";
 const icon1024 = `${root}/icon-1024.png`;
+const nightlyIcon1024 = `${root}/nightly-icon-1024.png`;
 
 const j3Brand = {
   name: "J3 Code",
@@ -10,6 +11,9 @@ const j3Brand = {
     macIconPng: icon1024,
     linuxIconPng: icon1024,
     windowsIconIco: `${root}/windows.ico`,
+    nightlySource: `${root}/nightly-icon.svg`,
+    nightlyMacIconPng: nightlyIcon1024,
+    nightlyLinuxIconPng: nightlyIcon1024,
     mobile: {
       iconPng: icon1024,
       widgetMarkSvg: `${root}/widget-mark.svg`,

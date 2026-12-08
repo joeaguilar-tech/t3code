@@ -20,7 +20,8 @@ const renderAsset = <A>(path: string, render: () => Promise<A>) =>
 const brand = resolveForkBrand("j3");
 if (!brand) throw new Error("Missing fork assets");
 
-const { source, macIconPng, windowsIconIco, mobile, web } = brand.assets;
+const { source, macIconPng, nightlySource, nightlyMacIconPng, windowsIconIco, mobile, web } =
+  brand.assets;
 
 function render(size: number) {
   return sharp(source, { density: 576 }).resize(size, size).png();
@@ -59,6 +60,9 @@ await Effect.gen(function* () {
     [
       fs.writeFileString(mobile.widgetMarkSvg, widgetMark),
       renderAsset(macIconPng, () => render(1024).toFile(macIconPng)),
+      renderAsset(nightlyMacIconPng, () =>
+        sharp(nightlySource, { density: 576 }).resize(1024, 1024).png().toFile(nightlyMacIconPng),
+      ),
       renderAsset(mobile.androidForegroundPng, () =>
         renderAndroidLayer(mark).toFile(mobile.androidForegroundPng),
       ),
