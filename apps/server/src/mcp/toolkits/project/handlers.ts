@@ -758,37 +758,37 @@ const handlers = (
     ),
     t3_thread_launch: McpToolAccess.afterForwarding(
       McpToolAccess.startsThreads(
-      (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) => input,
-      (input, modes) =>
-        Effect.gen(function* () {
-          const { context, commandId, threadId, preflight } = yield* threadLaunch(input, modes);
-          const launch = (check?: Effect.Effect<void, OrchestratorMcpFailure>) =>
-            preflight(false, check).pipe(Effect.flatMap((admit) => admit(check)));
-          if (input.placement === undefined) return yield* launch();
-          return yield* withPlacement(
-            panePlacement,
-            context,
-            { threadId, target: placementTarget(context, threadId), requestKey: commandId },
-            launch,
-            (failure) =>
-              Effect.gen(function* () {
-                const accepted = yield* McpPanePlacement.readAcceptedLaunch(context.threads, {
-                  threadId,
-                  commandId,
-                  messageCommandId: ThreadLaunch.initialMessageCommandId(commandId),
-                });
-                if (accepted === undefined) return yield* failure;
-                const { title, ...launch } = accepted;
-                return {
-                  ...launch,
-                  link: McpInvocationContext.threadLinkFor(context.scope, threadId, title),
-                  placementError: failure.message,
-                };
-              }),
-          );
-        }),
-      "stamped",
-    ),
+        (input: Tool.Parameters<typeof ProjectToolkit.tools.t3_thread_launch>) => input,
+        (input, modes) =>
+          Effect.gen(function* () {
+            const { context, commandId, threadId, preflight } = yield* threadLaunch(input, modes);
+            const launch = (check?: Effect.Effect<void, OrchestratorMcpFailure>) =>
+              preflight(false, check).pipe(Effect.flatMap((admit) => admit(check)));
+            if (input.placement === undefined) return yield* launch();
+            return yield* withPlacement(
+              panePlacement,
+              context,
+              { threadId, target: placementTarget(context, threadId), requestKey: commandId },
+              launch,
+              (failure) =>
+                Effect.gen(function* () {
+                  const accepted = yield* McpPanePlacement.readAcceptedLaunch(context.threads, {
+                    threadId,
+                    commandId,
+                    messageCommandId: ThreadLaunch.initialMessageCommandId(commandId),
+                  });
+                  if (accepted === undefined) return yield* failure;
+                  const { title, ...launch } = accepted;
+                  return {
+                    ...launch,
+                    link: McpInvocationContext.threadLinkFor(context.scope, threadId, title),
+                    placementError: failure.message,
+                  };
+                }),
+            );
+          }),
+        "stamped",
+      ),
       (input, environmentId, launched) =>
         Effect.gen(function* () {
           const { scope, threads, caller } = yield* loadCaller();

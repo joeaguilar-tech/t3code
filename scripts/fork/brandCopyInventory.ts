@@ -287,6 +287,10 @@ export const BRAND = {
     ],
   },
   desktop: {
+    a2177e063575e325: [
+      "MESSAGE_TREE",
+      '"T3 Code will load this frontend at startup. Switch back anytime from View."',
+    ],
     eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
     f5d6ce2d99bfd656: [
       "MESSAGE_TREE",
@@ -411,6 +415,8 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The environment may run upstream T3 Code.
+    "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The host may run upstream T3 Code.
     c74f5d4944999841: [
       "MESSAGE_TREE",
@@ -661,6 +667,11 @@ export const KEEP = {
     ],
   },
   desktop: {
+    // A development server may run upstream T3 Code.
+    "64e0499bb84f2dbc": [
+      "MESSAGE_TREE",
+      '"Enter the root URL of a running T3 Code development server on this device, your LAN or your tailnet."',
+    ],
     // The suggested npx command installs upstream's CLI.
     f2fcf18e12c0e62e: [
       "MESSAGE_TREE",
@@ -688,6 +699,8 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The environment may run upstream T3 Code.
+    "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The selected environment may run upstream T3 Code.
     dfeb121b3d5b58c6: ["MESSAGE_TREE", '["Update T3 Code on ",["environment"]]'],
     // The selected environment may run upstream T3 Code.
