@@ -116,7 +116,7 @@ export const THREAD_SHELL_WIRE_POLICY = {
   pinOrderKey: "null",
   activeOrderKey: "keep",
   activeOrderAt: "keep",
-  mutedAt: "keep",
+  mutedAt: "null",
   tags: "keep",
   toolOverrides: "keep",
   lastVisitedAt: "null",
