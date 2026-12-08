@@ -32,6 +32,9 @@ describe("fork brand", () => {
     ["0.0.33100", "0.0.33"],
     ["1.2.3101", "1.2.3"],
     ["0.0.33-nightly.20261123.1", "0.0.33-nightly.20261123.1"],
+    ["0.1.16100-nightly.20261208.5927000", "0.1.16-nightly.20261208.5927"],
+    ["0.1.16100-nightly.20261208.5927003", "0.1.16-nightly.20261208.5927"],
+    ["0.1.17100-nightly.20261220.6100999", "0.1.17-nightly.20261220.6100"],
   ])("preserves the upstream update mapping for %s", (version, upstream) => {
     expect(upstreamReleaseVersion(version)).toBe(upstream);
   });

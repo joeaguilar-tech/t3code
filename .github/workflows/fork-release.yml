@@ -211,6 +211,7 @@ jobs:
           run vp test run scripts/build-desktop-artifact.identity.test.ts || ok=false
           run vp test run scripts/apply-web-brand-assets.test.ts || ok=false
           run vp test run scripts/fork/brandCopy.test.ts || ok=false
+          run vp test run scripts/fork/nightlyRelease.test.ts || ok=false
           run vp run typecheck || ok=false
           (cd apps/server && run_filtered vp test run src/relay src/orchestration-v2 -t "mute|Mute") || ok=false
           (cd packages/client-runtime && run_filtered vp test run src/state -t "mute|Mute") || ok=false

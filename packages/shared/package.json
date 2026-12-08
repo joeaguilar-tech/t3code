@@ -11,6 +11,10 @@
       "types": "./src/forkBrand.ts",
       "default": "./src/forkBrand.ts"
     },
+    "./forkVersion": {
+      "types": "./src/forkVersion.ts",
+      "default": "./src/forkVersion.ts"
+    },
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
