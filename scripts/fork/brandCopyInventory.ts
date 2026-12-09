@@ -434,6 +434,21 @@ export const KEEP = {
     // The host may run upstream T3 Code.
     "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
     // The host may run upstream T3 Code.
+    "133b5b6c6db541b9": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," rejected this device\'s sign-in proof"]',
+    ],
+    // The host may run upstream T3 Code.
+    "2c0262f6931c8c4d": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not receive this device\'s sign-in"]',
+    ],
+    // The host may run upstream T3 Code; names T3 Connect.
+    a424fe10a4cfed9d: [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not accept this device\'s sign-in. Retry, or sign out of T3 Connect and sign in again."]',
+    ],
+    // The host may run upstream T3 Code.
     "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.
     "2cdb53a074eaf3e2": ["MESSAGE_TREE", '["Update T3 Code on ",["host"],"."]'],
@@ -750,6 +765,21 @@ export const KEEP = {
     d5e292bd317ce0f5: ["MESSAGE_TREE", '["T3 Code on ",["host"]," sent an unexpected answer"]'],
     // The host may run upstream T3 Code.
     "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
+    // The host may run upstream T3 Code.
+    "133b5b6c6db541b9": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," rejected this device\'s sign-in proof"]',
+    ],
+    // The host may run upstream T3 Code.
+    "2c0262f6931c8c4d": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not receive this device\'s sign-in"]',
+    ],
+    // The host may run upstream T3 Code; names T3 Connect.
+    a424fe10a4cfed9d: [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not accept this device\'s sign-in. Retry, or sign out of T3 Connect and sign in again."]',
+    ],
     // The host may run upstream T3 Code.
     "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.
