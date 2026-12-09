@@ -765,4 +765,3 @@ export async function emitShellThreadRemoval(threadId: ThreadId): Promise<void> 
     }),
   );
 }
-
