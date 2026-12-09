@@ -282,6 +282,7 @@ export function ThreadRouteView({
     // Before the shell bootstraps, a listed visible thread can still look off-shell.
     if (bootstrapComplete && unlistedThread !== null) redirect = <Navigate to="/" replace />;
   } else if (poppedOut) {
+    paneThread = target.threadRef;
     view = <PoppedOutThreadState threadRef={target.threadRef} />;
   } else if (renderState === "ready" || (renderState === "loading" && serverThreadShell !== null)) {
     paneThread = target.threadRef;
@@ -308,13 +309,7 @@ export function ThreadRouteView({
           <ThreadPaneWorkspace
             active={!background}
             focusedThread={paneThread}
-            renderThread={(thread) => (
-              <ChatView
-                environmentId={thread.environmentId}
-                threadId={thread.threadId}
-                routeKind="server"
-              />
-            )}
+            renderThread={(thread) => <PaneThread thread={thread} />}
           >
             {view}
           </ThreadPaneWorkspace>
@@ -322,6 +317,14 @@ export function ThreadRouteView({
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>
+  );
+}
+
+// A popped-out member keeps its pane, but its chat lives in its own window.
+function PaneThread({ thread }: { thread: ScopedThreadRef }) {
+  if (useThreadPopout(thread) !== undefined) return <PoppedOutThreadState threadRef={thread} />;
+  return (
+    <ChatView environmentId={thread.environmentId} threadId={thread.threadId} routeKind="server" />
   );
 }
 

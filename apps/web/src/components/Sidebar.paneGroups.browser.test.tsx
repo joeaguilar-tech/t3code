@@ -16,6 +16,7 @@ import { removePaneMember } from "~/paneGroups";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { getRouter } from "~/router";
+import { useThreadPopoutStore } from "~/threadPopoutStore";
 import { useThreadSelectionStore } from "~/threadSelectionStore";
 import {
   ENVIRONMENT_ID,
@@ -220,5 +221,93 @@ it.each(["current", "destination"])(
     await userEvent.click(action);
     await expect.element(screen.getByText(`Answer 0 for ${first.id}.`)).toBeVisible();
     await expect.element(screen.getByText(`Answer 0 for ${second.id}.`)).toBeVisible();
+  },
+);
+
+it.each(["member", "focused"] as const)(
+  "shows a popped-out %s thread as in its own window and keeps the other pane",
+  async (poppedOut) => {
+    const first = threadWithHistory("popout-first", 1);
+    const second = threadWithHistory("popout-second", 1);
+    using _environment = installFakeEnvironment([first, second]);
+    using cleanup = new DisposableStack();
+    const previousSettings = getClientSettings();
+    cleanup.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+    });
+    cleanup.defer(() => useThreadPopoutStore.setState({ popouts: [] }));
+    cleanup.defer(() =>
+      removePaneMember(scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, second.id))),
+    );
+    cleanup.defer(useThreadSelectionStore.getState().clearSelection);
+    useThreadSelectionStore.getState().clearSelection();
+    await page.viewport(1920, 1000);
+    appAtomRegistry.reset();
+    const router = getRouter(
+      createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${first.id}`] }),
+    );
+    await router.load();
+    await using screen = await render(<AppRoot router={router} />, {
+      // AppRoot brings its own router.
+      router: false,
+    });
+    using _menu = { [Symbol.dispose]: dismissContextMenu };
+
+    const firstRow = screen.getByRole("button", { name: /^Thread popout-first\b/ });
+    await expect.element(firstRow).toBeVisible();
+    const selection = useThreadSelectionStore.getState();
+    await act(() => {
+      selection.toggleThread(scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, first.id)));
+      selection.toggleThread(scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, second.id)));
+    });
+    await act(() => {
+      const row = firstRow.element();
+      const bounds = row.getBoundingClientRect();
+      row.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          button: 2,
+          clientX: bounds.left + bounds.width / 2,
+          clientY: bounds.top + bounds.height / 2,
+        }),
+      );
+    });
+    await userEvent.click(page.getByRole("menuitem", { name: /^Open side by side\b/i }));
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${first.id}`),
+    );
+    await expect.element(screen.getByText(`Answer 0 for ${second.id}.`)).toBeVisible();
+
+    const [popped, kept] = poppedOut === "member" ? [second, first] : [first, second];
+    // An iframe stands in for the native window the pop-out draws into.
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    cleanup.defer(() => frame.remove());
+    const popoutWindow = frame.contentWindow!;
+    const popoutChat = popoutWindow.document.createElement("div");
+    const popoutPopups = popoutWindow.document.createElement("div");
+    popoutWindow.document.body.append(popoutChat, popoutPopups);
+    act(() =>
+      useThreadPopoutStore.setState({
+        popouts: [
+          {
+            key: scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, popped.id)),
+            name: "test-popout",
+            threadRef: scopeThreadRef(ENVIRONMENT_ID, popped.id),
+            window: popoutWindow,
+            chat: popoutChat,
+            popups: popoutPopups,
+            stopMirroringStyles: () => {},
+          },
+        ],
+      }),
+    );
+
+    await expect.element(screen.getByText("This thread is in its own window")).toBeVisible();
+    await expect.element(screen.getByText(`Answer 0 for ${kept.id}.`)).toBeVisible();
+    expect(screen.getByText(`Answer 0 for ${popped.id}.`).query()).toBeNull();
   },
 );
