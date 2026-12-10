@@ -54,7 +54,6 @@ import {
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { projectFaviconUrlAtom } from "../state/assets";
 import { useEnvironmentIdentities } from "../state/environments";
-import { useUiStateStore } from "../uiStateStore";
 import { useAutomationThreadKeys } from "./sidebar/useAutomationThreadKeys";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
