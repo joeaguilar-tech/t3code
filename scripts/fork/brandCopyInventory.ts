@@ -1,5 +1,9 @@
 export const BRAND = {
   web: {
+    "2bebb2c9c65ced7b": [
+      "JSX",
+      '"T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here."',
+    ],
     "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
     "3790963245580be2": [
       "MESSAGE_TREE",
