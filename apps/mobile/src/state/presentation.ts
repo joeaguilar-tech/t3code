@@ -22,15 +22,16 @@ export const environmentPresentations = createEnvironmentPresentationAtoms({
   serverConfigValueAtom: serverEnvironment.configValueAtom,
 });
 
-export const { connectedEnvironmentIdsAtom, identitiesAtom } = createEnvironmentSummaryAtoms({
-  catalogValueAtom: environmentCatalog.catalogValueAtom,
-  presentationAtom: environmentPresentations.presentationAtom,
-});
+export const { connectedEnvironmentIdsAtom, identitiesAtom: environmentIdentitiesAtom } =
+  createEnvironmentSummaryAtoms({
+    catalogValueAtom: environmentCatalog.catalogValueAtom,
+    presentationAtom: environmentPresentations.presentationAtom,
+  });
 
 /** Threads a scheduled task sends into, across every saved environment. */
 export const automationThreadKeysAtom = createAutomationThreadKeysAtom(
   createAutomationTasksAtom({
-    environmentsAtom: identitiesAtom,
+    environmentsAtom: environmentIdentitiesAtom,
     tasksAtom: (environmentId) =>
       serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
   }),
