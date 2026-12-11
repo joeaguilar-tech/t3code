@@ -1,5 +1,8 @@
 export const BRAND = {
   web: {
+    "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
+    "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
+    edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
     "2bebb2c9c65ced7b": [
       "JSX",
       '"T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here."',
@@ -357,6 +360,7 @@ export const BRAND = {
     ],
   },
   mobile: {
+    "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
     "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
     "3790963245580be2": [
       "MESSAGE_TREE",
@@ -419,6 +423,13 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The linked machine may run upstream T3 Code.
+    "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
+    // The linked machine may run upstream T3 Code.
+    "8b02d3cdb4d6ac64": [
+      "MESSAGE_TREE",
+      '"Start T3 Code there, then reconnect to link without a pairing code."',
+    ],
     // The environment may run upstream T3 Code.
     "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The host may run upstream T3 Code.
@@ -718,6 +729,13 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The linked machine may run upstream T3 Code.
+    "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
+    // The linked machine may run upstream T3 Code.
+    "8b02d3cdb4d6ac64": [
+      "MESSAGE_TREE",
+      '"Start T3 Code there, then reconnect to link without a pairing code."',
+    ],
     // The environment may run upstream T3 Code.
     "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The selected environment may run upstream T3 Code.
