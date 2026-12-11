@@ -239,6 +239,9 @@ export function SettingsVoiceRouteScreen() {
   const navigation = useNavigation();
   const transcriber = useAtomValue(localVoiceTranscriberAtom);
   const { grant, environments, isReady, grantEnvironment } = useGrantEnvironment();
+  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const savePreferences = useAtomCommand(saveMobilePreferences);
+  const ready = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
   // An environment whose cloud sheet is open; it may not hold the grant yet.
   const [cloudSheet, setCloudSheet] = useState<EnvironmentId | null>(null);
   // A sheet whose environment lost cloud transcription is gone, so its pending choice is too.
