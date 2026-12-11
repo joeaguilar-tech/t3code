@@ -244,6 +244,7 @@ const clientLaunchHarness = (input: {
             Layer.mergeAll(
               Layer.succeed(PeerMcpClient.PeerMcpClient, input.peerClient),
               Layer.mock(PeerLinks.PeerLinks)({
+                disabled: undefined,
                 get: () => Effect.succeedNone,
               }),
               NodeCrypto.layer,

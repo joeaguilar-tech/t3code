@@ -1155,7 +1155,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   onStop={voiceInput.stop}
                   onCancel={voiceInput.cancel}
                 />
-                {props.voiceMode?.available && props.voiceMode.state === null ? (
+                {props.voiceMode?.available &&
+                props.voiceMode.state === null &&
+                !dictationOwnsSend ? (
                   <ComposerActionButton
                     size={usesLargeControls ? "large" : "regular"}
                     accessibilityLabel={gt`Start voice mode`}
