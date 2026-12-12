@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import { Story, Thread } from "../Story.ts";
+import { Provider, Story, Thread } from "../Story.ts";
 
 const spoken = { version: 1, records: [], spoken: true } as const;
 
@@ -26,6 +26,19 @@ describe("Fork: spoken replies", () => {
       Story.when(Thread.create(thread)),
       Story.when(Thread.send(thread, "/review", { context: spoken })),
       Story.turnStarts(thread, "/review"),
+    );
+  });
+
+  it.effect("adds the spoken reply note to a steer", () => {
+    const thread = Thread.ref("spoken-steer");
+    return story(
+      Story.runningTurn(thread, "first"),
+      Story.when(Thread.steer(thread, "Look here", { context: spoken })),
+      Story.call(Provider.steerTurn, {
+        threadId: thread,
+        text: /^Look here\n\nThis message was spoken\./,
+      }),
+      Story.succeed(Provider.steerTurn),
     );
   });
 });

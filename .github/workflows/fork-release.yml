@@ -217,7 +217,7 @@ jobs:
             echo "::group::$*"
             (
               for arg in "$@"; do
-                if [[ ( "$arg" == *.test.ts || "$arg" == *.test.tsx ) && ! -f "$arg" ]] ||
+                if [[ ( "$arg" == *.test.ts || "$arg" == *.test.tsx || "$arg" == *.story.ts ) && ! -f "$arg" ]] ||
                   [[ "$arg" == src/* && "$arg" != *.* && ! -d "$arg" ]]; then
                   echo "::error::Missing test path: $arg"
                   exit 1
@@ -275,7 +275,6 @@ jobs:
             src/features/voice-mode/speech.test.ts \
             src/features/voice-mode/threadVoiceMode.test.ts) || ok=false
           (cd apps/server && run vp test run src/orchestration-v2/story/fork/spoken-reply.story.ts) || ok=false
-          (cd apps/server && run vp test run src/orchestration-v2/ProviderTurnControlService.test.ts) || ok=false
           (cd apps/web && run vp test run --project unit \
             src/components/Sidebar.environment.test.ts \
             src/hooks/useHandleNewThread.test.ts \
