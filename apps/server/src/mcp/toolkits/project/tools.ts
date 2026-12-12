@@ -186,6 +186,11 @@ const ThreadLaunchParameters = Schema.Struct({
     }),
   ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
+  notifyOnCompletion: Schema.optional(
+    Schema.Boolean.annotate({
+      description: "Wake you once when its first run ends, only to act on its result. Best effort.",
+    }),
+  ),
   placement: Schema.optional(
     Schema.Literal("another_pane").annotate({
       description:
