@@ -745,11 +745,16 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
       if (result._tag === "Failure") {
         if (accepted === undefined) return yield* result.failure;
         const { title, ...launch } = accepted;
-        return {
-          ...launch,
-          link: McpInvocationContext.threadLinkFor(scope, launch.threadId, title),
-          launchError: result.failure.message,
-        };
+        const link = McpInvocationContext.threadLinkFor(scope, launch.threadId, title);
+        if (input.notifyOnCompletion === true && caller !== undefined && launch.runId !== null)
+          yield* notifyWhenLaunchEnds({
+            callerId: caller.id,
+            threadId: launch.threadId,
+            projectId: launch.projectId,
+            runId: launch.runId,
+            link,
+          });
+        return { ...launch, link, launchError: result.failure.message };
       }
       const thread = result.success.projection.thread;
       const run = result.success.projection.runs.find((run) => run.userMessageId === messageId);
@@ -879,11 +884,21 @@ const handlers = (
                   });
                   if (accepted === undefined) return yield* failure;
                   const { title, ...launch } = accepted;
-                  return {
-                    ...launch,
-                    link: McpInvocationContext.threadLinkFor(context.scope, threadId, title),
-                    placementError: failure.message,
-                  };
+                  const link = McpInvocationContext.threadLinkFor(context.scope, threadId, title);
+                  const { caller } = context;
+                  if (
+                    input.notifyOnCompletion === true &&
+                    caller !== undefined &&
+                    launch.runId !== null
+                  )
+                    yield* notifyWhenLaunchEnds({
+                      callerId: caller.id,
+                      threadId,
+                      projectId: launch.projectId,
+                      runId: launch.runId,
+                      link,
+                    });
+                  return { ...launch, link, placementError: failure.message };
                 }),
             );
           }),
