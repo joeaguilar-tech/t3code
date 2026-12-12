@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Build transforms run outside the Effect runtime.
+// oxlint-disable effecttsgo/node-builtin-import -- Build transforms run outside the Effect runtime.
 import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";

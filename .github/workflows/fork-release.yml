@@ -248,7 +248,7 @@ jobs:
           run vp test run scripts/apply-web-brand-assets.test.ts || ok=false
           run vp test run scripts/fork/brandCopy.test.ts || ok=false
           run vp test run scripts/fork/nightlyRelease.test.ts || ok=false
-          run vp run typecheck || ok=false
+          run vp run check || ok=false
           (cd apps/server && run_filtered vp test run src/relay src/orchestration-v2 -t "mute|Mute") || ok=false
           (cd packages/client-runtime && run_filtered vp test run src/state -t "mute|Mute") || ok=false
           (cd apps/web && run_filtered vp test run --project unit src/hooks src/components -t "mute|Mute") || ok=false
@@ -274,7 +274,7 @@ jobs:
             src/features/voice-mode/quietDetector.test.ts \
             src/features/voice-mode/speech.test.ts \
             src/features/voice-mode/threadVoiceMode.test.ts) || ok=false
-          (cd apps/server && run vp test run src/orchestration-v2/ProviderTurnStartService.test.ts) || ok=false
+          (cd apps/server && run vp test run src/orchestration-v2/story/fork/spoken-reply.story.ts) || ok=false
           (cd apps/server && run vp test run src/orchestration-v2/ProviderTurnControlService.test.ts) || ok=false
           (cd apps/web && run vp test run --project unit \
             src/components/Sidebar.environment.test.ts \

@@ -941,7 +941,7 @@ const handlers = (
           )
             return yield* McpPanePlacement.linkedPlacementRefused;
           const { environmentId, threadId: senderId } = client.senderThread;
-          // @effect-diagnostics-next-line globalJsonInEffect:off - fields are fixed strings.
+          // oxlint-disable-next-line effecttsgo/global-json-in-effect -- fields are fixed strings.
           const owner = JSON.stringify([
             scope.requestNamespace,
             client.sessionId,
@@ -960,7 +960,7 @@ const handlers = (
           ) {
             const launch = input.launch;
             yield* McpPanePlacement.linkedLaunchRequestKey(launch);
-            // @effect-diagnostics-next-line globalJsonInEffect:off - the decoded launch is a bounded schema value.
+            // oxlint-disable-next-line effecttsgo/global-json-in-effect -- the decoded launch is a bounded schema value.
             const fingerprint = yield* launchCommandId(owner, JSON.stringify(launch));
             const { commandId, threadId, context, preflight } = yield* threadLaunch(launch, {
               ...modes,

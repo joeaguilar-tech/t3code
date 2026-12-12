@@ -511,6 +511,7 @@ const linkedPanePeers = Effect.fn("test.linkedPanePeers")(function* (
             capabilities: new Set(["orchestration"] as const),
           }),
           Effect.provide(destination.dependencies),
+          Effect.tapError(Effect.logDebug),
           Effect.mapError(
             () =>
               new OrchestratorMcpFailure({
@@ -535,6 +536,7 @@ const linkedPanePeers = Effect.fn("test.linkedPanePeers")(function* (
         return yield* (
           decoded as Effect.Effect<typeof request.success.Type, Schema.SchemaError>
         ).pipe(
+          Effect.tapError(Effect.logDebug),
           Effect.mapError(
             () =>
               new OrchestratorMcpFailure({

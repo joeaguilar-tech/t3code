@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The release workflow pipes fork tags on stdin.
+// oxlint-disable effecttsgo/node-builtin-import -- The release workflow pipes fork tags on stdin.
 import * as NodeFS from "node:fs";
 
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";

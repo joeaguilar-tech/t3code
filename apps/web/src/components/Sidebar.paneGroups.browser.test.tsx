@@ -7,7 +7,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { AppRoot } from "~/AppRoot";
-import "~/components/ChatView";
+import ChatView from "~/components/ChatView";
 import { dismissContextMenu } from "~/contextMenuFallback";
 import { threadPreviewPanelWidthKey } from "~/hooks/usePreviewPanelInlineSize";
 import { __setClientSettingsForTests, getClientSettings } from "~/hooks/useSettings";
@@ -300,6 +300,7 @@ it.each(["member", "focused"] as const)(
             window: popoutWindow,
             chat: popoutChat,
             popups: popoutPopups,
+            ChatView,
             stopMirroringStyles: () => {},
           },
         ],
