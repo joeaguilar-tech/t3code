@@ -183,6 +183,7 @@ export function useThreadListV2(input: {
   readonly now: string;
   readonly pendingOrder: LayoutInput["pendingOrder"];
   readonly shelfPreferencesLoaded: boolean;
+  readonly toggledGroupKeys?: ReadonlySet<string>;
   readonly workingShelfEnabled: boolean;
   readonly workingShelfExpanded: boolean;
   /** Threads a scheduled task sends into, keyed `environmentId:threadId`. */
@@ -332,6 +333,7 @@ export function useThreadListV2(input: {
         automationThreadKeys,
         automationsShelfExpanded: input.automationsShelfExpanded,
         selectedThreadKey: input.selectedThreadKey,
+        toggledGroupKeys: input.toggledGroupKeys,
         isListedSettled: isListed,
         unloadedSettledCount: unloadedCount(
           threads.filter(
@@ -369,6 +371,7 @@ export function useThreadListV2(input: {
       automationThreadKeys,
       input.automationsShelfExpanded,
       input.selectedThreadKey,
+      input.toggledGroupKeys,
       isListed,
       unloadedCount,
       scopes,
@@ -429,6 +432,7 @@ export function useThreadListV2(input: {
       queuedThreadKeys: input.queuedThreadKeys,
       moveAvailability,
       shelfPreferencesLoading: !input.shelfPreferencesLoaded,
+      groupHeadings: layout.groupHeadings,
       resolve: messages,
     });
   }, [

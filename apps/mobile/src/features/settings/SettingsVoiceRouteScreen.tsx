@@ -1,7 +1,6 @@
 import { ReadAloudSection } from "./ReadAloudSection";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { voiceModeAutoMute } from "../voice-mode/threadVoiceMode";
-import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
@@ -46,6 +45,7 @@ import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActi
 import { SettingsDragHandle } from "./components/SettingsDragHandle";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
+import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import {
   deviceMicrophoneOrder,
   localVoiceTranscriberAtom,
@@ -238,10 +238,10 @@ export function SettingsVoiceRouteScreen() {
   const m = useMessages();
   const navigation = useNavigation();
   const transcriber = useAtomValue(localVoiceTranscriberAtom);
-  const { grant, environments, isReady, grantEnvironment } = useGrantEnvironment();
-  const preferencesResult = useAtomValue(mobilePreferencesAtom);
+  const preferences = useAtomValue(mobilePreferencesAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
-  const ready = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
+  const { grant, environments, isReady, grantEnvironment } = useGrantEnvironment();
+  const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
   // An environment whose cloud sheet is open; it may not hold the grant yet.
   const [cloudSheet, setCloudSheet] = useState<EnvironmentId | null>(null);
   // A sheet whose environment lost cloud transcription is gone, so its pending choice is too.
@@ -283,14 +283,24 @@ export function SettingsVoiceRouteScreen() {
         contentContainerClassName="gap-3 px-5 pt-4"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
+        <SettingsSection>
+          <SettingsSwitchRow
+            label={gt`Enable dictation`}
+            value={
+              !AsyncResult.isSuccess(preferences) || preferences.value.dictationEnabled !== false
+            }
+            disabled={!AsyncResult.isSuccess(preferences) || preferences.waiting}
+            onValueChange={(dictationEnabled) => void savePreferences({ dictationEnabled })}
+          />
+        </SettingsSection>
         {Platform.OS === "ios" ? (
           <SettingsSection title={gt`Voice mode`}>
             <SettingsSwitchRow
               label={gt`Auto-mute`}
               subtitle={gt`Mute while the agent works and after a short silence following its reply.`}
               value={voiceModeAutoMute(
-                AsyncResult.isSuccess(preferencesResult)
-                  ? preferencesResult.value.voiceModeAutoMute
+                AsyncResult.isSuccess(preferences)
+                  ? preferences.value.voiceModeAutoMute
                   : undefined,
               )}
               disabled={!ready}
