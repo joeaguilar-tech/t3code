@@ -2,6 +2,7 @@ export const BRAND = {
   web: {
     "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
     "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
+    "961326a902d7b9df": ["MESSAGE_TREE", '["Remove ",["server"]," from T3 Code"]'],
     edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
     "2bebb2c9c65ced7b": [
       "JSX",
@@ -242,9 +243,13 @@ export const BRAND = {
       "\"T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.\"",
     ],
     cb2d986e3d65b30a: ["JSX", '"Included with T3 Code. No download needed."'],
-    b8754f7527d78d38: [
+    "1982fcdabf3508e7": [
       "JSX",
-      '"Agents stop getting it from T3 Code, and T3 Code signs out of it."',
+      '"T3 Code signs out unless another configuration uses this sign-in."',
+    ],
+    "84f36e855a325b37": [
+      "JSX",
+      '"Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents."',
     ],
     e1c877654d08f0ac: ["JSX", '"Agents stop getting it from T3 Code."'],
     b5e89aa812a44aa8: [
@@ -297,6 +302,10 @@ export const BRAND = {
     a2177e063575e325: [
       "MESSAGE_TREE",
       '"T3 Code will load this frontend at startup. Switch back anytime from View."',
+    ],
+    "1b72f23fba113a64": [
+      "MESSAGE_TREE",
+      '"This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update."',
     ],
     eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
     f5d6ce2d99bfd656: [
