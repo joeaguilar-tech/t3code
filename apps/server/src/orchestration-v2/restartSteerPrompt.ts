@@ -53,6 +53,10 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
             .toSorted((a, b) => a.ordinal - b.ordinal)
         : [];
     const promptMessages = [...carriedSteers, providerMessage];
+    // One spoken-reply note covers the whole prompt, so it follows the last spoken part.
+    const spokenIndex = promptMessages.findLastIndex(
+      (part) => part.context?.spoken === true && !isAttachmentFreeSlashPrompt(part),
+    );
     const promptText = promptMessages
       .map((part, index) => {
         const text = withMessageSenderNote(
@@ -60,7 +64,7 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
           projectComposerContextForProvider({
             text: part.text,
             records: part.context?.records ?? [],
-            spoken: part.context?.spoken === true && !isAttachmentFreeSlashPrompt(part),
+            spoken: index === spokenIndex,
           }),
         );
         return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"

@@ -41,4 +41,17 @@ describe("Fork: spoken replies", () => {
       Story.succeed(Provider.steerTurn),
     );
   });
+
+  it.effect("adds the spoken reply note once to a restarted turn", () => {
+    const thread = Thread.ref("spoken-restart");
+    return story(
+      Story.runningTurn(thread, "first"),
+      Story.when(Thread.restart(thread, "Start over", { context: spoken })),
+      Story.turnInterrupts(thread),
+      Story.turnStarts(
+        thread,
+        /^Start over\n\nThis message was spoken\.(?![\s\S]*This message was spoken\.)/,
+      ),
+    );
+  });
 });

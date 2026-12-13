@@ -96,6 +96,8 @@ export function useVoiceMode(input: {
     liveOwner === null &&
     Platform.OS === "ios" &&
     input.enabled &&
+    // Voice mode transcribes through dictation, so turning dictation off hides it.
+    !(AsyncResult.isSuccess(preferences) && preferences.value.dictationEnabled === false) &&
     threadKey !== null &&
     runs !== undefined &&
     messages !== undefined;
