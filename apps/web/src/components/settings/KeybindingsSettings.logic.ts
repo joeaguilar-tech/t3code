@@ -14,6 +14,7 @@ import {
   parseKeybindingWhenExpression,
   US_SHIFTED_TO_UNSHIFTED_KEYS,
 } from "@t3tools/shared/keybindings";
+import { foldSearchText } from "@t3tools/shared/path";
 import { msg, type Msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -395,9 +396,9 @@ export function buildKeybindingRows(
   return rowsWithConflicts;
 }
 
-// Labels and queries can arrive decomposed (macOS input, pasted text), so "é" must match "e\u0301".
+// Queries often omit accents and labels can arrive decomposed, so "creer" and "cre\u0301er" match "Créer".
 function matchesSearchQuery(text: string, query: string): boolean {
-  return text.normalize("NFC").toLowerCase().includes(query.trim().normalize("NFC").toLowerCase());
+  return foldSearchText(text).includes(foldSearchText(query.trim()));
 }
 
 export function commandMatchesQuery(
@@ -501,7 +502,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "thread.editQueuedMessage": msg("Queue: Edit Last Queued Message"),
   "threadPane.focusNext": msg("Focus Next Thread Pane"),
   "threadPane.focusPrevious": msg("Focus Previous Thread Pane"),
-  "thread.copyReference": msg("Pull Request: Copy Link or Thread"),
+  "thread.copyReference": msg("Copy Link: Right Panel or Thread"),
   "sidebar.toggle": msg("Sidebar: Toggle"),
   "navigation.back": msg("Navigation: Back"),
   "navigation.forward": msg("Navigation: Forward"),
@@ -545,6 +546,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "chat.newLocal": msg("Chat: New Local"),
   "chat.newWithoutProject": msg("Chat: New Without Project"),
   "chat.find": msg("Chat: Find"),
+  "chat.citeSelection": msg("Chat: Cite Selection"),
   "editor.openFavorite": msg("Editor: Open Favorite"),
   "modelPicker.toggle": msg("Model Picker: Toggle"),
   "modelPicker.previousProvider": msg("Model Picker: Previous Provider"),
@@ -554,6 +556,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "thread.next": msg("Thread: Next"),
   "thread.settle": msg("Thread: Settle"),
   "thread.pin": msg("Thread: Pin"),
+  "thread.popout": msg("Thread: Pop Out into Window"),
   "thread.regenerateTitle": msg("Thread: Regenerate Title"),
   "thread.undo": msg("Thread: Undo"),
 };
@@ -669,17 +672,24 @@ function normalizeShortcutKeyToken(key: string): string | null {
 }
 
 export function keybindingFromKeyboardEvent(
-  event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
+  event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey"> &
+    Partial<Pick<KeyboardEvent, "getModifierState">>,
   platform: string,
   options?: {
     readonly layoutCharacter?: boolean;
   },
 ): string | null {
-  const keyToken = normalizeShortcutKeyToken(
-    options?.layoutCharacter
-      ? recordedLayoutShortcutKey(event, platform)
-      : shortcutKeyFromEvent(event, platform),
-  );
+  const key = options?.layoutCharacter
+    ? recordedLayoutShortcutKey(event, platform)
+    : shortcutKeyFromEvent(event, platform);
+  // Matching resolves a dead letter key (US Mac Option+E) to its letter, except under AltGr off macOS.
+  const deadLetter =
+    key === "dead" &&
+    (event.altKey || event.metaKey || event.ctrlKey) &&
+    (isMacPlatform(platform) || !event.getModifierState?.("AltGraph"))
+      ? event.code.match(/^Key([A-Z])$/)?.[1]
+      : undefined;
+  const keyToken = normalizeShortcutKeyToken(deadLetter ?? key);
   if (!keyToken) return null;
 
   const parts: string[] = [];

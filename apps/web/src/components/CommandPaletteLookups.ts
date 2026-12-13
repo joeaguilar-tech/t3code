@@ -3,7 +3,7 @@ import {
   type EnvironmentId,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import { filterToEnvironment } from "./Sidebar.environment";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
@@ -64,6 +64,7 @@ export function useSortedProjectGroups(
   environmentLabelById: ReadonlyMap<EnvironmentId, string>,
   environmentId: EnvironmentId | null = null,
 ) {
+  const resolve = useMessages();
   const projects = useProjects();
   const threads = useVisibleThreadShells();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
@@ -83,13 +84,16 @@ export function useSortedProjectGroups(
         legacyProjectCwdPreferenceKey(project.workspaceRoot),
       ],
     });
-    const unsortedProjectGroups = buildSidebarProjectSnapshots({
-      projects:
-        clientSettings.sidebarProjectSortOrder === "manual" ? orderedProjects : scopedProjects,
-      settings: projectGroupingSettings,
-      primaryEnvironmentId,
-      resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
-    });
+    const unsortedProjectGroups = buildSidebarProjectSnapshots(
+      {
+        projects:
+          clientSettings.sidebarProjectSortOrder === "manual" ? orderedProjects : scopedProjects,
+        settings: projectGroupingSettings,
+        primaryEnvironmentId,
+        resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
+      },
+      resolve,
+    );
     return sortLogicalProjectsForSidebar(
       unsortedProjectGroups,
       threads,
