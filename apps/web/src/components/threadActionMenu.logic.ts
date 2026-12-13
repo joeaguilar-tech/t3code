@@ -419,6 +419,13 @@ export function buildSidebarThreadMenuItems(
     ...(state.hasCompletedRun && !state.isRunning
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")) }]
       : []),
+    ...(state.supports.mute
+      ? [
+          state.isMuted
+            ? { id: "unmute" as const, label: resolve(msg("Unmute notifications")) }
+            : { id: "mute" as const, label: resolve(msg("Mute notifications")) },
+        ]
+      : []),
   ];
   const organize: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
     ...(state.grouped !== undefined

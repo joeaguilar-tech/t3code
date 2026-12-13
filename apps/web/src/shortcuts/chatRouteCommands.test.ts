@@ -12,7 +12,6 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentSummaries } from "../state/presentation";
 import { useUiStateStore } from "../uiStateStore";
 import * as projectsState from "../state/projects";
-import { useUiStateStore } from "../uiStateStore";
 import { Atom } from "effect/reactivity";
 import type { Project } from "../types";
 import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";

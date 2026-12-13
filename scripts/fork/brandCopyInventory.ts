@@ -1,5 +1,12 @@
 export const BRAND = {
   web: {
+    "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
+    "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
+    edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
+    "2bebb2c9c65ced7b": [
+      "JSX",
+      '"T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here."',
+    ],
     "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
     "3790963245580be2": [
       "MESSAGE_TREE",
@@ -287,6 +294,10 @@ export const BRAND = {
     ],
   },
   desktop: {
+    a2177e063575e325: [
+      "MESSAGE_TREE",
+      '"T3 Code will load this frontend at startup. Switch back anytime from View."',
+    ],
     eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
     f5d6ce2d99bfd656: [
       "MESSAGE_TREE",
@@ -349,6 +360,7 @@ export const BRAND = {
     ],
   },
   mobile: {
+    "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
     "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
     "3790963245580be2": [
       "MESSAGE_TREE",
@@ -411,6 +423,15 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The linked machine may run upstream T3 Code.
+    "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
+    // The linked machine may run upstream T3 Code.
+    "8b02d3cdb4d6ac64": [
+      "MESSAGE_TREE",
+      '"Start T3 Code there, then reconnect to link without a pairing code."',
+    ],
+    // The environment may run upstream T3 Code.
+    "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The host may run upstream T3 Code.
     c74f5d4944999841: [
       "MESSAGE_TREE",
@@ -427,6 +448,21 @@ export const KEEP = {
     d5e292bd317ce0f5: ["MESSAGE_TREE", '["T3 Code on ",["host"]," sent an unexpected answer"]'],
     // The host may run upstream T3 Code.
     "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
+    // The host may run upstream T3 Code.
+    "133b5b6c6db541b9": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," rejected this device\'s sign-in proof"]',
+    ],
+    // The host may run upstream T3 Code.
+    "2c0262f6931c8c4d": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not receive this device\'s sign-in"]',
+    ],
+    // The host may run upstream T3 Code; names T3 Connect.
+    a424fe10a4cfed9d: [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not accept this device\'s sign-in. Retry, or sign out of T3 Connect and sign in again."]',
+    ],
     // The host may run upstream T3 Code.
     "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.
@@ -661,6 +697,11 @@ export const KEEP = {
     ],
   },
   desktop: {
+    // A development server may run upstream T3 Code.
+    "64e0499bb84f2dbc": [
+      "MESSAGE_TREE",
+      '"Enter the root URL of a running T3 Code development server on this device, your LAN or your tailnet."',
+    ],
     // The suggested npx command installs upstream's CLI.
     f2fcf18e12c0e62e: [
       "MESSAGE_TREE",
@@ -688,6 +729,15 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The linked machine may run upstream T3 Code.
+    "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
+    // The linked machine may run upstream T3 Code.
+    "8b02d3cdb4d6ac64": [
+      "MESSAGE_TREE",
+      '"Start T3 Code there, then reconnect to link without a pairing code."',
+    ],
+    // The environment may run upstream T3 Code.
+    "19ec7f443ee94399": ["MESSAGE_TREE", '"Update T3 Code on this environment to pair directly."'],
     // The selected environment may run upstream T3 Code.
     dfeb121b3d5b58c6: ["MESSAGE_TREE", '["Update T3 Code on ",["environment"]]'],
     // The selected environment may run upstream T3 Code.
@@ -737,6 +787,21 @@ export const KEEP = {
     d5e292bd317ce0f5: ["MESSAGE_TREE", '["T3 Code on ",["host"]," sent an unexpected answer"]'],
     // The host may run upstream T3 Code.
     "51ae508ed80acee6": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not accept this device"]'],
+    // The host may run upstream T3 Code.
+    "133b5b6c6db541b9": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," rejected this device\'s sign-in proof"]',
+    ],
+    // The host may run upstream T3 Code.
+    "2c0262f6931c8c4d": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not receive this device\'s sign-in"]',
+    ],
+    // The host may run upstream T3 Code; names T3 Connect.
+    a424fe10a4cfed9d: [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["host"]," did not accept this device\'s sign-in. Retry, or sign out of T3 Connect and sign in again."]',
+    ],
     // The host may run upstream T3 Code.
     "0bdc021cb93821d7": ["MESSAGE_TREE", '["T3 Code on ",["host"]," did not answer"]'],
     // The host may run upstream T3 Code.

@@ -180,7 +180,6 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
             !rule.command.startsWith("threadPane."),
         ),
       );
-      const keybindings = yield* Keybindings.Keybindings;
       const state = yield* keybindings.loadConfigState;
       assert.sameDeepMembers(
         [...state.keybindings],

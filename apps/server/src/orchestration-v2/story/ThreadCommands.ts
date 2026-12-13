@@ -3,6 +3,7 @@ import {
   type CommandId,
   type MessageId,
   type ModelSelection,
+  type OrchestrationMessageContext,
   type OrchestrationV2Command,
   type OrchestrationV2Notification,
   type OrchestrationV2StoredEvent,
@@ -102,6 +103,7 @@ interface SendOptions {
   readonly freshContext?: boolean;
   readonly scheduledTaskId?: ScheduledTaskId;
   readonly notification?: OrchestrationV2Notification;
+  readonly context?: OrchestrationMessageContext;
 }
 
 const dispatchMessage = (
@@ -120,6 +122,7 @@ const dispatchMessage = (
   threadId,
   messageId: ctx.nextMessageId(prefix),
   text,
+  ...(options.context === undefined ? {} : { context: options.context }),
   attachments: [...(options.attachments ?? [])],
   ...(options.modelSelection === undefined ? {} : { modelSelection: options.modelSelection }),
   ...(options.senderThreadId === undefined ? {} : { senderThreadId: options.senderThreadId }),

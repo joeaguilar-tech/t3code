@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The build guard reads source and catalog files directly.
+// oxlint-disable effecttsgo/node-builtin-import -- The build guard reads source and catalog files directly.
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
 import * as NodeURL from "node:url";

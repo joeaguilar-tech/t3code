@@ -109,6 +109,7 @@ describe("buildSidebarThreadMenuItems", () => {
       ]);
     expect(disabled(items)).toEqual([
       "pin",
+      "mute",
       "rename",
       "regenerate-title",
       "organize",
@@ -118,5 +119,20 @@ describe("buildSidebarThreadMenuItems", () => {
       "archive",
       "delete",
     ]);
+  });
+
+  it.each([
+    [false, "mute"],
+    [true, "unmute"],
+  ])("offers muting with the thread's status actions (muted: %s)", (isMuted, id) => {
+    const ids = (supported: boolean) =>
+      buildSidebarThreadMenuItems({
+        ...baseState,
+        isMuted,
+        supports: { ...baseState.supports, mute: supported },
+        confirmsDelete: false,
+      }).map((item) => item.id);
+    expect(ids(true).slice(0, 5)).toEqual(["pin", "snooze", "settle", "mark-unread", id]);
+    expect(ids(false)).not.toContain(id);
   });
 });

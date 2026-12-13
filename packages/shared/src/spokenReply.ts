@@ -226,13 +226,8 @@ function stripEmphasis(text: string) {
   return text
     .replace(
       /(?<!\w)(\*{1,3})(\S(?:.*?\S)?)\1(?!\w)|(?<!\w)(_{1,3})(\S(?:.*?\S)?)\3(?!\w)/g,
-      (
-        match,
-        _stars,
-        starred: string | undefined,
-        _underscores,
-        underscored: string | undefined,
-      ) => (match === "__init__" ? match : (starred ?? underscored ?? match)),
+      (match, _stars, starred: string | undefined, _underscores, underscored: string | undefined) =>
+        match === "__init__" ? match : (starred ?? underscored ?? match),
     )
     .replace(/~~(\S(?:.*?\S)?)~~/g, "$1");
 }
