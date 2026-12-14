@@ -142,7 +142,16 @@ it.each([
       foregroundImage: "./assets/android-icon-foreground.png",
       monochromeImage: "./assets/android-icon-mark.png",
     },
-    splash: { backgroundColor: "#ffffff", dark: { backgroundColor: "#0a0a0a" } },
+    splash: {
+      backgroundColor: "#ffffff",
+      dark: { backgroundColor: "#0a0a0a" },
+      ios: {
+        image: "./assets/splash/welcome-light.png",
+        resizeMode: "contain",
+        enableFullScreenImage_legacy: true,
+        dark: { image: "./assets/splash/welcome-dark.png", backgroundColor: "#000000" },
+      },
+    },
     notifications: {
       icon: "./assets/android-notification-icon.png",
       color: expected.tint,

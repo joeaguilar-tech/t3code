@@ -739,12 +739,15 @@ describe("Usage shortcuts", () => {
         resolveShortcutCommand(shortcut, DEFAULT_RESOLVED_KEYBINDINGS, { platform }),
         command,
       );
+      // macOS reserves Cmd+Shift+3/4 for screenshots, so those periods use Cmd+Option.
+      const macOption = platform === "MacIntel" && (digit === 3 || digit === 4);
       const usageShortcut = event({
         key: "!",
         code: `Digit${digit}`,
         ctrlKey: platform === "Linux",
         metaKey: platform === "MacIntel",
-        shiftKey: true,
+        altKey: macOption,
+        shiftKey: !macOption,
       });
       assert.strictEqual(
         resolveShortcutCommand(usageShortcut, DEFAULT_RESOLVED_KEYBINDINGS, {
