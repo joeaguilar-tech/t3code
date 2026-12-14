@@ -482,14 +482,28 @@ const config: ExpoConfig = {
           ...(forkSplash && { image: forkSplash.image }),
           backgroundColor: "#0a0a0a",
         },
-        ...(forkSplash && {
-          android: {
-            // Android 12+ masks the central two thirds of the 288dp canvas; adaptive layers avoid clipped corners.
-            image: forkSplash.androidImage,
-            imageWidth: 288,
-            dark: { image: forkSplash.androidImage },
-          },
-        }),
+        ...(forkSplash
+          ? {
+              android: {
+                // Android 12+ masks the central two thirds of the 288dp canvas; adaptive layers avoid clipped corners.
+                image: forkSplash.androidImage,
+                imageWidth: 288,
+                dark: { image: forkSplash.androidImage },
+              },
+            }
+          : {
+              // The welcome animation starts from this exact frame (WelcomeIntro). The legacy
+              // full-screen mode is the only way to fit it to the screen width.
+              ios: {
+                image: "./assets/splash/welcome-light.png",
+                resizeMode: "contain",
+                enableFullScreenImage_legacy: true,
+                dark: {
+                  image: "./assets/splash/welcome-dark.png",
+                  backgroundColor: "#000000",
+                },
+              },
+            }),
       },
     ],
     [

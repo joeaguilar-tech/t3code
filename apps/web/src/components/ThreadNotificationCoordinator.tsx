@@ -369,7 +369,9 @@ export function startThreadNotifications(
         // Muted threads stay tracked like archived ones, so unmuting never replays old alerts.
         archived: state.thread.archivedAt !== null || state.raw.mutedAt != null,
         quiet:
-          state.raw.latestRunStopRequested === true || !inProjectScope(environmentId, state.thread),
+          state.raw.latestRunStopRequested === true ||
+          state.raw.latestRunQuiet === true ||
+          !inProjectScope(environmentId, state.thread),
         snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
       });
     }
