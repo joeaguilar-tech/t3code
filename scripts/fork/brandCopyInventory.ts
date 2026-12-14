@@ -432,6 +432,26 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "0720c6a62e83b5b4": [
+      "MESSAGE_TREE",
+      '["Local agents and their tools use about ",["usage"],". macOS can include this in T3 Code’s memory total."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "127f416f5b8ac336": [
+      "MESSAGE_TREE",
+      '"macOS can include local agents and their tools in T3 Code’s memory total."',
+    ],
+    // The environment may run upstream T3 Code.
+    "16cd2351d95d9dbc": [
+      "MESSAGE_TREE",
+      '"This setting no longer exists in the T3 Code version this environment runs."',
+    ],
+    // Linux AppImage notice pointing at upstream's download page.
+    f463760dbdf1e4fa: [
+      "MESSAGE_TREE",
+      '["Update T3 Code to ",["version"]," manually on this machine."]',
+    ],
     // The linked machine may run upstream T3 Code.
     "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
     // The linked machine may run upstream T3 Code.
@@ -738,6 +758,16 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "0720c6a62e83b5b4": [
+      "MESSAGE_TREE",
+      '["Local agents and their tools use about ",["usage"],". macOS can include this in T3 Code’s memory total."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "127f416f5b8ac336": [
+      "MESSAGE_TREE",
+      '"macOS can include local agents and their tools in T3 Code’s memory total."',
+    ],
     // The linked machine may run upstream T3 Code.
     "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
     // The linked machine may run upstream T3 Code.

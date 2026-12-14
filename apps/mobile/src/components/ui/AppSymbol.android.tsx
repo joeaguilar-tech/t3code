@@ -1,6 +1,5 @@
 import type { Icon } from "@tabler/icons-react-native/types";
 /* Package-root imports eagerly register the entire Tabler icon set in Metro. */
-import IconActivity from "@tabler/icons-react-native/IconActivity";
 import IconMicrophoneOff from "@tabler/icons-react-native/IconMicrophoneOff";
 import IconAdjustmentsHorizontal from "@tabler/icons-react-native/IconAdjustmentsHorizontal";
 import IconAlarm from "@tabler/icons-react-native/IconAlarm";
@@ -256,7 +255,6 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   magnifyingglass: IconSearch,
   mic: IconMicrophone,
   "mic.slash": IconMicrophoneOff,
-  waveform: IconActivity,
   paintbrush: IconPalette,
   pencil: IconPencil,
   "pencil.circle": IconPencil,

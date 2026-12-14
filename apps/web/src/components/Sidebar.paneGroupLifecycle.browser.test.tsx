@@ -34,11 +34,6 @@ vi.mock(import("~/hooks/useHandleNewThread"), async (original) => ({
   useNewThreadHandler: () => () => new Promise<never>(() => {}),
 }));
 
-vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
-  ...(await original()),
-  trackRpcRequestSent: () => {},
-}));
-
 const scoped = (id: string) => `${ENVIRONMENT_ID}:${id}`;
 
 function seedGroup(...ids: string[]) {
