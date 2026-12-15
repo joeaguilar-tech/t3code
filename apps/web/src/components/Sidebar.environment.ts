@@ -1,5 +1,5 @@
-import { msg } from "gt-react";
-import { m, type MessageResolver } from "../i18n/messages";
+import { msg, mSource } from "gt-react";
+import type { MessageResolver } from "../i18n/messages";
 // Fork-only: sidebar environment filter.
 import {
   SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS,
@@ -72,7 +72,7 @@ export function environmentForShortcutIndex(
 export function buildSidebarEnvironmentPaletteItems(
   environments: readonly { environmentId: EnvironmentId; label: string }[],
   icon: ReactNode,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): CommandPaletteActionItem[] {
   if (environments.length <= 1) return [];
   return [
