@@ -432,6 +432,11 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The setting applies to the environment's server, which may run upstream T3 Code.
+    b13dfb8a465528df: [
+      "MESSAGE_TREE",
+      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
+    ],
     // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
     "0720c6a62e83b5b4": [
       "MESSAGE_TREE",
@@ -758,6 +763,11 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The setting applies to the environment's server, which may run upstream T3 Code.
+    b13dfb8a465528df: [
+      "MESSAGE_TREE",
+      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
+    ],
     // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
     "0720c6a62e83b5b4": [
       "MESSAGE_TREE",

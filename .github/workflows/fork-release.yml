@@ -274,7 +274,7 @@ jobs:
             src/features/voice-mode/quietDetector.test.ts \
             src/features/voice-mode/speech.test.ts \
             src/features/voice-mode/threadVoiceMode.test.ts) || ok=false
-          (cd apps/server && run vp test run src/orchestration-v2/story/fork/spoken-reply.story.ts) || ok=false
+          (cd apps/server && run vp test run stories/fork/spoken-reply.story.ts) || ok=false
           (cd apps/web && run vp test run --project unit \
             src/components/Sidebar.environment.test.ts \
             src/hooks/useHandleNewThread.test.ts \
