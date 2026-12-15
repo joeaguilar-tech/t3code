@@ -25,7 +25,6 @@ import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerConfig from "../config.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
-import { checkDispatchAdmission } from "../orchestration-v2/DispatchAdmission.ts";
 import * as RuntimeLayer from "../orchestration-v2/runtimeLayer.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProcessRunner from "../processRunner.ts";
@@ -119,73 +118,43 @@ const requireRoot = Effect.gen(function* () {
   return Option.getOrThrow(yield* scratch.scratchRoot);
 });
 
-it.effect("Scratch placement checks admission again at the project receipt boundary", () =>
-  Effect.gen(function* () {
-    let bootstrapAttempts = 0;
-    let writes = 0;
-    const refused = new OrchestratorMcpFailure({
-      code: "invalid_request",
-      placementReason: "disconnected",
-      message: "Client disconnected.",
-    });
-    function mockBootstrap({
-      commandId,
-      projectId,
-    }: Parameters<ProjectService.ProjectService["Service"]["bootstrap"]>[0]) {
-      bootstrapAttempts++;
-      return checkDispatchAdmission(commandId).pipe(
-        Effect.mapError(
-          (cause) =>
-            new ProjectService.ProjectOperationError({
-              operation: "dispatch-project-command",
-              projectId,
-              cause,
-            }),
-        ),
-        Effect.andThen(
-          Effect.sync(() => {
-            writes++;
-            return { project: { id: projectId }, created: false } as Effect.Success<
-              ReturnType<ProjectService.ProjectService["Service"]["bootstrap"]>
-            >;
-          }),
-        ),
-      );
-    }
-    yield* Effect.gen(function* () {
-      const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
-      const result = yield* scratch.ensureScratchProject.pipe(
-        Effect.provideService(
-          ManagedProjectFolders.ScratchBootstrapAdmission,
-          Effect.fail(refused),
-        ),
-        Effect.result,
-      );
-      assert.strictEqual(result._tag, "Failure");
-      assert.equal(bootstrapAttempts, 1);
-      assert.equal(writes, 0);
-    }).pipe(
-      Effect.provide(
-        ManagedProjectFolders.layer.pipe(
-          Layer.provide(
-            Layer.mergeAll(
-              NodeServices.layer,
-              NodeCrypto.layer,
-              Layer.mock(GitWorkflow.GitWorkflowService)({
-                repositoryRoot: () => Effect.succeed(null),
-              }),
-              Layer.mock(GitVcsDriver.GitVcsDriver)({}),
-              Layer.mock(ProjectService.ProjectService)({ bootstrap: mockBootstrap }),
-              ServerConfig.layerTest(process.cwd(), { prefix: "t3-scratch-placement-" }).pipe(
-                Layer.provide(NodeServices.layer),
-              ),
-            ),
+it.effect("Scratch placement checks admission again at the project receipt boundary", () => {
+  let bootstrapAttempts = 0;
+  const refused = new OrchestratorMcpFailure({
+    code: "invalid_request",
+    placementReason: "disconnected",
+    message: "Client disconnected.",
+  });
+  return withScratch(
+    ({ baseDir }) =>
+      Effect.gen(function* () {
+        const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+        const projects = yield* ProjectService.ProjectService;
+        const path = yield* Path.Path;
+        const result = yield* scratch.ensureScratchProject.pipe(
+          Effect.provideService(
+            ManagedProjectFolders.ScratchBootstrapAdmission,
+            Effect.fail(refused),
           ),
-        ),
-      ),
-    );
-  }),
-);
+          Effect.result,
+        );
+        assert.strictEqual(result._tag, "Failure");
+        assert.equal(bootstrapAttempts, 1);
+        const scratchRoot = path.resolve(baseDir, "scratch");
+        const snapshot = yield* projects.snapshot;
+        assert.isFalse(snapshot.projects.some((project) => project.workspaceRoot === scratchRoot));
+      }),
+    {
+      projects: (real) => ({
+        ...real,
+        bootstrap: (input) => {
+          bootstrapAttempts++;
+          return real.bootstrap(input);
+        },
+      }),
+    },
+  );
+});
 
 it.effect("offers a Scratch folder when Git is not installed", () =>
   withScratch(

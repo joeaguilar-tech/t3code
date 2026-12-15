@@ -1,3 +1,4 @@
+import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { NodeHttpServer } from "@effect/platform-node";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -420,7 +421,7 @@ const makeLaptop = (
       Layer.provide(Layer.succeedContext(core)),
       Layer.provide(VcsProcess.layer),
       Layer.provide(NodeCrypto.layer),
-      Layer.provide(Layer.mock(PanePlacement.PanePlacement)({})),
+      Layer.provide(PanePlacement.layer.pipe(Layer.provide(McpProviderSessions.layer))),
       // Uploads go to the box's own address, not the test server's.
       Layer.provide(FetchHttpClient.layer),
       Layer.provideMerge(NodeServices.layer),

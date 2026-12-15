@@ -1,3 +1,4 @@
+import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as PanePlacement from "../panePlacement/PanePlacement.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import { NodeHttpServer } from "@effect/platform-node";
@@ -910,7 +911,7 @@ const makeLaptop = (
             ),
           ),
           Layer.provideMerge(PeerForwarding.layer),
-          Layer.provide(Layer.mock(PanePlacement.PanePlacement)({})),
+          Layer.provide(PanePlacement.layer.pipe(Layer.provide(McpProviderSessions.layer))),
           Layer.provide(
             Layer.effect(
               ProjectService.ProjectService,
