@@ -163,6 +163,24 @@ describe("uiStateStore persistence", () => {
     });
   });
 
+  it("saves a chosen sidebar environment and its clearing", async () => {
+    const tab = Object.assign(new EventTarget(), { localStorage: localStorageStub });
+    vi.stubGlobal("window", tab);
+    vi.resetModules();
+    const { useUiStateStore } = await import("./uiStateStore");
+    const environmentId = EnvironmentId.make("environment-work");
+    const saved = () =>
+      JSON.parse(localStorageStub.getItem(PERSISTED_STATE_KEY)!).sidebarEnvironmentId;
+
+    useUiStateStore.getState().setSidebarEnvironmentId(environmentId);
+    tab.dispatchEvent(new Event("beforeunload"));
+    expect(saved()).toBe(environmentId);
+
+    useUiStateStore.getState().setSidebarEnvironmentId(null);
+    tab.dispatchEvent(new Event("beforeunload"));
+    expect(saved()).toBeNull();
+  });
+
   it("persists raw UI preferences including thread visit markers", () => {
     const state = makeUiState({
       projectExpandedById: {
