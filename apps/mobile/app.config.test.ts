@@ -161,9 +161,10 @@ it.each([
   expect(usage(config)).toEqual({
     network: "Allow T3 Code to connect to T3 Code servers on your local network or tailnet.",
     library: "Allow T3 Code to save images and videos to your photo library.",
-    audio: "Allow T3 Code to use your microphone for voice input.",
-    camera: "Allow T3 Code to use your camera to scan pairing QR codes and take photos to attach.",
-    picker: "Allow T3 Code to use your microphone for voice input.",
+    audio: "Allow T3 Code to use your microphone for voice input and video recording.",
+    camera:
+      "Allow T3 Code to use your camera to scan pairing QR codes and capture photos and videos to attach.",
+    picker: "Allow T3 Code to use your microphone for voice input and video recording.",
   });
 });
 
@@ -209,10 +210,10 @@ it.each(["development", "preview", "production"])(
     expect(usage(branded)).toEqual({
       network: "Allow J3 Code to connect to T3 Code servers on your local network or tailnet.",
       library: "Allow J3 Code to save images and videos to your photo library.",
-      audio: "Allow J3 Code to use your microphone for voice input.",
+      audio: "Allow J3 Code to use your microphone for voice input and video recording.",
       camera:
-        "Allow J3 Code to use your camera to scan pairing QR codes and take photos to attach.",
-      picker: "Allow J3 Code to use your microphone for voice input.",
+        "Allow J3 Code to use your camera to scan pairing QR codes and capture photos and videos to attach.",
+      picker: "Allow J3 Code to use your microphone for voice input and video recording.",
     });
     expect(branded.ios?.infoPlist?.CFBundleDisplayName).toBe("J3 Code");
     expect(upstream.ios?.infoPlist?.CFBundleDisplayName).toBeUndefined();

@@ -386,6 +386,7 @@ const layerStartupDependencies = (options: {
     ),
     AgentAwarenessRelay.layer.pipe(
       Layer.provide(EnvironmentKeys.layer),
+      Layer.provide(Layer.effect(HostPowerMonitor.HostPowerMonitor, HostPowerMonitor.make())),
       Layer.provide(layerProjectService),
       Layer.provide(layerServerEnvironment),
       Layer.provide(layerAuth),

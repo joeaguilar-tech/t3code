@@ -299,6 +299,7 @@ const make = Effect.gen(function* () {
         PeerPaneLaunchTool.successSchema,
         environmentId,
         args,
+        undefined,
         beforeSend,
       );
     const unexpected = new OrchestratorMcpFailure({

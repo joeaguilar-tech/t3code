@@ -308,14 +308,6 @@ export const BRAND = {
       '"This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update."',
     ],
     eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
-    f5d6ce2d99bfd656: [
-      "MESSAGE_TREE",
-      '["Downloading ",["version"],". T3 Code restarts when the download is done."]',
-    ],
-    "0bd4046617777107": [
-      "MESSAGE_TREE",
-      '["Downloading ",["version"]," (",["percent"],"%). T3 Code restarts when the download is done."]',
-    ],
     d9798df2bfdb7606: [
       "MESSAGE_TREE",
       '"Your organization\'s managed policy stopped T3 Code from starting. Send the details below to your IT administrator."',
@@ -729,6 +721,13 @@ export const KEEP = {
       "JSX",
       '["Reported: ",{"i":1,"v":"v"}," ",{"i":2,"v":"v"},", T3 Code"," ",{"i":3,"v":"v"}]',
     ],
+    // The tools belong to a host that may run upstream T3 Code.
+    "806f44c2bf6a1aa6": ["MESSAGE_TREE", '"T3 Code tools"'],
+    // Names upstream's next phone app.
+    f50e3d0a2b067ba7: [
+      "JSX",
+      '"Home Screen widgets aren\'t supported on this platform. The next version of the T3 Code phone app can add this widget."',
+    ],
   },
   desktop: {
     // A development server may run upstream T3 Code.
@@ -741,16 +740,6 @@ export const KEEP = {
       "MESSAGE_TREE",
       '"Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service\'s T3 home to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
     ],
-    // The background service may be upstream T3 Code.
-    f8a451b31416092a: [
-      "MESSAGE_TREE",
-      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
-    ],
-    // The background service may be upstream T3 Code.
-    d330689bf4d09b3c: [
-      "MESSAGE_TREE",
-      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
-    ],
     // The other server or SSH app may be upstream T3 Code.
     "57a607f86f2e172e": [
       "MESSAGE_TREE",
@@ -760,6 +749,21 @@ export const KEEP = {
     ced465c680b76749: [
       "MESSAGE_TREE",
       '["Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",["pid"],", port ",["port"],"). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
+    // The other server may be upstream T3 Code, and the npx command installs upstream's CLI.
+    f0c0472d40ded9c8: [
+      "MESSAGE_TREE",
+      '["Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",["flag"],"` to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
+    // The background service may be upstream T3 Code.
+    da633553704329ef: [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). Stop it with `",["command"],"` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
+    // The background service may be upstream T3 Code.
+    "8d2a42527fff502b": [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],"). Stop it with `",["command"],"` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
   },
   mobile: {
@@ -914,5 +918,36 @@ export const KEEP = {
     ],
     // Native iOS image-viewer error; no fork hook reaches Swift.
     "3b4425712658dc07": ["MESSAGE_TREE", '"Allow T3 Code to add photos in Settings."'],
+    // The tools belong to a host that may run upstream T3 Code.
+    "806f44c2bf6a1aa6": ["MESSAGE_TREE", '"T3 Code tools"'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "5743338afcf5b9ca": ["MESSAGE_TREE", '"Ask an agent in T3 Code to make a widget"'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    ae51556a21bc11d2: [
+      "MESSAGE_TREE",
+      '"Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T3 Code widget to your Home Screen and pick it."',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "96443cf98fb8d972": ["MESSAGE_TREE", '"T3 Code couldn\'t do that."'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    d1ff4e050cceab22: [
+      "MESSAGE_TREE",
+      '"That took too long, so T3 Code didn\'t do it. Try again."',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "62fbb03140bb2a52": [
+      "MESSAGE_TREE",
+      "\"T3 Code couldn't read the project's branches. Try again.\"",
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "24efeff49e81ac53": [
+      "MESSAGE_TREE",
+      '["Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T3 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",["title"],"”."]',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "443675ffe9650859": [
+      "MESSAGE_TREE",
+      '["Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",["title"],"”."]',
+    ],
   },
 } as const;

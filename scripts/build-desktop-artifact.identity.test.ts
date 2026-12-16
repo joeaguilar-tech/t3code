@@ -74,7 +74,9 @@ it.layer(NodeServices.layer)("desktop artifact identity", (it) => {
           { name: "Web site URL", schemes: ["http", "https"], role: "Viewer" },
         ]);
         for (const [key, description] of Object.entries(mac.extendInfo)) {
-          if (key.endsWith("UsageDescription")) assert.include(description, name);
+          // Upstream's system audio prompt names no product.
+          if (key === "NSAudioCaptureUsageDescription") assert.notMatch(description, /[TJ]3/u);
+          else if (key.endsWith("UsageDescription")) assert.include(description, name);
         }
         assert.deepStrictEqual(
           resolveDesktopBuildIconAssets("0.0.33100", brand),
