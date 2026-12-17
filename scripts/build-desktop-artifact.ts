@@ -3028,9 +3028,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         NSCalendarsUsageDescription: `Commands you run in ${baseName} may need access to your calendars.`,
         NSCalendarsFullAccessUsageDescription: `Commands you run in ${baseName} may need to read and write your calendar events.`,
         NSCalendarsWriteOnlyAccessUsageDescription: `Commands you run in ${baseName} may need to add events to your calendars.`,
-        NSScreenCaptureUsageDescription: `${baseName} uses screen access for window snapshots and to start chat minimap audio sync. Sync stops video immediately.`,
-        NSAudioCaptureUsageDescription:
-          "The chat minimap reacts to system audio, including calls and alerts. Audio stays on this Mac and is never saved.",
+        NSScreenCaptureUsageDescription: `${baseName} captures the active window when you use the window capture shortcut.`,
         NSCameraUsageDescription: `${baseName} lets commands run by terminals and coding agents use the camera.`,
         NSMicrophoneUsageDescription: `${baseName} lets commands run by terminals and coding agents use the microphone.`,
         NSAppleEventsUsageDescription: `${baseName} lets commands run by terminals and coding agents control other apps.`,
