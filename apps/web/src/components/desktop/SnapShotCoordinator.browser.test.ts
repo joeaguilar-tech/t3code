@@ -136,7 +136,9 @@ describe("window capture target resolution", () => {
       listPendingSnapShots: async () => [{ id: "capture" }],
     });
 
-    // The coordinator reads its route through the mocked thread hook.
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+
+    // The coordinator reads its route through the mocked hooks.
     await using _screen = await render(createElement(SnapShotCoordinator), { router: false });
     await vi.waitFor(() => expect(handleNewThread).toHaveBeenCalledExactlyOnceWith(projectRef));
   });
