@@ -153,25 +153,9 @@ const projectOrganizationEnvironmentIdsAtom = Atom.make((get) => {
   return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
 }).pipe(Atom.withLabel("web-project-organization-environment-ids"));
 
-const threadMuteEnvironmentIdsAtom = Atom.make((get) => {
-  const next = new Set<EnvironmentId>();
-  for (const [environmentId, config] of get(environmentPresentations.serverConfigsAtom)) {
-    if (config.environment.capabilities.threadMute === true) {
-      next.add(environmentId);
-    }
-  }
-  const previous = Option.getOrNull(get.self<ReadonlySet<EnvironmentId>>());
-  return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
-}).pipe(Atom.withLabel("web-thread-mute-environment-ids"));
-
 /** Enabled environments whose server config has loaded; skips unrelated config pushes. */
 export function useServerConfigEnvironmentIds(): ReadonlySet<EnvironmentId> {
   return useAtomValue(serverConfigEnvironmentIdsAtom);
-}
-
-/** Fork: environments whose server can mute a thread's notifications. */
-export function useThreadMuteEnvironmentIds(): ReadonlySet<EnvironmentId> {
-  return useAtomValue(threadMuteEnvironmentIdsAtom);
 }
 
 /** Enabled environments whose server supports pinning and archiving projects. */
