@@ -95,6 +95,23 @@ describe("parsePersistedState", () => {
       pullRequestMergeMethod: "merge",
     });
   });
+
+  it("loads state saved by the retired fork environment filter", () => {
+    const saved = {
+      projectOrder: ["physical-a"],
+      sidebarEnvironmentId: "studio",
+    } as PersistedUiState;
+
+    expect(parsePersistedState(saved)).toEqual({
+      projectExpandedById: {},
+      projectOrder: ["physical-a"],
+      threadLastVisitedAtById: {},
+      defaultAdvertisedEndpointKey: null,
+      sidebarProjectScopeKeys: [],
+      sidebarExcludedEnvironmentIds: [],
+      pullRequestMergeMethod: "merge",
+    });
+  });
 });
 
 function createLocalStorageStub(): Storage {

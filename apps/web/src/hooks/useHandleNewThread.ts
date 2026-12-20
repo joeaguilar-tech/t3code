@@ -5,7 +5,6 @@ import {
 } from "@t3tools/client-runtime/environment";
 import {
   DEFAULT_SERVER_SETTINGS,
-  type EnvironmentId,
   type ScopedProjectRef,
   type T3ProjectFile,
   type ThreadGroup,
@@ -23,8 +22,6 @@ import {
 import { hasPendingKeys } from "../components/chat/pendingKeys";
 import { newDraftId, newThreadId } from "../lib/utils";
 import { orderItemsByPreferredIds } from "../components/Sidebar.logic";
-import { filterToEnvironment } from "../components/Sidebar.environment";
-import { useSidebarEnvironmentScope } from "./useSidebarEnvironmentScope";
 import {
   deriveLogicalProjectKeyFromSettings,
   getProjectOrderKey,
@@ -455,18 +452,16 @@ export function resolveDefaultProjectRef(
   projectOrder: readonly string[],
   lastUsedProjectKey: string | null,
   fallbackReady = true,
-  environmentId: EnvironmentId | null = null,
   groupingSettings?: ProjectGroupingSettings,
 ): ScopedProjectRef | null {
-  const candidates = filterToEnvironment(projects, environmentId);
-  const lastUsed = candidates.find(
+  const lastUsed = projects.find(
     (project) =>
       project.archivedAt == null &&
       scopedProjectKey(scopeProjectRef(project.environmentId, project.id)) === lastUsedProjectKey,
   );
   if (lastUsed) return scopeProjectRef(lastUsed.environmentId, lastUsed.id);
   if (!fallbackReady) return null;
-  const liveProjects = candidates.filter((project) => project.archivedAt == null);
+  const liveProjects = projects.filter((project) => project.archivedAt == null);
   const [firstProject] = orderItemsByPreferredIds({
     items: liveProjects,
     preferredIds: projectOrder,
@@ -484,7 +479,6 @@ export function resolveDefaultProjectRef(
 }
 
 export function useHandleNewThread() {
-  const { effectiveEnvironmentId } = useSidebarEnvironmentScope();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const [lastUsedProjectKey] = useLocalStorage(
     LAST_USED_PROJECT_STORAGE_KEY,
@@ -514,7 +508,6 @@ export function useHandleNewThread() {
     projectOrder,
     lastUsedProjectKey,
     defaultProjectFallbackReady,
-    effectiveEnvironmentId,
     groupingSettings,
   );
 

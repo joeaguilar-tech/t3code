@@ -117,49 +117,47 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }),
   );
 
-  const environmentDefaults = SharedKeybindings.DEFAULT_RESOLVED_KEYBINDINGS.filter((rule) =>
+  const forkDefaults = SharedKeybindings.DEFAULT_RESOLVED_KEYBINDINGS.filter((rule) =>
     isForkOnlyKeybindingCommand(rule.command),
   );
   const upstreamDefaultCount =
-    SharedKeybindings.DEFAULT_RESOLVED_KEYBINDINGS.length - environmentDefaults.length;
+    SharedKeybindings.DEFAULT_RESOLVED_KEYBINDINGS.length - forkDefaults.length;
 
   it.effect.each([
     {
       name: "plenty of room",
       savedCount: 0,
-      environmentCount: 12,
-      resolvedCount: upstreamDefaultCount + 12,
+      forkCount: 2,
+      resolvedCount: upstreamDefaultCount + 2,
     },
     {
       name: "partial room",
-      savedCount: 253 - upstreamDefaultCount,
-      environmentCount: 3,
+      savedCount: 255 - upstreamDefaultCount,
+      forkCount: 1,
       resolvedCount: 256,
     },
-    { name: "above the cap", savedCount: 257, environmentCount: 0, resolvedCount: 256 },
-  ])(
-    "resolves environment defaults with $name",
-    ({ savedCount, environmentCount, resolvedCount }) =>
-      Effect.sync(() => {
-        const saved = Array.from({ length: savedCount }, (_, index) => {
-          const rule = SharedKeybindings.compileResolvedKeybindingRule({
-            key: "f1",
-            command: `script.filler-${index}.run`,
-          });
-          if (!rule) throw new Error("Invalid filler shortcut");
-          return rule;
+    { name: "above the cap", savedCount: 257, forkCount: 0, resolvedCount: 256 },
+  ])("resolves fork-only defaults with $name", ({ savedCount, forkCount, resolvedCount }) =>
+    Effect.sync(() => {
+      const saved = Array.from({ length: savedCount }, (_, index) => {
+        const rule = SharedKeybindings.compileResolvedKeybindingRule({
+          key: "f1",
+          command: `script.filler-${index}.run`,
         });
-        const resolved = SharedKeybindings.mergeWithDefaultKeybindings(saved);
-        assert.lengthOf(resolved, resolvedCount);
-        assert.deepEqual(
-          resolved.filter((rule) => isForkOnlyKeybindingCommand(rule.command)),
-          environmentDefaults.slice(0, environmentCount),
-        );
-        assert.deepEqual(
-          resolved.slice(resolved.length - Math.min(savedCount, 256)),
-          saved.slice(-256),
-        );
-      }),
+        if (!rule) throw new Error("Invalid filler shortcut");
+        return rule;
+      });
+      const resolved = SharedKeybindings.mergeWithDefaultKeybindings(saved);
+      assert.lengthOf(resolved, resolvedCount);
+      assert.deepEqual(
+        resolved.filter((rule) => isForkOnlyKeybindingCommand(rule.command)),
+        forkDefaults.slice(0, forkCount),
+      );
+      assert.deepEqual(
+        resolved.slice(resolved.length - Math.min(savedCount, 256)),
+        saved.slice(-256),
+      );
+    }),
   );
 
   it.effect("bootstraps default keybindings when config file is missing", () =>
@@ -175,9 +173,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
       assert.deepEqual(
         persisted,
         SharedKeybindings.DEFAULT_KEYBINDINGS.filter(
-          (rule) =>
-            !rule.command.startsWith("sidebar.environment.") &&
-            !rule.command.startsWith("threadPane."),
+          (rule) => !rule.command.startsWith("threadPane."),
         ),
       );
       const state = yield* keybindings.loadConfigState;
@@ -277,7 +273,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
         const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
         yield* writeKeybindingsConfig(keybindingsConfigPath, [
           { key: "mod+shift+y", command: "terminal.toggle" },
-          { key: "ctrl+alt+e", command: "sidebar.environment.1" },
+          { key: "ctrl+alt+e", command: "threadPane.focusNext" },
           { key: "mod+shift+r", command: "script.run-tests.run" },
           { key: "mod+shift+b", command: "script.custom-panel.run" },
           {
@@ -304,7 +300,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
           assert.equal(
             byCommand.has(defaultRule.command),
             !isForkOnlyKeybindingCommand(defaultRule.command) ||
-              defaultRule.command === "sidebar.environment.1",
+              defaultRule.command === "threadPane.focusNext",
             `persisted ${defaultRule.command}`,
           );
         }
@@ -312,16 +308,13 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
 
         const configState = yield* keybindings.loadConfigState;
         assert.deepEqual(
-          configState.keybindings.filter((rule) => rule.command === "sidebar.environment.1"),
+          configState.keybindings.filter((rule) => rule.command === "threadPane.focusNext"),
           SharedKeybindings.compileResolvedKeybindingsConfig([
-            { key: "ctrl+alt+e", command: "sidebar.environment.1" },
+            { key: "ctrl+alt+e", command: "threadPane.focusNext" },
           ]),
         );
         for (const rule of SharedKeybindings.DEFAULT_RESOLVED_KEYBINDINGS) {
-          if (
-            rule.command.startsWith("sidebar.environment.") &&
-            rule.command !== "sidebar.environment.1"
-          ) {
+          if (rule.command === "threadPane.focusPrevious") {
             assert.include(configState.keybindings, rule);
           }
         }
@@ -334,7 +327,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
       }).pipe(Effect.provide(layerKeybindings())),
   );
 
-  it.effect("a full config leaves no room for environment defaults in the snapshot", () =>
+  it.effect("a full config leaves no room for fork-only defaults in the snapshot", () =>
     Effect.gen(function* () {
       const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
       const keybindings = yield* Keybindings.Keybindings;

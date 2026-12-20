@@ -758,42 +758,6 @@ describe("composer and pull request shortcuts", () => {
   });
 });
 
-describe("Usage shortcuts", () => {
-  it.each([
-    { digit: 0, command: "sidebar.environment.all", usageCommand: null },
-    { digit: 1, command: "sidebar.environment.1", usageCommand: "usage.period.day" },
-    { digit: 2, command: "sidebar.environment.2", usageCommand: "usage.period.week" },
-    { digit: 3, command: "sidebar.environment.3", usageCommand: "usage.period.month" },
-    { digit: 4, command: "sidebar.environment.4", usageCommand: "usage.period.quarter" },
-    { digit: 9, command: "sidebar.environment.9", usageCommand: null },
-  ])("routes shifted digit $digit by Usage context", ({ digit, command, usageCommand }) => {
-    for (const platform of ["Linux", "MacIntel"]) {
-      const shortcut = event({ key: "!", code: `Digit${digit}`, ctrlKey: true, shiftKey: true });
-      assert.strictEqual(
-        resolveShortcutCommand(shortcut, DEFAULT_RESOLVED_KEYBINDINGS, { platform }),
-        command,
-      );
-      // macOS reserves Cmd+Shift+3/4 for screenshots, so those periods use Cmd+Option.
-      const macOption = platform === "MacIntel" && (digit === 3 || digit === 4);
-      const usageShortcut = event({
-        key: "!",
-        code: `Digit${digit}`,
-        ctrlKey: platform === "Linux",
-        metaKey: platform === "MacIntel",
-        altKey: macOption,
-        shiftKey: !macOption,
-      });
-      assert.strictEqual(
-        resolveShortcutCommand(usageShortcut, DEFAULT_RESOLVED_KEYBINDINGS, {
-          platform,
-          context: { usagePageOpen: true },
-        }),
-        usageCommand,
-      );
-    }
-  });
-});
-
 describe("findStepFromShortcut", () => {
   it("steps with Cmd+G on macOS and Ctrl+G elsewhere", () => {
     assert.strictEqual(findStepFromShortcut(event({ key: "g", metaKey: true }), "MacIntel"), 1);

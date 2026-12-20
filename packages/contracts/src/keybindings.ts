@@ -20,27 +20,9 @@ export const THREAD_JUMP_KEYBINDING_COMMANDS = [
 ] as const;
 export type ThreadJumpKeybindingCommand = (typeof THREAD_JUMP_KEYBINDING_COMMANDS)[number];
 
-// Fork-only sidebar environment filter commands.
-export const SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS = [
-  "sidebar.environment.all",
-  "sidebar.environment.1",
-  "sidebar.environment.2",
-  "sidebar.environment.3",
-  "sidebar.environment.4",
-  "sidebar.environment.5",
-  "sidebar.environment.6",
-  "sidebar.environment.7",
-  "sidebar.environment.8",
-  "sidebar.environment.9",
-] as const;
-export type SidebarEnvironmentKeybindingCommand =
-  (typeof SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS)[number];
-
 // Fork-only: keep these defaults out of the shared user configuration file.
 export const isForkOnlyKeybindingCommand = (command: string): boolean =>
-  command === "threadPane.focusNext" ||
-  command === "threadPane.focusPrevious" ||
-  SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS.some((candidate) => candidate === command);
+  command === "threadPane.focusNext" || command === "threadPane.focusPrevious";
 
 export const MODEL_PICKER_JUMP_KEYBINDING_COMMANDS = [
   "modelPicker.jump.1",
@@ -89,7 +71,6 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "workspace.focusNext",
   "workspace.focusPrevious",
   "sidebar.toggle",
-  ...SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS,
   "navigation.back",
   "navigation.forward",
   "terminal.toggle",

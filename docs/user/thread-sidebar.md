@@ -183,9 +183,3 @@ Choose **Mute notifications** from a thread's menu to stop its alerts on every d
 
 - Choose **Unmute notifications** to turn alerts back on.
 - You can also ask an agent to mute its own thread.
-
-## Filter by environment
-
-Use the environment filter beside the project filter to show threads from one environment, or choose **All environments**. Your choice is saved on this device. Opening a thread from another environment switches the filter to that environment.
-
-A warning dot means a hidden environment needs your attention; a green dot means it has an unread completed thread. Working threads alone do not show a dot.

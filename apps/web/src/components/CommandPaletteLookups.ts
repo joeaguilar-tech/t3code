@@ -6,7 +6,6 @@ import {
 } from "@t3tools/contracts";
 import { useGT, useMessages } from "gt-react";
 
-import { filterToEnvironment } from "./Sidebar.environment";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useClientSettings } from "../hooks/useSettings";
 import {
@@ -68,48 +67,34 @@ export const selectCommandPaletteClientSettings = (settings: ClientSettings) => 
   sidebarThreadSortOrder: settings.sidebarThreadSortOrder,
 });
 
-export function useSortedProjectGroups(
-  environmentLabelById: ReadonlyMap<EnvironmentId, string>,
-  environmentId: EnvironmentId | null = null,
-) {
+export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<EnvironmentId, string>) {
   const resolve = useMessages();
   const projects = useProjects();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
   const ranks = useProjectSortRanks(clientSettings.sidebarProjectSortOrder, "all");
   const primaryEnvironmentId = usePrimaryEnvironmentId();
-  const sortProjectGroups = (scopedProjects: typeof projects) => {
-    const projectGroupingSettings = {
-      sidebarProjectGroupingMode: clientSettings.sidebarProjectGroupingMode,
-      sidebarProjectGroupingOverrides: clientSettings.sidebarProjectGroupingOverrides,
-    };
-    const orderedProjects = orderItemsByPreferredIds({
-      items: scopedProjects,
-      preferredIds: projectOrder,
-      getId: getProjectOrderKey,
-      getPreferenceIds: (project) => [
-        getProjectOrderKey(project),
-        legacyProjectCwdPreferenceKey(project.workspaceRoot),
-      ],
-    });
-    const unsortedProjectGroups = buildSidebarProjectSnapshots(
-      {
-        projects:
-          clientSettings.sidebarProjectSortOrder === "manual" ? orderedProjects : scopedProjects,
-        settings: projectGroupingSettings,
-        primaryEnvironmentId,
-        resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
-      },
-      resolve,
-    );
-    return sortLogicalProjectsByRanks(unsortedProjectGroups, ranks);
+  const projectGroupingSettings = {
+    sidebarProjectGroupingMode: clientSettings.sidebarProjectGroupingMode,
+    sidebarProjectGroupingOverrides: clientSettings.sidebarProjectGroupingOverrides,
   };
-  const projectGroups = sortProjectGroups(projects);
-  return {
-    projectGroups,
-    newThreadProjectGroups:
-      environmentId === null
-        ? projectGroups
-        : sortProjectGroups(filterToEnvironment(projects, environmentId)),
-  };
+  const orderedProjects = orderItemsByPreferredIds({
+    items: projects,
+    preferredIds: projectOrder,
+    getId: getProjectOrderKey,
+    getPreferenceIds: (project) => [
+      getProjectOrderKey(project),
+      legacyProjectCwdPreferenceKey(project.workspaceRoot),
+    ],
+  });
+  const unsortedProjectGroups = buildSidebarProjectSnapshots(
+    {
+      projects: clientSettings.sidebarProjectSortOrder === "manual" ? orderedProjects : projects,
+      settings: projectGroupingSettings,
+      primaryEnvironmentId,
+      resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
+    },
+    resolve,
+  );
+  return sortLogicalProjectsByRanks(unsortedProjectGroups, ranks);
 }

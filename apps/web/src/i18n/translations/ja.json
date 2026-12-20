@@ -22524,52 +22524,16 @@
   "f706aecb14cff5d5": ["入力: ", ["tokens"], ", ", ["cached"], " キャッシュ済み"],
   "4dfea773d58f15a8": ["入力: ", ["tokens"]],
   "a9de1f058a7e1f55": ["出力: ", ["tokens"]],
-  "5d43b696c498ec9b": "Show all environments",
-  "c7b9aa68a7157096": ["Show only ", ["environment"]],
   "b506d8aab32bde26": "Open side by side",
   "ced53efc360f324c": "A selected thread is no longer available",
   "204017771c1fb3be": "Not enough room to open these threads side by side",
   "ff347e275dcd4717": "These threads are no longer available to open side by side",
   "b3eb75874433c5c1": "Remove from pane view",
   "0d4b4bcfab78fbb9": "Failed to update notifications",
-  "97bdbfc20a59a0e3": "threads needing attention",
-  "e2ae78b8625b016a": "unread threads",
-  "400a210783741da0": [
-    [
-      "dot",
-      "select",
-      {
-        "attention": [
-          "Filter threads by environment: ",
-          ["environment"],
-          ", another environment needs you"
-        ],
-        "other": ["Filter threads by environment: ", ["environment"]],
-        "unread": [
-          "Filter threads by environment: ",
-          ["environment"],
-          ", another environment has finished threads"
-        ]
-      }
-    ]
-  ],
-  "6166822e89ebbb60": [
-    [
-      "dot",
-      "select",
-      {
-        "attention": "Filter threads by environment, another environment needs you",
-        "other": "Filter threads by environment",
-        "unread": "Filter threads by environment, another environment has finished threads"
-      }
-    ]
-  ],
   "83f4910b9deaae96": "Unmute notifications",
   "b9d2f18d8979851f": "Mute notifications",
   "3c382f0735ba0a45": "Focus Next Thread Pane",
   "7e84bf1dc8126e8e": "Focus Previous Thread Pane",
-  "9f6231866c11336b": "Sidebar: Show All Environments",
-  "03ba4f08dce6202e": ["Sidebar: Show Only Environment ", ["index"]],
   "12530fc1451a5df1": "Hold phone alerts while I'm using this computer",
   "95847416a132a5d5": [["forkNotice"]],
   "b8e150b2cf039a19": "Approvals and questions ring your phone once you step away.",

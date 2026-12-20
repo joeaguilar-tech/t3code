@@ -1,4 +1,3 @@
-import { useSidebarEnvironmentScope } from "../hooks/useSidebarEnvironmentScope";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -150,7 +149,6 @@ import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpdate";
 import {
   readEnvironmentProviders,
-  useEnvironmentIdentities,
   useEnvironments,
   usePrimaryEnvironmentId,
 } from "../state/environments";
@@ -208,7 +206,6 @@ import {
   newProjectId,
 } from "../lib/utils";
 import { buildThreadRouteParams } from "../threadRoutes";
-import { buildSidebarEnvironmentPaletteItems } from "./Sidebar.environment";
 import {
   applyWslEnvironmentConfiguration,
   parseWslUncPath,
@@ -579,13 +576,11 @@ function OpenCommandPaletteDialog(props: {
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
-  const environmentIdentities = useEnvironmentIdentities();
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
-  const { effectiveEnvironmentId } = useSidebarEnvironmentScope();
   const paletteRouteTarget = useThreadRouteTarget();
   const projects = useProjects();
   const issuesPanelEnvironmentId =
@@ -776,10 +771,7 @@ function OpenCommandPaletteDialog(props: {
   const [isRemoteProjectLookingUp, setIsRemoteProjectLookingUp] = useState(false);
   const [isRemoteProjectCloning, setIsRemoteProjectCloning] = useState(false);
   const { environmentLabelById, projectEnvironmentLocationById } = useEnvironmentLookups();
-  const { projectGroups, newThreadProjectGroups } = useSortedProjectGroups(
-    environmentLabelById,
-    effectiveEnvironmentId,
-  );
+  const projectGroups = useSortedProjectGroups(environmentLabelById);
   const contextualProjectRef = resolveThreadActionProjectRef({
     activeDraftThread,
     activeThread: activeThread ?? undefined,
@@ -800,38 +792,13 @@ function OpenCommandPaletteDialog(props: {
       group,
     ]),
   );
-  const newThreadPickerEntries =
-    effectiveEnvironmentId === null
-      ? projectPickerEntries
-      : buildSidebarProjectPickerEntries({
-          groups: pickableProjectGroups(newThreadProjectGroups),
-          preferredProjectRef: contextualProjectRef,
-        });
-  const newThreadPickerProjects =
-    effectiveEnvironmentId === null
-      ? pickerProjects
-      : newThreadPickerEntries.map(({ group, targetProject }) => ({
-          ...targetProject,
-          displayName: group.displayName,
-        }));
-  const newThreadGroupByTargetKey =
-    effectiveEnvironmentId === null
-      ? projectGroupByTargetKey
-      : new Map(
-          newThreadPickerEntries.map(({ group, targetProject }) => [
-            `${targetProject.environmentId}:${targetProject.id}`,
-            group,
-          ]),
-        );
   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
   // A row's target record can change when another machine's copy loads, so the kept
   // order follows the project group instead.
-  const rowOrderKey =
-    (prefix: string, groups = projectGroupByTargetKey) =>
-    (item: CommandPaletteActionItem) =>
-      groups.get(item.value.slice(prefix.length + 1))?.projectKey ?? item.value;
-  const projectPin = (project: CommandPaletteProject, groups = projectGroupByTargetKey) => {
-    const group = groups.get(`${project.environmentId}:${project.id}`);
+  const rowOrderKey = (prefix: string) => (item: CommandPaletteActionItem) =>
+    projectGroupByTargetKey.get(item.value.slice(prefix.length + 1))?.projectKey ?? item.value;
+  const projectPin = (project: CommandPaletteProject) => {
+    const group = projectGroupByTargetKey.get(`${project.environmentId}:${project.id}`);
     return group && canPinProjectGroup(group)
       ? {
           name: group.displayName,
@@ -980,9 +947,7 @@ function OpenCommandPaletteDialog(props: {
   const currentProjectEnvironmentId =
     activeThread?.environmentId ?? activeDraftThread?.environmentId ?? null;
   const currentProjectId = activeThread?.projectId ?? activeDraftThread?.projectId ?? null;
-  const scratchTargetEnvironmentId = scratchEnvironmentId(
-    currentProjectEnvironmentId ?? effectiveEnvironmentId,
-  );
+  const scratchTargetEnvironmentId = scratchEnvironmentId(currentProjectEnvironmentId);
   const supportsTriage = (environmentId: EnvironmentId | null) =>
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
       ?.environment.capabilities.triage === true;
@@ -1148,17 +1113,17 @@ function OpenCommandPaletteDialog(props: {
       const currentEntry =
         currentProjectId === null
           ? undefined
-          : newThreadPickerEntries.find((entry) => entry.isPreferred);
+          : projectPickerEntries.find((entry) => entry.isPreferred);
       const projectItems = buildNewThreadInProjectItems({
-        projects: newThreadPickerProjects.filter((project) => !isScratch(project)),
+        projects: pickerProjects.filter((project) => !isScratch(project)),
         currentProjectKey: currentEntry
           ? `${currentEntry.targetProject.environmentId}:${currentEntry.targetProject.id}`
           : null,
-        projectGroupByTargetKey: newThreadGroupByTargetKey,
+        projectGroupByTargetKey,
         locationByEnvironmentId: projectEnvironmentLocationById,
-        pin: (project) => projectPin(project, newThreadGroupByTargetKey),
+        pin: projectPin,
         runProject: async (project) => {
-          const group = newThreadGroupByTargetKey.get(`${project.environmentId}:${project.id}`);
+          const group = projectGroupByTargetKey.get(`${project.environmentId}:${project.id}`);
           const contextualProjectIsEligible =
             contextualProjectRef !== null &&
             group?.memberProjects.some(
@@ -1177,7 +1142,7 @@ function OpenCommandPaletteDialog(props: {
       if (scratchTargetEnvironmentId === null) return projectItems;
 
       const noProjectIndex = newThreadNoProjectIndex(
-        newThreadPickerEntries.map(({ group, targetProject, isPreferred }) => ({
+        projectPickerEntries.map(({ group, targetProject, isPreferred }) => ({
           isScratch: isScratchProject(
             targetProject,
             scratchWorkspaceRootFor(targetProject.environmentId),
@@ -1200,7 +1165,7 @@ function OpenCommandPaletteDialog(props: {
         ...projectItems.slice(noProjectIndex),
       ];
     })(),
-    rowOrderKey("new-thread-in", newThreadGroupByTargetKey),
+    rowOrderKey("new-thread-in"),
     true,
   );
   // Root search suggestions copy these numbers; the picker renumbers its shown rows below.
@@ -1633,14 +1598,6 @@ function OpenCommandPaletteDialog(props: {
   };
 
   const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
-
-  actionItems.push(
-    ...buildSidebarEnvironmentPaletteItems(
-      environmentIdentities,
-      <FolderIcon className={ITEM_ICON_CLASS} />,
-      messages,
-    ),
-  );
 
   if (projects.length > 0) {
     const activeProjectTitle =

@@ -275,12 +275,7 @@ jobs:
             src/features/voice-mode/speech.test.ts \
             src/features/voice-mode/threadVoiceMode.test.ts) || ok=false
           (cd apps/server && run vp test run stories/fork/spoken-reply.story.ts) || ok=false
-          (cd apps/web && run vp test run --project unit \
-            src/components/Sidebar.environment.test.ts \
-            src/hooks/useHandleNewThread.test.ts \
-            src/keybindings.test.ts \
-            src/shortcuts/chatRouteCommands.test.ts \
-            src/uiStateStore.test.ts) || ok=false
+          (cd apps/web && run vp test run --project unit src/uiStateStore.test.ts) || ok=false
           (cd apps/server && run vp test run src/keybindings.test.ts src/provider/AgentContextBudget.test.ts) || ok=false
           if [[ "$ok" != true ]]; then
             if [[ "$MERGE_CHANGED" != true ]]; then

@@ -10,7 +10,6 @@ import {
   type ResolvedKeybindingRule,
   type ResolvedKeybindingsConfig,
   THREAD_JUMP_KEYBINDING_COMMANDS,
-  SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS,
 } from "@t3tools/contracts";
 
 export {
@@ -63,11 +62,6 @@ type WhenToken =
   | { type: "rparen" };
 
 export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
-  ...SIDEBAR_ENVIRONMENT_KEYBINDING_COMMANDS.map((command, index) => ({
-    key: `ctrl+shift+${index}`,
-    command,
-    when: "!usagePageOpen",
-  })),
   { key: "mod+`", command: "threadPane.focusNext" },
   { key: "mod+shift+`", command: "threadPane.focusPrevious" },
   { key: "mod+b", command: "sidebar.toggle" },
@@ -444,7 +438,7 @@ export const DEFAULT_RESOLVED_KEYBINDINGS = compileResolvedKeybindingsConfig(DEF
 const UPSTREAM_RESOLVED_DEFAULTS = DEFAULT_RESOLVED_KEYBINDINGS.filter(
   (binding) => !isForkOnlyKeybindingCommand(binding.command),
 );
-const ENVIRONMENT_RESOLVED_DEFAULTS = DEFAULT_RESOLVED_KEYBINDINGS.filter((binding) =>
+const FORK_RESOLVED_DEFAULTS = DEFAULT_RESOLVED_KEYBINDINGS.filter((binding) =>
   isForkOnlyKeybindingCommand(binding.command),
 );
 
@@ -619,11 +613,11 @@ export function mergeWithDefaultKeybindings(
   const remaining = MAX_KEYBINDINGS_COUNT - resolved.length;
   if (remaining === 0) return resolved;
 
-  const environmentDefaults = ENVIRONMENT_RESOLVED_DEFAULTS.filter(
+  const forkDefaults = FORK_RESOLVED_DEFAULTS.filter(
     (binding) => !custom.some((rule) => rule.command === binding.command),
   ).slice(0, remaining);
   // Shortcut matching searches from the end, so saved rules win a shared chord.
-  return [...environmentDefaults, ...resolved];
+  return [...forkDefaults, ...resolved];
 }
 
 /**

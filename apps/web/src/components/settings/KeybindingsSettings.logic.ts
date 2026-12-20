@@ -660,14 +660,6 @@ export function commandLabel(
   command: KeybindingCommand,
   resolve: MessageResolver = mSource,
 ): string {
-  if (command === "sidebar.environment.all") {
-    return resolve(msg("Sidebar: Show All Environments"));
-  }
-  if (command.startsWith("sidebar.environment.")) {
-    return resolve(
-      msg`Sidebar: Show Only Environment ${{ index: command.split(".").at(-1) ?? "" }}`,
-    );
-  }
   const label = COMMAND_LABELS[command];
   if (label) return resolve(label);
   const usageLabel = USAGE_COMMAND_LABELS[command as keyof typeof USAGE_COMMAND_LABELS];

@@ -26,13 +26,6 @@ Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat �
 
 In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right` to return to search or move into effort levels, and `Up`/`Down`/`Enter` to select.
 
-## Sidebar environment filter
-
-- `ctrl+shift+0`: Shows all environments in the sidebar.
-- `ctrl+shift+1`–`ctrl+shift+9`: Shows only that environment, in the sidebar menu's order. A number beyond the environment count does nothing.
-
-`ctrl` is the Control key on every platform (⌃⇧ on macOS). On the Usage page, `mod+shift+1`–`mod+shift+4` select Usage periods. With multiple environments, the command palette offers **Show all environments** and **Show only <environment label>**. Remap under **Sidebar: Show All Environments** and **Sidebar: Show Only Environment 1**–**9** in **Settings → Keybindings**.
-
 ## Copy pull request and thread references
 
 - `mod+shift+c`: Copies the open PR's URL (or copies a thread chip link when no PR is open).
