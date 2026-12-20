@@ -88,6 +88,7 @@ export function draftModelSelectionApplies(
 
 export function resolveThreadActionProjectRef(
   context: ChatThreadActionContext,
+  fallbackProjectRef: ScopedProjectRef | null = null,
 ): ScopedProjectRef | null {
   if (context.activeThread) {
     return scopeProjectRef(context.activeThread.environmentId, context.activeThread.projectId);
@@ -98,7 +99,7 @@ export function resolveThreadActionProjectRef(
       context.activeDraftThread.projectId,
     );
   }
-  return context.defaultProjectRef;
+  return context.defaultProjectRef ?? fallbackProjectRef;
 }
 
 export async function startNewThreadFromContext(

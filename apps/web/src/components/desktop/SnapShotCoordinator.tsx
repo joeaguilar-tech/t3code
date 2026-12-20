@@ -338,7 +338,6 @@ function Active({
         useUiStateStore.getState().projectOrder,
         readLastUsedProjectKey(),
         true,
-        null,
         selectProjectGroupingSettings(getClientSettings()),
       ),
     );
