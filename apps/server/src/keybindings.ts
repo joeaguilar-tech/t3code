@@ -99,6 +99,13 @@ function isSameKeybindingRule(left: KeybindingRule, right: KeybindingRule): bool
   return keybindingRuleIdentity(left) === keybindingRuleIdentity(right);
 }
 
+// Fork: rebindings saved for the removed sidebar environment filter are dropped quietly.
+const isRetiredForkKeybindingEntry = (entry: unknown): boolean =>
+  typeof entry === "object" &&
+  entry !== null &&
+  "command" in entry &&
+  typeof entry.command === "string" &&
+  entry.command.startsWith("sidebar.environment.");
 const PERSISTED_DEFAULT_KEYBINDINGS = DEFAULT_KEYBINDINGS.filter(
   (rule) => !isForkOnlyKeybindingCommand(rule.command),
 );
@@ -390,6 +397,7 @@ const make = Effect.gen(function* () {
     const keybindings: KeybindingRule[] = [];
     const issues: ServerConfigIssue[] = [];
     for (const [index, entry] of decodedEntries.value.entries()) {
+      if (isRetiredForkKeybindingEntry(entry)) continue;
       const decodedRule = decodeKeybindingRuleExit(entry);
       if (decodedRule._tag === "Failure") {
         const detail = Cause.pretty(decodedRule.cause);

@@ -207,6 +207,28 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("drops retired fork environment shortcuts without blocking default sync", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      yield* fs.writeFileString(
+        keybindingsConfigPath,
+        JSON.stringify([
+          { key: "mod+shift+y", command: "terminal.toggle" },
+          { key: "ctrl+alt+e", command: "sidebar.environment.1" },
+        ]),
+      );
+
+      const keybindings = yield* Keybindings.Keybindings;
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      const configState = yield* keybindings.loadConfigState;
+
+      assert.deepEqual(configState.issues, []);
+      const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+      assert.isTrue(persisted.some((rule) => rule.command === "sidebar.toggle"));
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect("ignores invalid entries in runtime and reports them as issues", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
