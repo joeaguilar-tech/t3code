@@ -22,7 +22,9 @@ const SIBLING_COLUMN_MIN_WIDTH = 360;
 const PREVIEW_PANEL_DEFAULT_WIDTH = 540;
 
 export function threadPreviewPanelWidthKey(threadKey: string, shared = false): string {
-  return shared ? PREVIEW_PANEL_WIDTH_STORAGE_KEY : `${PREVIEW_PANEL_WIDTH_STORAGE_KEY}:${threadKey}`;
+  return shared
+    ? PREVIEW_PANEL_WIDTH_STORAGE_KEY
+    : `${PREVIEW_PANEL_WIDTH_STORAGE_KEY}:${threadKey}`;
 }
 
 export function readThreadInlinePanelWidth(

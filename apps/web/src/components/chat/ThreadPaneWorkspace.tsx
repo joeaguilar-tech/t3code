@@ -98,11 +98,7 @@ export function ThreadPaneWorkspace({
           : 0;
       const panelWidth = Math.max(
         livePanelWidth,
-        readThreadInlinePanelWidth(
-          targetKey,
-          row.clientWidth,
-          sharedPanelWidth,
-        ),
+        readThreadInlinePanelWidth(targetKey, row.clientWidth, sharedPanelWidth),
       );
       return measureTrackWidth(rowWidth - panelWidth);
     }
