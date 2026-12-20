@@ -1,8 +1,10 @@
 import { McpAttachmentInput } from "../attachment/input.ts";
 import {
   clampedPositiveInt,
+  GitRefName,
   NonNegativeInt,
   ModelSelection,
+  PROJECT_TRACKED_FOLDERS_MAX,
   TrimmedNonEmptyString,
   ThreadId,
   EnvironmentId,
@@ -10,7 +12,6 @@ import {
   OrchestrationV2DelegatedFrom,
   OrchestrationV2WorkflowOrigin,
   OrchestrationV2RunStatus,
-  OrchestrationV2ThreadLaunchWorkspaceStrategy,
   RuntimeMode,
   ProviderInteractionMode,
   Project,
@@ -155,6 +156,30 @@ const ThreadPlaceTool = Tool.make("t3_thread_place", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
+const ThreadLaunchWorkspaceStrategy = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("root"),
+    branch: Schema.optional(GitRefName),
+  }),
+  Schema.Struct({
+    type: Schema.Literal("existing_worktree"),
+    worktreePath: TrimmedNonEmptyString,
+    branch: Schema.optional(GitRefName),
+  }),
+  Schema.Struct({
+    type: Schema.Literal("worktree"),
+    baseRef: Schema.optional(GitRefName),
+    branch: Schema.optional(GitRefName),
+    startFromOrigin: Schema.optional(Schema.Boolean),
+    repositories: Schema.optional(
+      Schema.Array(Schema.Struct({ path: TrimmedNonEmptyString }))
+        .check(Schema.isMaxLength(PROJECT_TRACKED_FOLDERS_MAX))
+        .annotate({
+          description: "Tracked Git folders to give a worktree. Default: all, or none above 8.",
+        }),
+    ),
+  }),
+]);
 const ThreadLaunchParameters = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,
   projectId: Schema.optional(ProjectId),
@@ -163,15 +188,20 @@ const ThreadLaunchParameters = Schema.Struct({
       description: "No project: a new Scratch folder. Not with `projectId` or `workspaceStrategy`.",
     }),
   ),
+  reviewPullRequest: Schema.optional(
+    Schema.String.annotate({
+      description: "Dedicated review thread's PR URL; it settles on merge.",
+    }),
+  ),
   title: TrimmedNonEmptyString,
   generateTitle: Schema.optional(Schema.Boolean),
   modelSelection: Schema.optional(OrchestratorMcpModelSelection),
   runtimeMode: Schema.optional(RuntimeMode),
   interactionMode: Schema.optional(ProviderInteractionMode),
   workspaceStrategy: Schema.optional(
-    OrchestrationV2ThreadLaunchWorkspaceStrategy.annotate({
+    ThreadLaunchWorkspaceStrategy.annotate({
       description:
-        "'worktree': new checkout from `baseRef`. Honor a requested base. Otherwise, independent work uses the default branch as `remote/branch` (e.g. `origin/main`) with `startFromOrigin: true`; with no remote, use the local default branch. Required unpublished commits and dependent or stacked work use their local base with `startFromOrigin: false`. 'existing_worktree': bind `worktreePath`, a project worktree. 'root': project checkout, the default, not your worktree. Uncommitted edits are not copied.",
+        "worktree: from baseRef. Honor a requested base; else independent work: remote/branch (e.g. origin/main), startFromOrigin true; no remote: local default. Stacked/unpublished: local base, startFromOrigin false. existing_worktree: bind worktreePath. root (default): project checkout, not yours. Uncommitted edits not copied.",
     }),
   ),
   message: Schema.optional(
@@ -219,6 +249,7 @@ const threadLaunchDependencies = [
   GitVcsDriver.GitVcsDriver,
   FileSystem.FileSystem,
   ServerConfig.ServerConfig,
+  ServerSettings.ServerSettingsService,
   ProviderRegistry.ProviderRegistry,
   DocumentText.DocumentText,
   Digest.Digest,
@@ -227,7 +258,7 @@ const threadLaunchDependencies = [
 const ThreadLaunchTool = Tool.make("t3_thread_launch", {
   ...shared,
   description:
-    "Create one new top-level thread, bound to its workspace before the agent starts. Task in `message`. Omit `projectId`, model and modes to inherit yours (outside a thread, pass `projectId` or `scratch`); modes cannot exceed yours. After an error or lost reply, retry with the same `clientRequestId`. Follow it with `t3_thread_read` or `t3_thread_wait`. Mention it with its `link`.",
+    "Top-level thread. Task in `message`. Inherits project, model, modes (cannot exceed yours). Outside a thread: `projectId` or `scratch`. Reuse `clientRequestId` to retry or check via `t3_thread_list`. Follow: `t3_thread_read`/`t3_thread_wait`. Cite `link`.",
   parameters: ThreadLaunchParameters,
   success: ThreadLaunchResult,
   dependencies: threadLaunchDependencies,
@@ -246,6 +277,7 @@ const ThreadImportTool = Tool.make("t3_thread_import", {
     ThreadImportService.ThreadImportService,
     ProviderRegistry.ProviderRegistry,
     HandoffImport.HandoffImport,
+    ManagedProjectFolders.ManagedProjectFolders,
     GitVcsDriver.GitVcsDriver,
     FileSystem.FileSystem,
   ],

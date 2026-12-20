@@ -2,6 +2,7 @@ export const BRAND = {
   web: {
     "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
     "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
+    "961326a902d7b9df": ["MESSAGE_TREE", '["Remove ",["server"]," from T3 Code"]'],
     edf393ff951b533a: ["JSX", '"Welcome to T3 Code"'],
     "2bebb2c9c65ced7b": [
       "JSX",
@@ -242,9 +243,13 @@ export const BRAND = {
       "\"T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.\"",
     ],
     cb2d986e3d65b30a: ["JSX", '"Included with T3 Code. No download needed."'],
-    b8754f7527d78d38: [
+    "1982fcdabf3508e7": [
       "JSX",
-      '"Agents stop getting it from T3 Code, and T3 Code signs out of it."',
+      '"T3 Code signs out unless another configuration uses this sign-in."',
+    ],
+    "84f36e855a325b37": [
+      "JSX",
+      '"Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents."',
     ],
     e1c877654d08f0ac: ["JSX", '"Agents stop getting it from T3 Code."'],
     b5e89aa812a44aa8: [
@@ -298,15 +303,11 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"T3 Code will load this frontend at startup. Switch back anytime from View."',
     ],
+    "1b72f23fba113a64": [
+      "MESSAGE_TREE",
+      '"This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update."',
+    ],
     eb8939d7f18bd058: ["MESSAGE_TREE", '"T3 Code failed to start"'],
-    f5d6ce2d99bfd656: [
-      "MESSAGE_TREE",
-      '["Downloading ",["version"],". T3 Code restarts when the download is done."]',
-    ],
-    "0bd4046617777107": [
-      "MESSAGE_TREE",
-      '["Downloading ",["version"]," (",["percent"],"%). T3 Code restarts when the download is done."]',
-    ],
     d9798df2bfdb7606: [
       "MESSAGE_TREE",
       '"Your organization\'s managed policy stopped T3 Code from starting. Send the details below to your IT administrator."',
@@ -423,6 +424,31 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
+    // The setting applies to the environment's server, which may run upstream T3 Code.
+    b13dfb8a465528df: [
+      "MESSAGE_TREE",
+      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "0720c6a62e83b5b4": [
+      "MESSAGE_TREE",
+      '["Local agents and their tools use about ",["usage"],". macOS can include this in T3 Code’s memory total."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "127f416f5b8ac336": [
+      "MESSAGE_TREE",
+      '"macOS can include local agents and their tools in T3 Code’s memory total."',
+    ],
+    // The environment may run upstream T3 Code.
+    "16cd2351d95d9dbc": [
+      "MESSAGE_TREE",
+      '"This setting no longer exists in the T3 Code version this environment runs."',
+    ],
+    // Linux AppImage notice pointing at upstream's download page.
+    f463760dbdf1e4fa: [
+      "MESSAGE_TREE",
+      '["Update T3 Code to ",["version"]," manually on this machine."]',
+    ],
     // The linked machine may run upstream T3 Code.
     "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
     // The linked machine may run upstream T3 Code.
@@ -695,6 +721,13 @@ export const KEEP = {
       "JSX",
       '["Reported: ",{"i":1,"v":"v"}," ",{"i":2,"v":"v"},", T3 Code"," ",{"i":3,"v":"v"}]',
     ],
+    // The tools belong to a host that may run upstream T3 Code.
+    "806f44c2bf6a1aa6": ["MESSAGE_TREE", '"T3 Code tools"'],
+    // Names upstream's next phone app.
+    f50e3d0a2b067ba7: [
+      "JSX",
+      '"Home Screen widgets aren\'t supported on this platform. The next version of the T3 Code phone app can add this widget."',
+    ],
   },
   desktop: {
     // A development server may run upstream T3 Code.
@@ -707,16 +740,6 @@ export const KEEP = {
       "MESSAGE_TREE",
       '"Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service\'s T3 home to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."',
     ],
-    // The background service may be upstream T3 Code.
-    f8a451b31416092a: [
-      "MESSAGE_TREE",
-      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
-    ],
-    // The background service may be upstream T3 Code.
-    d330689bf4d09b3c: [
-      "MESSAGE_TREE",
-      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],"). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
-    ],
     // The other server or SSH app may be upstream T3 Code.
     "57a607f86f2e172e": [
       "MESSAGE_TREE",
@@ -727,8 +750,38 @@ export const KEEP = {
       "MESSAGE_TREE",
       '["Another T3 Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",["pid"],", port ",["port"],"). If a T3 Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
     ],
+    // The other server may be upstream T3 Code, and the npx command installs upstream's CLI.
+    f0c0472d40ded9c8: [
+      "MESSAGE_TREE",
+      '["Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",["flag"],"` to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
+    // The background service may be upstream T3 Code.
+    da633553704329ef: [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],", version ",["version"],"). Stop it with `",["command"],"` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
+    // The background service may be upstream T3 Code.
+    "8d2a42527fff502b": [
+      "MESSAGE_TREE",
+      '["The T3 Code background service is using this T3 home (PID ",["pid"],", port ",["port"],"). Stop it with `",["command"],"` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."]',
+    ],
   },
   mobile: {
+    // The setting applies to the environment's server, which may run upstream T3 Code.
+    b13dfb8a465528df: [
+      "MESSAGE_TREE",
+      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "0720c6a62e83b5b4": [
+      "MESSAGE_TREE",
+      '["Local agents and their tools use about ",["usage"],". macOS can include this in T3 Code’s memory total."]',
+    ],
+    // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
+    "127f416f5b8ac336": [
+      "MESSAGE_TREE",
+      '"macOS can include local agents and their tools in T3 Code’s memory total."',
+    ],
     // The linked machine may run upstream T3 Code.
     "308d0f4d21435be5": ["MESSAGE_TREE", '[["target"]," is not online in T3 Code."]'],
     // The linked machine may run upstream T3 Code.
@@ -865,5 +918,36 @@ export const KEEP = {
     ],
     // Native iOS image-viewer error; no fork hook reaches Swift.
     "3b4425712658dc07": ["MESSAGE_TREE", '"Allow T3 Code to add photos in Settings."'],
+    // The tools belong to a host that may run upstream T3 Code.
+    "806f44c2bf6a1aa6": ["MESSAGE_TREE", '"T3 Code tools"'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "5743338afcf5b9ca": ["MESSAGE_TREE", '"Ask an agent in T3 Code to make a widget"'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    ae51556a21bc11d2: [
+      "MESSAGE_TREE",
+      '"Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T3 Code widget to your Home Screen and pick it."',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "96443cf98fb8d972": ["MESSAGE_TREE", '"T3 Code couldn\'t do that."'],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    d1ff4e050cceab22: [
+      "MESSAGE_TREE",
+      '"That took too long, so T3 Code didn\'t do it. Try again."',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "62fbb03140bb2a52": [
+      "MESSAGE_TREE",
+      "\"T3 Code couldn't read the project's branches. Try again.\"",
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "24efeff49e81ac53": [
+      "MESSAGE_TREE",
+      '["Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T3 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",["title"],"”."]',
+    ],
+    // Used only by upstream's Nitro app, which the fork does not build and no fork hook reaches.
+    "443675ffe9650859": [
+      "MESSAGE_TREE",
+      '["Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",["title"],"”."]',
+    ],
   },
 } as const;

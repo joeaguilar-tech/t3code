@@ -21,13 +21,18 @@ const PREVIEW_PANEL_MAX_WIDTH_FRACTION = 0.7;
 const SIBLING_COLUMN_MIN_WIDTH = 360;
 const PREVIEW_PANEL_DEFAULT_WIDTH = 540;
 
-export function threadPreviewPanelWidthKey(threadKey: string): string {
-  return `${PREVIEW_PANEL_WIDTH_STORAGE_KEY}:${threadKey}`;
+export function threadPreviewPanelWidthKey(threadKey: string, shared = false): string {
+  return shared ? PREVIEW_PANEL_WIDTH_STORAGE_KEY : `${PREVIEW_PANEL_WIDTH_STORAGE_KEY}:${threadKey}`;
 }
 
-export function readThreadInlinePanelWidth(threadKey: string, rowWidth: number): number {
+export function readThreadInlinePanelWidth(
+  threadKey: string,
+  rowWidth: number,
+  shared = false,
+): number {
   const width =
-    readSavedResizableWidth(threadPreviewPanelWidthKey(threadKey)) ?? PREVIEW_PANEL_DEFAULT_WIDTH;
+    readSavedResizableWidth(threadPreviewPanelWidthKey(threadKey, shared)) ??
+    PREVIEW_PANEL_DEFAULT_WIDTH;
   return Math.max(
     PREVIEW_PANEL_MIN_WIDTH,
     Math.min(getPreviewPanelMaxWidth(window.innerWidth, rowWidth), width),

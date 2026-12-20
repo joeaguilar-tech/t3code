@@ -24,9 +24,7 @@ import * as Scope from "effect/Scope";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerConfig from "../config.ts";
-import * as GitManager from "../git/GitManager.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
-import { checkDispatchAdmission } from "../orchestration-v2/DispatchAdmission.ts";
 import * as RuntimeLayer from "../orchestration-v2/runtimeLayer.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProcessRunner from "../processRunner.ts";
@@ -42,9 +40,8 @@ import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
 import * as ManagedProjectFolders from "./ManagedProjectFolders.ts";
 
 const layerGitWorkflow = (vcsProcess?: Layer.Layer<VcsProcess.VcsProcess>) =>
-  GitWorkflow.layer.pipe(
+  GitWorkflow.layerGitOnly.pipe(
     Layer.provide(VcsDriverRegistry.layer.pipe(Layer.provide(vcsProcess ?? VcsProcess.layer))),
-    Layer.provide(Layer.mock(GitManager.GitManager)({})),
   );
 
 const layerEnrichment = ProjectEnrichmentService.layer.pipe(
@@ -65,7 +62,6 @@ const layerRealGit = GitVcsDriver.layer.pipe(Layer.provide(VcsProcess.layer));
 
 interface HarnessOptions {
   readonly vcsProcess?: Layer.Layer<VcsProcess.VcsProcess>;
-  readonly git?: typeof layerRealGit;
   readonly projects?: (
     real: ProjectService.ProjectService["Service"],
   ) => ProjectService.ProjectService["Service"];
@@ -85,7 +81,7 @@ const layer = (baseDir: string, options?: HarnessOptions) =>
     Layer.provideMerge(layerEnrichment),
     Layer.provideMerge(WorkspacePaths.layer),
     Layer.provideMerge(layerGitWorkflow(options?.vcsProcess)),
-    Layer.provideMerge(options?.git ?? layerRealGit),
+    Layer.provideMerge(layerRealGit),
     Layer.provideMerge(SqlitePersistence.layerMemory),
     Layer.provideMerge(ServerSettings.layerTest()),
     Layer.provideMerge(ServerConfig.layerTest(baseDir, baseDir)),
@@ -100,6 +96,7 @@ const withScratch = <A, E>(
     E,
     | ManagedProjectFolders.ManagedProjectFolders
     | ProjectService.ProjectService
+    | GitWorkflow.GitWorkflowService
     | NodeServices.NodeServices
     | Scope.Scope
   >,
@@ -122,73 +119,43 @@ const requireRoot = Effect.gen(function* () {
   return Option.getOrThrow(yield* scratch.scratchRoot);
 });
 
-it.effect("Scratch placement checks admission again at the project receipt boundary", () =>
-  Effect.gen(function* () {
-    let bootstrapAttempts = 0;
-    let writes = 0;
-    const refused = new OrchestratorMcpFailure({
-      code: "invalid_request",
-      placementReason: "disconnected",
-      message: "Client disconnected.",
-    });
-    function mockBootstrap({
-      commandId,
-      projectId,
-    }: Parameters<ProjectService.ProjectService["Service"]["bootstrap"]>[0]) {
-      bootstrapAttempts++;
-      return checkDispatchAdmission(commandId).pipe(
-        Effect.mapError(
-          (cause) =>
-            new ProjectService.ProjectOperationError({
-              operation: "dispatch-project-command",
-              projectId,
-              cause,
-            }),
-        ),
-        Effect.andThen(
-          Effect.sync(() => {
-            writes++;
-            return { project: { id: projectId }, created: false } as Effect.Success<
-              ReturnType<ProjectService.ProjectService["Service"]["bootstrap"]>
-            >;
-          }),
-        ),
-      );
-    }
-    yield* Effect.gen(function* () {
-      const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
-      const result = yield* scratch.ensureScratchProject.pipe(
-        Effect.provideService(
-          ManagedProjectFolders.ScratchBootstrapAdmission,
-          Effect.fail(refused),
-        ),
-        Effect.result,
-      );
-      assert.strictEqual(result._tag, "Failure");
-      assert.equal(bootstrapAttempts, 1);
-      assert.equal(writes, 0);
-    }).pipe(
-      Effect.provide(
-        ManagedProjectFolders.layer.pipe(
-          Layer.provide(
-            Layer.mergeAll(
-              NodeServices.layer,
-              NodeCrypto.layer,
-              Layer.mock(GitWorkflow.GitWorkflowService)({
-                repositoryRoot: () => Effect.succeed(null),
-              }),
-              Layer.mock(GitVcsDriver.GitVcsDriver)({}),
-              Layer.mock(ProjectService.ProjectService)({ bootstrap: mockBootstrap }),
-              ServerConfig.layerTest(process.cwd(), { prefix: "t3-scratch-placement-" }).pipe(
-                Layer.provide(NodeServices.layer),
-              ),
-            ),
+it.effect("Scratch placement checks admission again at the project receipt boundary", () => {
+  let bootstrapAttempts = 0;
+  const refused = new OrchestratorMcpFailure({
+    code: "invalid_request",
+    placementReason: "disconnected",
+    message: "Client disconnected.",
+  });
+  return withScratch(
+    ({ baseDir }) =>
+      Effect.gen(function* () {
+        const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+        const projects = yield* ProjectService.ProjectService;
+        const path = yield* Path.Path;
+        const result = yield* scratch.ensureScratchProject.pipe(
+          Effect.provideService(
+            ManagedProjectFolders.ScratchBootstrapAdmission,
+            Effect.fail(refused),
           ),
-        ),
-      ),
-    );
-  }),
-);
+          Effect.result,
+        );
+        assert.strictEqual(result._tag, "Failure");
+        assert.equal(bootstrapAttempts, 1);
+        const scratchRoot = path.resolve(baseDir, "scratch");
+        const snapshot = yield* projects.snapshot;
+        assert.isFalse(snapshot.projects.some((project) => project.workspaceRoot === scratchRoot));
+      }),
+    {
+      projects: (real) => ({
+        ...real,
+        bootstrap: (input) => {
+          bootstrapAttempts++;
+          return real.bootstrap(input);
+        },
+      }),
+    },
+  );
+});
 
 it.effect("offers a Scratch folder when Git is not installed", () =>
   withScratch(
@@ -352,6 +319,30 @@ it.effect("gives each Scratch thread its own folder, named from its message", ()
       assert.match(path.basename(accented), /^\d{4}-\d{2}-\d{2}-tim-kiem-skill-/);
     }),
   ),
+);
+
+it.effect(
+  "does not give a Scratch thread a folder inside a repository that contains the data folder",
+  () =>
+    withScratch(({ baseDir }) =>
+      Effect.gen(function* () {
+        const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+        const gitWorkflow = yield* GitWorkflow.GitWorkflowService;
+        const { projectId } = yield* scratch.ensureScratchProject;
+        // Someone runs `git init` in a folder above the data folder, such as the home folder.
+        yield* git(baseDir, ["init", "--quiet"]);
+
+        const folder = yield* scratch.folderForThread({
+          projectId,
+          threadId: ThreadId.make("thread-after-home-git-init"),
+          text: "Summarize this",
+        });
+
+        if (Option.isSome(folder)) {
+          assert.notEqual(yield* gitWorkflow.repositoryRoot(folder.value), baseDir);
+        }
+      }),
+    ),
 );
 
 it.effect("leaves threads in other projects alone", () =>

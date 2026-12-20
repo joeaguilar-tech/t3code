@@ -1,4 +1,4 @@
-import { msg } from "gt-react-native";
+import { msg, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { useRoute } from "@react-navigation/native";
 import {
@@ -18,7 +18,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Keyboard, Platform } from "react-native";
-import { m } from "../../i18n/messages";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAppForeground } from "../../lib/appState";
 import { rootNavigationRef } from "../../lib/rootNavigation";
@@ -48,6 +47,7 @@ export function useVoiceMode(input: {
   readonly sendSpokenMessage: (text: string) => Promise<string>;
 }) {
   const route = useRoute();
+  const resolve = useMessages();
   const liveOwner = useSyncExternalStore(voiceModeSessions.subscribe, voiceModeSessions.getOwner);
   const voiceInput = useVoiceInputCapture();
   const foreground = useAppForeground();
@@ -96,6 +96,8 @@ export function useVoiceMode(input: {
     liveOwner === null &&
     Platform.OS === "ios" &&
     input.enabled &&
+    // Voice mode transcribes through dictation, so turning dictation off hides it.
+    !(AsyncResult.isSuccess(preferences) && preferences.value.dictationEnabled === false) &&
     threadKey !== null &&
     runs !== undefined &&
     messages !== undefined;
@@ -135,7 +137,7 @@ export function useVoiceMode(input: {
       onCaptureChange: setCapturePhase,
       onError(message) {
         end();
-        Dialog.alert(m(msg("Voice mode stopped")), message);
+        Dialog.alert(resolve(msg("Voice mode stopped")), message);
       },
     });
     const controller = new VoiceModeController({

@@ -35,11 +35,6 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
   return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
 });
 
-vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
-  ...(await original()),
-  trackRpcRequestSent: () => {},
-}));
-
 // Keep the home route open while its automatic draft creation is pending.
 vi.mock(import("~/hooks/useHandleNewThread"), async (original) => {
   const startDraft = () => new Promise<never>(() => {});
