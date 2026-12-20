@@ -26,13 +26,6 @@ Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat �
 
 In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right` to return to search or move into effort levels, and `Up`/`Down`/`Enter` to select.
 
-## Sidebar environment filter
-
-- `ctrl+shift+0`: Shows all environments in the sidebar.
-- `ctrl+shift+1`–`ctrl+shift+9`: Shows only that environment, in the sidebar menu's order. A number beyond the environment count does nothing.
-
-`ctrl` is the Control key on every platform (⌃⇧ on macOS). On the Usage page, `mod+shift+1`–`mod+shift+4` select Usage periods. With multiple environments, the command palette offers **Show all environments** and **Show only <environment label>**. Remap under **Sidebar: Show All Environments** and **Sidebar: Show Only Environment 1**–**9** in **Settings → Keybindings**.
-
 ## Copy pull request and thread references
 
 - `mod+shift+c`: Copies the open PR's URL (or copies a thread chip link when no PR is open).
@@ -97,7 +90,8 @@ The last matching rule in `keybindings.json` wins, even across different command
 - `chat.citeSelection`: Cites the text selected in an assistant message, like clicking **Cite** (unbound by default).
 - `thread.undo` (`mod+z`): Undoes recent sidebar actions (unpin, settle, snooze, archive, discard draft) within 5 seconds, including consecutive actions of the same kind.
 - `navigation.back` (`mod+[`) / `navigation.forward` (`mod+]`): Moves through visited pages.
-- `thread.recent.next` (`ctrl+tab`) / `thread.recent.previous` (`ctrl+shift+tab`): Switches between recently used threads in this window. A quick press returns to the previous thread; hold Ctrl to see the list, press Tab to move, and release to open (Escape cancels). On by default in the desktop app only, because browsers reserve `Ctrl+Tab`; in a browser, bind another Ctrl shortcut. A binding without Ctrl switches straight to the previous thread.
+- On desktop, `Ctrl+Tab` (`thread.next`) and `Ctrl+Shift+Tab` (`thread.previous`) cycle through the sidebar in the same order as `mod+1` through `mod+9`. Browsers reserve these shortcuts for tabs.
+- To switch by visit history, assign shortcuts to `thread.recent.next` and `thread.recent.previous` in **Settings → Keybindings**. With a Ctrl shortcut, hold Ctrl to see the list, press Tab to move, then release Ctrl to open the selected thread. Press Escape to cancel.
 - `chat.new` / `chat.newLocal` / `chat.newWithoutProject` (`mod+alt+n`): Start new threads using your [new-thread defaults](./thread-sidebar.md#start-a-thread) or [without a project](./thread-sidebar.md#start-without-a-project).
 
 ## Reserved and platform shortcuts

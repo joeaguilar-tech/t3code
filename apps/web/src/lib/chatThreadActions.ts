@@ -6,7 +6,6 @@ import type {
   ProjectId,
   ScopedProjectRef,
 } from "@t3tools/contracts";
-import { resolveSidebarNewThreadProjectRef } from "../components/Sidebar.environment";
 import type { ComposerThreadDraftState, DraftThreadEnvMode } from "../composerDraftStore";
 
 type ComposerModelSelectionState = Pick<
@@ -105,13 +104,8 @@ export function resolveThreadActionProjectRef(
 
 export async function startNewThreadFromContext(
   context: ChatThreadActionContext,
-  options?: { environmentId: EnvironmentId | null },
 ): Promise<boolean> {
-  const projectRef = resolveSidebarNewThreadProjectRef(
-    resolveThreadActionProjectRef(context),
-    context.defaultProjectRef,
-    options?.environmentId ?? null,
-  );
+  const projectRef = resolveThreadActionProjectRef(context);
   if (!projectRef) {
     return false;
   }

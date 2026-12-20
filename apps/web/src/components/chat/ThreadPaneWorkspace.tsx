@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { readThreadInlinePanelWidth } from "../../hooks/usePreviewPanelInlineSize";
+import { useClientSettings } from "../../hooks/useSettings";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { observeResize } from "../../lib/observeResize";
 import { notifyPaneWorkspaceChanged, setPaneWorkspace } from "../../lib/panePlacement";
@@ -78,6 +79,7 @@ export function ThreadPaneWorkspace({
   const measure = useStableCallback(() =>
     measureTrackWidth(track?.getBoundingClientRect().width ?? 0),
   );
+  const sharedPanelWidth = useClientSettings((settings) => settings.sharedPanelWidth);
   const measureCapacity = useStableCallback((targetKey: string | undefined) => {
     if (!row) return 1;
     const rowWidth = row.getBoundingClientRect().width;
@@ -96,7 +98,7 @@ export function ThreadPaneWorkspace({
           : 0;
       const panelWidth = Math.max(
         livePanelWidth,
-        readThreadInlinePanelWidth(targetKey, row.clientWidth),
+        readThreadInlinePanelWidth(targetKey, row.clientWidth, sharedPanelWidth),
       );
       return measureTrackWidth(rowWidth - panelWidth);
     }

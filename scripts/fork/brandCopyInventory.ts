@@ -139,6 +139,10 @@ export const BRAND = {
       '["Another t3 at ",["path"]," runs first in a new terminal. Remove it to use T3 Code\'s."]',
     ],
     "003d296d65c98d09": ["MESSAGE_TREE", '"Run T3 Code\'s CLI as `t3` from any terminal."'],
+    fa6555b0b7d0ae5c: [
+      "MESSAGE_TREE",
+      '["Run T3 Code\'s CLI as `t3` from any terminal in WSL (",["distro"],")."]',
+    ],
     "8ab39dcbb580141d": ["MESSAGE_TREE", '["Managed by T3 Code · v",["version"],"."]'],
     "971ac9e4c3a1fbad": ["MESSAGE_TREE", '"Managed by T3 Code."'],
     "76b43259ce12e1d7": ["MESSAGE_TREE", '"T3 Code downloads and manages Codex for you."'],

@@ -17,7 +17,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
     projectExpandedById: {},
     projectOrder: [],
     sidebarProjectScopeKeys: [],
-    sidebarEnvironmentId: null,
+    sidebarExcludedEnvironmentIds: [],
     threadLastVisitedAtById: {},
     defaultAdvertisedEndpointKey: null,
     pullRequestMergeMethod: "merge",
@@ -68,6 +68,7 @@ describe("uiStateStore pure functions", () => {
 describe("parsePersistedState", () => {
   it("hydrates raw UI-owned state without server entities", () => {
     const parsed = parsePersistedState({
+      sidebarExcludedEnvironmentIds: ["studio", "", " ", "offline-host", "studio"],
       projectExpandedById: {
         logical: false,
         invalid: "no" as unknown as boolean,
@@ -90,7 +91,24 @@ describe("parsePersistedState", () => {
       },
       defaultAdvertisedEndpointKey: "desktop-core:lan:http",
       sidebarProjectScopeKeys: [],
-      sidebarEnvironmentId: null,
+      sidebarExcludedEnvironmentIds: ["studio", "offline-host"],
+      pullRequestMergeMethod: "merge",
+    });
+  });
+
+  it("loads state saved by the retired fork environment filter", () => {
+    const saved = {
+      projectOrder: ["physical-a"],
+      sidebarEnvironmentId: "studio",
+    } as PersistedUiState;
+
+    expect(parsePersistedState(saved)).toEqual({
+      projectExpandedById: {},
+      projectOrder: ["physical-a"],
+      threadLastVisitedAtById: {},
+      defaultAdvertisedEndpointKey: null,
+      sidebarProjectScopeKeys: [],
+      sidebarExcludedEnvironmentIds: [],
       pullRequestMergeMethod: "merge",
     });
   });
@@ -163,26 +181,9 @@ describe("uiStateStore persistence", () => {
     });
   });
 
-  it("saves a chosen sidebar environment and its clearing", async () => {
-    const tab = Object.assign(new EventTarget(), { localStorage: localStorageStub });
-    vi.stubGlobal("window", tab);
-    vi.resetModules();
-    const { useUiStateStore } = await import("./uiStateStore");
-    const environmentId = EnvironmentId.make("environment-work");
-    const saved = () =>
-      JSON.parse(localStorageStub.getItem(PERSISTED_STATE_KEY)!).sidebarEnvironmentId;
-
-    useUiStateStore.getState().setSidebarEnvironmentId(environmentId);
-    tab.dispatchEvent(new Event("beforeunload"));
-    expect(saved()).toBe(environmentId);
-
-    useUiStateStore.getState().setSidebarEnvironmentId(null);
-    tab.dispatchEvent(new Event("beforeunload"));
-    expect(saved()).toBeNull();
-  });
-
   it("persists raw UI preferences including thread visit markers", () => {
     const state = makeUiState({
+      sidebarExcludedEnvironmentIds: [EnvironmentId.make("studio")],
       projectExpandedById: {
         logical: false,
       },
@@ -208,25 +209,12 @@ describe("uiStateStore persistence", () => {
       },
       defaultAdvertisedEndpointKey: "desktop-core:lan:http",
       sidebarProjectScopeKeys: [],
-      sidebarEnvironmentId: null,
       sidebarProjectScopeKey: null,
+      sidebarExcludedEnvironmentIds: ["studio"],
       pullRequestMergeMethod: "merge",
     });
     expect(parsePersistedState(persisted)).toEqual({
       ...state,
     });
-  });
-
-  it("round-trips the sidebar environment and drops malformed values", () => {
-    const environmentId = EnvironmentId.make("environment-work");
-    persistState(makeUiState({ sidebarEnvironmentId: environmentId }));
-    const persisted = JSON.parse(localStorageStub.getItem(PERSISTED_STATE_KEY) ?? "{}");
-    expect(parsePersistedState(persisted).sidebarEnvironmentId).toBe(environmentId);
-    for (const value of [undefined, null, "", " ", 42, {}, []]) {
-      expect(
-        parsePersistedState({ sidebarEnvironmentId: value } as PersistedUiState)
-          .sidebarEnvironmentId,
-      ).toBeNull();
-    }
   });
 });

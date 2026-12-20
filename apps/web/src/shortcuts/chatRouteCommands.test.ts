@@ -8,10 +8,8 @@ import * as settings from "../hooks/useSettings";
 import * as storage from "../hooks/useLocalStorage";
 import * as threadActions from "../lib/chatThreadActions";
 import * as entities from "../state/entities";
-import { appAtomRegistry } from "../rpc/atomRegistry";
-import { environmentSummaries } from "../state/presentation";
-import { useUiStateStore } from "../uiStateStore";
 import * as projectsState from "../state/projects";
+import { useUiStateStore } from "../uiStateStore";
 import { Atom } from "effect/reactivity";
 import type { Project } from "../types";
 import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
@@ -71,9 +69,6 @@ describe("new thread commands", () => {
     } else {
       expect(openPicker).not.toHaveBeenCalled();
       expect(startLocal).toHaveBeenCalledOnce();
-      expect(startLocal.mock.calls[0]?.[1]).toEqual(
-        scenario.command === "chat.new" ? { environmentId: null } : undefined,
-      );
       expect(startLocal.mock.calls[0]![0].defaultProjectRef).toEqual({
         environmentId: "local",
         projectId: scenario.count === 1 ? "active" : "idle",
@@ -104,52 +99,30 @@ describe("new thread commands", () => {
       primaryEnvironmentId: null,
       resolveEnvironmentLabel: () => null,
     })[0]!.projectKey;
+    const previous = useUiStateStore.getState();
+    stack.defer(() => useUiStateStore.setState(previous, true));
     useUiStateStore.setState({ sidebarProjectScopeKeys: [idleKey] });
-    stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
 
-    register.mock.calls[0]![0]["chat.new"]!({
-      preventDefault: vi.fn(),
-      stopPropagation: vi.fn(),
-    } as unknown as KeyboardEvent);
+    const start = () =>
+      register.mock.calls[0]![0]["chat.new"]!({
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      } as unknown as KeyboardEvent);
 
+    start();
     expect(openPicker).not.toHaveBeenCalled();
     expect(handleNewThread).toHaveBeenCalledWith({ environmentId: "local", projectId: "idle" });
-  });
-});
 
-describe("sidebar environment commands", () => {
-  it.each([
-    { command: "sidebar.environment.1", expected: "work", claimed: true },
-    { command: "sidebar.environment.2", expected: "personal", claimed: true },
-    { command: "sidebar.environment.9", expected: "initial", claimed: false },
-    { command: "sidebar.environment.all", expected: null, claimed: true },
-  ] as const)("$command selects $expected", ({ command, expected, claimed }) => {
-    const initial = useUiStateStore.getState().sidebarEnvironmentId;
-    using stack = new DisposableStack();
-    stack.defer(() => useUiStateStore.getState().setSidebarEnvironmentId(initial));
-    useUiStateStore.getState().setSidebarEnvironmentId(EnvironmentId.make("initial"));
-    const identities = ["work", "personal"].map((id) => ({
-      environmentId: EnvironmentId.make(id),
-      label: id,
-    }));
-    const originalGet = appAtomRegistry.get.bind(appAtomRegistry);
-    using _identities = vi
-      .spyOn(appAtomRegistry, "get")
-      .mockImplementation((atom) =>
-        atom === environmentSummaries.identitiesAtom ? identities : originalGet(atom),
-      );
-    using register = vi.spyOn(dispatcher, "registerCommands").mockReturnValue(() => {});
-    stack.defer(installChatRouteCommands({ state: { matches: [] } } as unknown as AnyRouter));
-    const commands = register.mock.calls[0]![0];
-    const preventDefault = vi.fn();
-    const stopPropagation = vi.fn();
-    const handled = commands[command]!({
-      preventDefault,
-      stopPropagation,
-    } as unknown as KeyboardEvent);
-    if (!claimed) expect(handled).toBe(false);
-    expect(useUiStateStore.getState().sidebarEnvironmentId).toBe(expected);
-    expect(preventDefault).toHaveBeenCalledTimes(claimed ? 1 : 0);
-    expect(stopPropagation).toHaveBeenCalledTimes(claimed ? 1 : 0);
+    const remote = { ...project("remote"), environmentId: EnvironmentId.make("studio") };
+    _projects.mockReturnValue([project("idle"), remote]);
+    useUiStateStore.setState({
+      sidebarProjectScopeKeys: [],
+      sidebarExcludedEnvironmentIds: [EnvironmentId.make("local")],
+    });
+    start();
+    expect(handleNewThread).toHaveBeenLastCalledWith({
+      environmentId: "studio",
+      projectId: "remote",
+    });
   });
 });
