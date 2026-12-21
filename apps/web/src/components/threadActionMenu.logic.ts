@@ -423,8 +423,8 @@ export function buildSidebarThreadMenuItems(
     ...(state.supports.mute
       ? [
           state.isMuted
-            ? { id: "unmute" as const, label: resolve(msg("Unmute notifications")) }
-            : { id: "mute" as const, label: resolve(msg("Mute notifications")) },
+            ? { id: "unmute" as const, label: resolve(msg("Unmute routine notifications")) }
+            : { id: "mute" as const, label: resolve(msg("Mute routine notifications")) },
         ]
       : []),
   ];
@@ -695,8 +695,16 @@ export function buildThreadActionMenuItems(
     ...(state.supports.mute
       ? [
           state.isMuted
-            ? { id: "unmute" as const, label: resolve(msg("Unmute notifications")), icon: "bell" }
-            : { id: "mute" as const, label: resolve(msg("Mute notifications")), icon: "bell-off" },
+            ? {
+                id: "unmute" as const,
+                label: resolve(msg("Unmute routine notifications")),
+                icon: "bell",
+              }
+            : {
+                id: "mute" as const,
+                label: resolve(msg("Mute routine notifications")),
+                icon: "bell-off",
+              },
         ]
       : []),
     {

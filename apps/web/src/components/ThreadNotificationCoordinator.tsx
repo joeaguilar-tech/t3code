@@ -5,6 +5,7 @@ import {
   type PendingSubagentRequest,
   presentThreadShell,
 } from "@t3tools/client-runtime/state/models";
+import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import type { AnyRouter } from "@tanstack/react-router";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
@@ -368,9 +369,10 @@ export function startThreadNotifications(
     const now = Date.now();
     for (const [prior, state] of changed) {
       entry.gate.observe(state.thread.id, prior, state, {
-        // Muted threads stay tracked like archived ones, so unmuting never replays old alerts.
-        archived: state.thread.archivedAt !== null || state.raw.mutedAt != null,
+        archived: state.thread.archivedAt !== null,
+        // A muted thread still alerts when it needs you; its finished turns stay silent.
         quiet:
+          !resolveThreadAlertKinds(state.raw.mutedAt != null).notifyOnCompletion ||
           state.raw.latestRunStopRequested === true ||
           state.raw.latestRunQuiet === true ||
           !inProjectScope(environmentId, state.thread),

@@ -252,6 +252,7 @@ jobs:
           (cd apps/server && run_filtered vp test run src/relay src/orchestration-v2 -t "mute|Mute") || ok=false
           (cd packages/client-runtime && run_filtered vp test run src/state -t "mute|Mute") || ok=false
           (cd apps/web && run_filtered vp test run --project unit src/hooks src/components -t "mute|Mute") || ok=false
+          (cd apps/web && run vp test run --project browser src/components/ThreadNotificationCoordinator.badge.browser.test.ts) || ok=false
           (cd apps/web && run vp test run --project unit src/components/Sidebar.logic.test.ts src/components/Sidebar.drag.test.ts) || ok=false
           (cd packages/client-runtime && run vp test run src/state/automationThreads.test.ts) || ok=false
           (cd packages/shared && run vp test run src/cliRelease.test.ts) || ok=false
