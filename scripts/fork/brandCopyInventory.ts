@@ -771,6 +771,44 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // The MCP gateway runs on the environment's server, which may run upstream T3 Code.
+    "4674823505f89562": [
+      "MESSAGE_TREE",
+      '"Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent\'s config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "10ebf59714ace649": [
+      "MESSAGE_TREE",
+      '"Servers from your agents\' own configs. Add one to T3 Code from web or desktop."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    e2ee6e4a9f2bcaaa: [
+      "MESSAGE_TREE",
+      '"Turned off in settings. T3 Code still holds its sign-in."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    cc1a9b02fe13c9a9: ["MESSAGE_TREE", '"Runs on this machine. T3 Code still holds its sign-in."'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "507dc2d8e54de112": [
+      "MESSAGE_TREE",
+      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in. T3 Code still holds its sign-in."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "9707bea3eb79cb1a": [
+      "MESSAGE_TREE",
+      '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    b29ec552c308203a: [
+      "MESSAGE_TREE",
+      '"T3 Code signs out unless another configuration uses this sign-in."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "4f168b63675a02e1": ["MESSAGE_TREE", '"Agents stop getting it from T3 Code."'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "961326a902d7b9df": ["MESSAGE_TREE", '["Remove ",["server"]," from T3 Code"]'],
     // The setting applies to the environment's server, which may run upstream T3 Code.
     b13dfb8a465528df: [
       "MESSAGE_TREE",

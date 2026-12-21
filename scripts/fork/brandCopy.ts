@@ -176,6 +176,9 @@ function createCopyEdits(
       );
     }
     const extras = EXTRA_COPY[path];
+    if (extras && path.startsWith(appRoot) && path.endsWith(".html")) {
+      return htmlExtraEdits(path, code, extras, rename);
+    }
     if (
       ![appRoot, "packages/shared/src/", "packages/client-runtime/src/"].some((prefix) =>
         path.startsWith(prefix),
@@ -249,6 +252,36 @@ function createCopyEdits(
     }
     return [...edits.values()];
   };
+}
+
+// Raw HTML templates are not parsed, so their extras match as plain text.
+function htmlExtraEdits(
+  path: string,
+  code: string,
+  extras: (typeof EXTRA_COPY)[string],
+  rename: (text: string) => string,
+): Edit[] {
+  const edits: Edit[] = [];
+  for (const entry of extras) {
+    const { text, matchCount, occurrences } =
+      typeof entry === "string" ? { text: entry, matchCount: 1, occurrences: [0] } : entry;
+    const starts: number[] = [];
+    for (let at = code.indexOf(text); at !== -1; at = code.indexOf(text, at + text.length)) {
+      starts.push(at);
+    }
+    if (starts.length !== matchCount) {
+      throw new Error(
+        `Expected ${matchCount} occurrences of "${text}" in ${path}, found ${starts.length}`,
+      );
+    }
+    for (const index of occurrences) {
+      for (const match of text.matchAll(/T3(?:-|\s+)Code/g)) {
+        const start = starts[index]! + match.index;
+        edits.push({ start, end: start + match[0].length, text: rename(match[0]) });
+      }
+    }
+  }
+  return edits;
 }
 
 export function createBrandCopy(
