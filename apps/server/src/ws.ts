@@ -2274,7 +2274,7 @@ export const layerServerConfigWsRpc = (options: {
   readonly currentSession: EnvironmentAuth.AuthenticatedSession;
   readonly settingsClient: ServerSettings.SettingsClient;
   readonly placement?: SocketPanePlacement | undefined;
-  /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
+  /** A direct connection can upload files above the usual limit. */
   readonly directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"] | undefined;
 }) =>
   ServerConfigWsRpcGroup.toLayer(
@@ -3368,7 +3368,7 @@ const layerWsRpc = (
   reportProfiles: ServerBrowser.ProfileReporter,
   settingsClient: ServerSettings.SettingsClient,
   placement?: SocketPanePlacement,
-  /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
+  /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
 ) =>
   Layer.mergeAll(
