@@ -1,3 +1,4 @@
+import { UPSTREAM_TELEMETRY_DEFAULT } from "@t3tools/shared/forkTelemetry";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -196,7 +197,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       ).pipe(Effect.provideService(HostProcess.Environment, env));
       assert.deepEqual(
         batches.flat().map((event) => event.event),
-        ["test.allowed"],
+        UPSTREAM_TELEMETRY_DEFAULT ? ["test.allowed"] : [],
       );
     }),
   );
