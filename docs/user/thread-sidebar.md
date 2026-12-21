@@ -179,7 +179,7 @@ Ask a quick side question about a thread without polluting its history. A side c
 
 ## Mute a thread
 
-Choose **Mute routine notifications** from a thread's menu to quiet its finished turns on every device: desktop and browser notifications, sounds, in-app toasts, and mobile push. A muted thread still alerts you when it needs you: an approval, a question, or a failed turn. The thread still shows its status in the sidebar. Use it for threads you check on your own schedule, such as a scheduled review bot.
+Choose **Mute routine notifications** from a thread's menu to quiet its finished turns on every device: desktop and browser notifications, sounds, in-app toasts, and mobile push. A muted thread still alerts you when it needs you, such as for an approval, a question, or a failed turn. The thread still shows its status in the sidebar. Use it for threads you check on your own schedule, such as a scheduled review bot.
 
 - Choose **Unmute routine notifications** to turn every alert back on. Turns that finished while the thread was muted stay quiet.
 - You can also ask an agent to mute its own thread.
