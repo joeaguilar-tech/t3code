@@ -194,9 +194,9 @@ export const BRAND = {
       "JSX",
       '"T3 Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it."',
     ],
-    "4674823505f89562": [
+    "26cd67453faa971d": [
       "MESSAGE_TREE",
-      '"Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent\'s config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts."',
+      '"T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts."',
     ],
     ce6a3933a976ac7e: [
       "JSX",
@@ -292,6 +292,10 @@ export const BRAND = {
     "9707bea3eb79cb1a": [
       "MESSAGE_TREE",
       '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
+    ],
+    "75bda118b81be0be": [
+      "MESSAGE_TREE",
+      "\"T3 Code couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the T3 Code server.\"",
     ],
     "871c4d2ef9412bb1": [
       "JSX",
@@ -772,9 +776,9 @@ export const KEEP = {
   },
   mobile: {
     // The MCP gateway runs on the environment's server, which may run upstream T3 Code.
-    "4674823505f89562": [
+    "26cd67453faa971d": [
       "MESSAGE_TREE",
-      '"Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent\'s config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts."',
+      '"T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts."',
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     "10ebf59714ace649": [
@@ -797,6 +801,11 @@ export const KEEP = {
     "9707bea3eb79cb1a": [
       "MESSAGE_TREE",
       '"Plain HTTP to another machine; T3 Code won\'t send it a sign-in."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "75bda118b81be0be": [
+      "MESSAGE_TREE",
+      "\"T3 Code couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the T3 Code server.\"",
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     b29ec552c308203a: [
