@@ -447,6 +447,8 @@ export function resolvePresenceHold(input: {
 const isAttentionPhase = (phase: string | undefined) =>
   phase === "waiting_for_approval" || phase === "waiting_for_input";
 const isTerminalPhase = (phase: string | undefined) => phase === "completed" || phase === "failed";
+// Mirrors the clients' "only when a thread needs you": approvals, questions and failures.
+const needsYouPhase = (phase: string | undefined) => isAttentionPhase(phase) || phase === "failed";
 
 // Mirrors the relay: only entering attention or terminal from outside it rings.
 function ringsAfter(publishedIdentity: string | undefined, phase: string | undefined): boolean {
@@ -494,7 +496,7 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
       // Publishing a waiting subagent republishes its top-level thread.
       if (subagentUserWait(thread) !== null) return true;
       const project = projectById.get(thread.projectId);
-      if (!project || thread.mutedAt != null) {
+      if (!project) {
         return false;
       }
       const state = projectThreadAwarenessV2({
@@ -504,6 +506,7 @@ export function resolveAgentAwarenessRelayActiveThreadIds(input: {
       });
       return (
         state !== null &&
+        (thread.mutedAt == null || needsYouPhase(state.phase)) &&
         (state.phase !== "completed" && state.phase !== "failed"
           ? true
           : terminalWorkSinceStart(thread, input.startedAt))
@@ -798,10 +801,8 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       // Subagents and side chats have no relay rows to clear; per-event tombstones would needlessly redeliver user aggregates.
       return;
     }
-    // A muted thread publishes like an archived one, so the relay clears it
-    // and no device is alerted.
-    const thread =
-      threadShell === null || threadShell.archivedAt !== null || threadShell.mutedAt != null
+    let thread =
+      threadShell === null || threadShell.archivedAt !== null
         ? Option.none<AgentAwarenessThread>()
         : Option.some(threadShell);
     const project = Option.isSome(thread)
@@ -813,6 +814,17 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       project,
       pendingSubagentRequest: yield* currentSubagentRequestFor(threadId),
     });
+    // A muted thread publishes like an archived one unless it needs you, so the relay
+    // clears its row and only approvals, questions and failures alert a device.
+    if (threadShell?.mutedAt != null && !needsYouPhase(snapshot.state?.phase)) {
+      thread = Option.none();
+      snapshot = resolveAgentAwarenessRelayPublishSnapshot({
+        environmentId,
+        thread,
+        project,
+        pendingSubagentRequest: null,
+      });
+    }
     const terminalIdentity =
       snapshot.state?.phase === "completed" || snapshot.state?.phase === "failed"
         ? `${snapshot.state.phase}:${threadShell?.latestRunId}:${threadShell?.latestRunCompletedAt == null ? snapshot.state.updatedAt : DateTime.formatIso(threadShell.latestRunCompletedAt)}`

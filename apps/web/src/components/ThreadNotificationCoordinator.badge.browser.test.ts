@@ -144,6 +144,7 @@ const thread = {
   id: "thread",
   title: "Test thread",
   archivedAt: null as string | null,
+  mutedAt: null as string | null,
   hasPendingApprovals: false,
   hasPendingUserInput: false,
   pendingRequestId: "request-1",
@@ -202,6 +203,7 @@ function toV2ThreadShell(input: typeof thread) {
       ? DateTime.makeUnsafe(latestTurn.completedAt)
       : undefined,
     archivedAt: input.archivedAt ? DateTime.makeUnsafe(input.archivedAt) : null,
+    mutedAt: input.mutedAt ? DateTime.makeUnsafe(input.mutedAt) : null,
     settledOverride: null,
     settledAt: null,
     lastVisitedAt: null,
@@ -552,4 +554,51 @@ it("notifies like the sidebar when the filtered project has not loaded", async (
   );
   await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
   expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Thread completed"]);
+});
+
+it("still notifies a muted thread that needs you, but not its finished turns", async () => {
+  await using app = setup();
+  state.mode = "notifications-and-sound";
+  app.setEnvironmentIds(["one"]);
+  app.start();
+  const mutedAt = "2026-09-13T06:00:00.000Z";
+  const titles = () => TestNotification.sent.map(({ title }) => title);
+  state.shells.set("one", shell({ mutedAt }));
+
+  state.shells.set("one", shell({ mutedAt, hasPendingApprovals: true }));
+  await vi.waitFor(() => expect(titles()).toEqual(["Approval needed"]));
+  state.shells.set("one", shell({ mutedAt }));
+  state.shells.set(
+    "one",
+    shell({ mutedAt, hasPendingUserInput: true, pendingRequestId: "request-2" }),
+  );
+  await vi.waitFor(() => expect(titles()).toEqual(["Approval needed", "Input needed"]));
+
+  state.shells.set(
+    "one",
+    shell({
+      mutedAt,
+      latestTurn: { turnId: "done", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+    }),
+  );
+  state.shells.set(
+    "one",
+    shell({ mutedAt, latestTurn: { turnId: "broken", state: "running", completedAt: null } }),
+  );
+  state.shells.set(
+    "one",
+    shell({
+      mutedAt,
+      latestTurn: { turnId: "broken", state: "error", completedAt: "2026-09-13T07:00:02.000Z" },
+    }),
+  );
+  await vi.waitFor(() =>
+    expect(titles()).toEqual(["Approval needed", "Input needed", "Thread failed"]),
+  );
+  expect(state.sound).toHaveBeenCalledTimes(3);
+
+  const finished = { turnId: "later", state: "completed", completedAt: "2026-09-13T07:00:03.000Z" };
+  state.shells.set("one", shell({ mutedAt, latestTurn: finished }));
+  state.shells.set("one", shell({ latestTurn: finished }));
+  expect(titles()).toEqual(["Approval needed", "Input needed", "Thread failed"]);
 });

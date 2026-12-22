@@ -1844,8 +1844,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ...(props.muteSupported
         ? [
             thread.mutedAt != null
-              ? { id: "unmute", title: gt`Unmute notifications`, image: "bell" }
-              : { id: "mute", title: gt`Mute notifications`, image: "bell.slash" },
+              ? { id: "unmute", title: gt`Unmute routine notifications`, image: "bell" }
+              : { id: "mute", title: gt`Mute routine notifications`, image: "bell.slash" },
           ]
         : []),
     ],

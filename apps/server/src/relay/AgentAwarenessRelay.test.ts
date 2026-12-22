@@ -154,6 +154,8 @@ describe("startup agent activity", () => {
     const newCompleted = ThreadId.make("new-completed");
     const oldFailed = ThreadId.make("old-failed");
     const newFailed = ThreadId.make("new-failed");
+    const mutedApproval = ThreadId.make("muted-approval");
+    const mutedFailed = ThreadId.make("muted-failed");
     const ids = AgentAwarenessRelay.resolveAgentAwarenessRelayActiveThreadIds({
       environmentId: EnvironmentId.make("relay-env"),
       startedAt,
@@ -183,9 +185,26 @@ describe("startup agent activity", () => {
         shell({ id: ThreadId.make("idle"), status: "idle" }),
         shell({ id: ThreadId.make("missing-project"), projectId: ProjectId.make("missing") }),
         shell({ id: ThreadId.make("muted"), mutedAt: DateTime.makeUnsafe(NOW) }),
+        shell({
+          id: ThreadId.make("muted-completed"),
+          mutedAt: DateTime.makeUnsafe(NOW),
+          status: "completed",
+          latestRunCompletedAt: DateTime.makeUnsafe("2026-09-04T12:00:01.000Z"),
+        }),
+        shell({
+          id: mutedApproval,
+          mutedAt: DateTime.makeUnsafe(NOW),
+          pendingRuntimeRequest: approval,
+        }),
+        shell({
+          id: mutedFailed,
+          mutedAt: DateTime.makeUnsafe(NOW),
+          status: "failed",
+          latestRunCompletedAt: DateTime.makeUnsafe("2026-09-04T12:00:01.000Z"),
+        }),
       ],
     });
-    assert.deepStrictEqual(ids, [THREAD_ID, newCompleted, newFailed]);
+    assert.deepStrictEqual(ids, [THREAD_ID, newCompleted, newFailed, mutedApproval, mutedFailed]);
   });
 });
 
@@ -1243,6 +1262,49 @@ describe("AgentAwarenessRelay", () => {
       yield* TestClock.adjust("5 seconds");
       yield* relay.drain;
       assert.equal(publications.length, 2);
+    }),
+  );
+
+  it.effect("alerts a muted thread that needs you, but not for its finished turns", () =>
+    Effect.gen(function* () {
+      const { relay, currentShell, publications } = yield* makeMuteRelay();
+      const mutedAt = yield* DateTime.now;
+      const publishMuted = Effect.fnUntraced(function* (
+        overrides: Partial<OrchestrationV2ThreadShell>,
+      ) {
+        yield* Ref.set(currentShell, shell({ mutedAt, ...overrides }));
+        yield* relay.publishThread(THREAD_ID);
+        yield* TestClock.adjust("5 seconds");
+        yield* relay.drain;
+        return publications.at(-1)?.state?.phase ?? null;
+      });
+
+      assert.equal(
+        yield* publishMuted({ pendingRuntimeRequest: approval }),
+        "waiting_for_approval",
+      );
+      assert.equal(
+        yield* publishMuted({
+          pendingRuntimeRequest: {
+            id: RuntimeRequestId.make("question"),
+            kind: "user_input",
+            createdAt: yield* DateTime.now,
+          },
+        }),
+        "waiting_for_input",
+      );
+      assert.equal(yield* publishMuted({}), null);
+      assert.equal(
+        yield* publishMuted({ status: "failed", latestRunCompletedAt: yield* DateTime.now }),
+        "failed",
+      );
+      yield* publishMuted({});
+      yield* publishMuted({ status: "completed", latestRunCompletedAt: yield* DateTime.now });
+      assert.notInclude(
+        publications.map((publication) => publication.state?.phase),
+        "completed",
+      );
+      assert.equal(publications.at(-1)?.state ?? null, null);
     }),
   );
 
