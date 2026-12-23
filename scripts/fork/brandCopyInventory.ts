@@ -29,6 +29,7 @@ export const BRAND = {
     "5aa542d96a0586e4": ["MESSAGE_TREE", '"Wait a minute. T3 Code retries on its own."'],
     da20a85d67fc4a71: ["MESSAGE_TREE", '"Wait a few minutes. T3 Code retries on its own."'],
     "66be29976146fa46": ["MESSAGE_TREE", '"Restart T3 Code on this device."'],
+    c2ab471c74abf17c: ["MESSAGE_TREE", '"Reload or restart T3 Code on this device."'],
     "883dcb0264d65bf1": [
       "MESSAGE_TREE",
       '"Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept."',
@@ -232,7 +233,7 @@ export const BRAND = {
       "JSX",
       '"T3 Code registers a client itself when the server signs in with OAuth and allows it."',
     ],
-    "47ad995f980033f7": ["JSX", '"T3 Code already has a server with this name."'],
+    c11300489c517d29: ["MESSAGE_TREE", '"T3 Code already has a server with this name."'],
     b98758fde5f1896b: [
       "MESSAGE_TREE",
       '"System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open."',
@@ -247,15 +248,15 @@ export const BRAND = {
       "\"T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.\"",
     ],
     cb2d986e3d65b30a: ["JSX", '"Included with T3 Code. No download needed."'],
-    "1982fcdabf3508e7": [
-      "JSX",
+    b29ec552c308203a: [
+      "MESSAGE_TREE",
       '"T3 Code signs out unless another configuration uses this sign-in."',
     ],
-    "84f36e855a325b37": [
-      "JSX",
+    "654df89ca5d0cb31": [
+      "MESSAGE_TREE",
       '"Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents."',
     ],
-    e1c877654d08f0ac: ["JSX", '"Agents stop getting it from T3 Code."'],
+    "4f168b63675a02e1": ["MESSAGE_TREE", '"Agents stop getting it from T3 Code."'],
     b5e89aa812a44aa8: [
       "MESSAGE_TREE",
       '"If T3 Code does not reopen after it restarts, open it again."',
@@ -391,6 +392,7 @@ export const BRAND = {
     "5aa542d96a0586e4": ["MESSAGE_TREE", '"Wait a minute. T3 Code retries on its own."'],
     da20a85d67fc4a71: ["MESSAGE_TREE", '"Wait a few minutes. T3 Code retries on its own."'],
     "66be29976146fa46": ["MESSAGE_TREE", '"Restart T3 Code on this device."'],
+    c2ab471c74abf17c: ["MESSAGE_TREE", '"Reload or restart T3 Code on this device."'],
     "883dcb0264d65bf1": [
       "MESSAGE_TREE",
       '"Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept."',
@@ -617,9 +619,14 @@ export const KEEP = {
     "303d2bfe3f92dfd1": ["JSX", '["Restart T3 Code on ",{"i":1,"v":"v"},"."]'],
     a561dea696a57dbd: ["MESSAGE_TREE", '"T3 Code app for iPhone and Android"'],
     // Names who collects product usage data (telemetry).
-    b089e0792d542bed: [
+    eaedd21a082e28dd: [
       "JSX",
-      '["T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the"," ",{"t":"a","i":1,"c":"privacy policy"},"."]',
+      '["T3 Code collects pseudonymous product usage data to improve the app. To change the level or turn it off, open Settings. For details, see the"," ",{"t":"a","i":1,"c":"privacy policy"},"."]',
+    ],
+    // Names who collects product usage data (telemetry).
+    "501567d807c92c56": [
+      "MESSAGE_TREE",
+      '"T3 Code is open source. Telemetry tells us how many people use it and which providers and models they use."',
     ],
     "0070a15f6b693068": ["JSX", '"Use T3 Code on your phone"'],
     "5765f408ae142259": ["JSX", '"Get T3 Code"'],
@@ -781,9 +788,40 @@ export const KEEP = {
       '"T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts."',
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
-    "10ebf59714ace649": [
+    "8a15529a74e3f76b": [
       "MESSAGE_TREE",
-      '"Servers from your agents\' own configs. Add one to T3 Code from web or desktop."',
+      '"Servers from your agents\' own configs. Adding one copies it to T3 Code without changing their files."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "148bd28258dc8545": [
+      "MESSAGE_TREE",
+      "\"Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.\"",
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "2658bf077d28e922": [
+      "MESSAGE_TREE",
+      '"T3 Code registers a client itself when the server signs in with OAuth and allows it."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    a09e9567c6f08d66: [
+      "MESSAGE_TREE",
+      '["T3 Code doesn\'t keep these settings: ",["settings"],"."]',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "8c7e8e15a62e2dea": ["MESSAGE_TREE", '"How T3 Code reaches it"'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "66436082d2f0231b": ["MESSAGE_TREE", '["Add ",["server"]," to T3 Code"]'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    dd93409ad3cb22af: [
+      "MESSAGE_TREE",
+      '"Every agent gets it from T3 Code. The agent\'s own config stays as it is."',
+    ],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    c11300489c517d29: ["MESSAGE_TREE", '"T3 Code already has a server with this name."'],
+    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
+    "654df89ca5d0cb31": [
+      "MESSAGE_TREE",
+      '"Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents."',
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     e2ee6e4a9f2bcaaa: [

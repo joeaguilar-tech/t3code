@@ -48,7 +48,8 @@ const decodeSentBatch = Schema.decodeSync(SentBatch);
 interface Harness {
   readonly env?: NodeJS.ProcessEnv;
   readonly policy?: ManagedPolicyDocument;
-  readonly settings?: Partial<Pick<Settings, "telemetryTier" | "telemetryTierUpdatedAt">>;
+  /** Fork: omitting `telemetryTier` saves upstream's default, Minimal; `null` saves no choice. */
+  readonly settings?: Partial<Pick<Settings, "telemetryTier" | "telemetryTierUpdatedAt">> | null;
   /** The status the endpoint answers each send with, in order; the last one repeats. */
   readonly statuses?: ReadonlyArray<number>;
   /** The first send waits for this before the endpoint answers it. */
@@ -91,7 +92,9 @@ const sentBy = <E>(
               Layer.succeed(HostProcess.Architecture, "arm64"),
               Layer.succeed(HttpClient.HttpClient, client),
               ManagedPolicy.layerTest(policy),
-              ServerSettings.layerTest(settings),
+              ServerSettings.layerTest(
+                settings === null ? {} : { telemetryTier: "minimal", ...settings },
+              ),
             ),
           ),
         ),
@@ -121,6 +124,21 @@ const TURN = {
 };
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService", (it) => {
+  it.effect("fork: sends nothing until the user picks a level", () =>
+    Effect.gen(function* () {
+      const batches = yield* sentBy(
+        (analytics) =>
+          Effect.gen(function* () {
+            assert.equal((yield* analytics.status).effectiveTier, "off");
+            yield* analytics.record("provider.turn.completed", TURN);
+            yield* analytics.flush;
+          }),
+        { settings: null },
+      );
+      assert.deepEqual(batches, []);
+    }),
+  );
+
   it.effect("Minimal keeps only the listed fields and sends them in batches of one tier", () =>
     Effect.gen(function* () {
       const batches = yield* sentBy((analytics) =>
