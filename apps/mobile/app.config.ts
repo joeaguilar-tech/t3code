@@ -550,6 +550,7 @@ const config: ExpoConfig = {
         ] satisfies NonNullable<ExpoConfig["plugins"]>)
       : []),
     "./plugins/withAndroidNetworkSecurityConfig.cjs",
+    "./plugins/withAndroidOptionalHardwareFeatures.cjs",
     "./plugins/withAndroidGradleHeap.cjs",
     "./plugins/withAndroidInputBackground.cjs",
     "./plugins/withAndroidModernPopupMenu.cjs",
