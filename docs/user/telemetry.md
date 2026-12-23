@@ -2,7 +2,7 @@
 
 > **J3 Code:** this fork sends none of this to the T3 Code team by default. Telemetry starts at **Off**, so product usage events and relay connection traces stay off until you choose **Minimal** or **Full** in Settings or set `T3CODE_TELEMETRY_ENABLED=true`. The mobile app's crash reports and connection traces stay off unless you turn on its **Diagnostics** switches. Agent feedback stays off until you turn it on.
 
-Choose **Off**, **Minimal** (the default), or **Full** for telemetry. Usage events do not include prompts, responses or file contents. You can include conversation text in an [agent feedback](#agent-feedback) report that you preview and approve.
+Choose **Off** (the J3 Code default), **Minimal**, or **Full** for telemetry. Usage events do not include prompts, responses or file contents. You can include conversation text in an [agent feedback](#agent-feedback) report that you preview and approve.
 
 Change the level in **Settings → General → Privacy & telemetry** in the web and desktop apps. Settings lists a computer only when its level differs from this device. The mobile app has no level: the computer a phone is connected to sends the usage events, at that computer's level.
 

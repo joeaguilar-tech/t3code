@@ -21,13 +21,9 @@ export function useFocusComposerOnThreadOpen(
       root,
       preserveFocus: consumeInteractionPromotion?.(scopedThreadKey(threadRef)) === true,
       focusComposer: (sideChatId) => {
-        // Keep focus on a sidebar rename input, the draft project picker trigger, or this pane.
+        // Keep focus on a sidebar rename input or the draft project picker trigger.
         const active = root.ownerDocument.activeElement;
-        if (
-          active?.matches("[data-sidebar-row] input, [data-draft-project-trigger]") ||
-          root.contains(active)
-        )
-          return;
+        if (active?.matches("[data-sidebar-row] input, [data-draft-project-trigger]")) return;
         // Thread pop-outs leave conversation tabs in the main window.
         if (sideChatId && root.ownerDocument === document) {
           if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -40,6 +36,8 @@ export function useFocusComposerOnThreadOpen(
           requestWorkspaceFocus({ area: "panel", selector });
           return;
         }
+        // Fork: a side-by-side pane keeps focus already inside it.
+        if (root.contains(active)) return;
         focusComposer();
       },
     });
