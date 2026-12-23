@@ -7795,16 +7795,7 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "sekund",
-        "other": "sekunder"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -12427,19 +12418,7 @@
   "b8e150b2cf039a19": "Approvals and questions ring your phone once you step away.",
   "3a04ba0a5c3955db": "push mobile phone notification quiet silence idle away present desktop",
   "ec87f73857792a6b": "Unread threads",
-  "0479afa2f58749b0": [
-    "Pane group ",
-    ["letter"],
-    ", ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
-      }
-    ]
-  ],
+  "0479afa2f58749b0": ["Pane group ", ["letter"], ", ", ["count", "plural", { "one": [["count"], " thread"], "other": [["count"], " threads"] }]],
   "27dd3cff25d7e809": "Other members.",
   "eaf3beb8101eccd9": "Inget valt",
   "a1cf50ddc345b7f3": "Sök arkiverade trådar",
