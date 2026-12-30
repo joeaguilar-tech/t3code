@@ -1,4 +1,5 @@
-import type { CommandId, OrchestratorMcpFailure } from "@t3tools/contracts";
+import type { CommandId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

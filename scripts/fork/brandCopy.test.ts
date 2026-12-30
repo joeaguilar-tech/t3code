@@ -240,7 +240,7 @@ it("keeps upstream catalog references", async () => {
   expect(Object.keys(KEEP.web)).toEqual(
     expect.arrayContaining([
       "0cb5a221e9e13a4e",
-      "3f2d35c74165d3fb",
+      "05f5b7dd92805b28",
       "5931f5f876e1383d",
       "9aaa21da01497d8d",
     ]),

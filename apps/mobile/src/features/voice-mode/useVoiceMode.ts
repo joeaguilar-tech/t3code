@@ -8,7 +8,7 @@ import {
   type VoiceModeState,
 } from "@t3tools/client-runtime/voice-input";
 import { splitSpokenReply } from "@t3tools/shared/spokenReply";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   useCallback,
   useEffect,

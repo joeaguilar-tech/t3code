@@ -9,5 +9,5 @@
     "../../scripts/fork/brandCopyExtras.ts",
     "../../scripts/fork/brandCopyInventory.ts"
   ],
-  "include": ["src", "vite.config.ts", "../../scripts/lib"]
+  "include": ["src", "scripts", "vite.config.ts", "../../scripts/lib"]
 }

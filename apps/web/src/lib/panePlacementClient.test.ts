@@ -1,9 +1,6 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import {
-  EnvironmentId,
-  ThreadId,
-  PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS } from "@t3tools/contracts/panePlacement";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";
 import { it } from "@effect/vitest";
