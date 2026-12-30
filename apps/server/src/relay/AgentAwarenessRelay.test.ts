@@ -3,8 +3,6 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   EnvironmentId,
-  type HostPowerSnapshot,
-  type ServerSettings as ServerSettingsValue,
   EventId,
   MessageId,
   NodeId,
@@ -14,6 +12,8 @@ import {
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts/baseSchemas";
+import { type ServerSettings as ServerSettingsValue } from "@t3tools/contracts/settings";
+import { type HostPowerSnapshot } from "@t3tools/contracts/background";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2ThreadShell,

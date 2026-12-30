@@ -3,13 +3,13 @@ import {
   CommandId,
   EnvironmentId,
   MessageId,
-  OrchestrationV2DispatchCommandError,
   ProjectId,
   RunId,
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2DispatchCommandError } from "@t3tools/contracts/orchestrationV2";
 import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";

@@ -1,7 +1,13 @@
 import { type RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import { PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS, PanePlacementQueueOverflow, type PanePlacementEvent, type PanePlacementRejection, type PanePlacementReply } from "@t3tools/contracts/panePlacement";
+import {
+  PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS,
+  PanePlacementQueueOverflow,
+  type PanePlacementEvent,
+  type PanePlacementRejection,
+  type PanePlacementReply,
+} from "@t3tools/contracts/panePlacement";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

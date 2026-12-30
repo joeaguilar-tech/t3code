@@ -3309,46 +3309,46 @@ export const layerOrchestrationDispatchWsRpc = (options: {
           }).pipe(
             Effect.andThen(
               enqueueClientCommand(
-                  (command.type === "prepared-run.retry"
-                    ? threadLaunch.retryPreparation(command)
-                    : ThreadMessageIntake.dispatchCommand(
-                        ThreadManagementService.withCreationProvenance(command, {
-                          createdBy: "user",
-                          creationSource:
-                            ("creationSource" in command ? command.creationSource : undefined) ??
-                            "web",
-                        }),
-                        {
+                (command.type === "prepared-run.retry"
+                  ? threadLaunch.retryPreparation(command)
+                  : ThreadMessageIntake.dispatchCommand(
+                      ThreadManagementService.withCreationProvenance(command, {
+                        createdBy: "user",
+                        creationSource:
+                          ("creationSource" in command ? command.creationSource : undefined) ??
+                          "web",
+                      }),
+                      {
                         managesProviders: currentSession.scopes.includes(AuthProvidersManageScope),
-                        },
-                      )
-                  ).pipe(
-                    Effect.provide(intakeContext),
-                    Effect.provideService(
-                      CanRememberProjectApproval,
-                      currentSession.scopes.includes(AuthSettingsWriteScope),
-                    ),
+                      },
+                    )
+                ).pipe(
+                  Effect.provide(intakeContext),
+                  Effect.provideService(
+                    CanRememberProjectApproval,
+                    currentSession.scopes.includes(AuthSettingsWriteScope),
                   ),
+                ),
                 [command.commandId],
               ).pipe(
-                  Effect.tap((result) =>
-                    result.replayed ? Effect.void : recordClientCommandAnalytics(command),
-                  ),
-                  Effect.map((result) => ({ sequence: result.sequence })),
-                  Effect.mapError((cause) => {
-                    if (cause._tag === "EnvironmentAuthorizationError") return cause;
-                    const detail = userFacingDispatchErrorMessage(cause);
-                    const code = dispatchErrorCode(detail);
-                    return new OrchestrationV2DispatchCommandError({
-                      commandId: command.commandId,
-                      commandType: command.type,
-                      message: detail ?? "Failed to dispatch orchestration V2 command",
-                      ...(detail === undefined ? {} : { detail }),
-                      ...(code === undefined ? {} : { code }),
-                      cause,
-                    });
-                  }),
+                Effect.tap((result) =>
+                  result.replayed ? Effect.void : recordClientCommandAnalytics(command),
                 ),
+                Effect.map((result) => ({ sequence: result.sequence })),
+                Effect.mapError((cause) => {
+                  if (cause._tag === "EnvironmentAuthorizationError") return cause;
+                  const detail = userFacingDispatchErrorMessage(cause);
+                  const code = dispatchErrorCode(detail);
+                  return new OrchestrationV2DispatchCommandError({
+                    commandId: command.commandId,
+                    commandType: command.type,
+                    message: detail ?? "Failed to dispatch orchestration V2 command",
+                    ...(detail === undefined ? {} : { detail }),
+                    ...(code === undefined ? {} : { code }),
+                    cause,
+                  });
+                }),
+              ),
             ),
           ),
       });
@@ -3883,161 +3883,161 @@ const layerWsRpc = (
             }).pipe(
               Effect.andThen(
                 enqueueClientCommand(
-                    Effect.gen(function* () {
-                      const projectCheckStartedAt =
-                        input.workspaceStrategy.type === "worktree" &&
-                        input.workspaceStrategy.baseRef === undefined
-                          ? DateTime.formatIso(yield* DateTime.now)
-                          : undefined;
-                      const workspaceStrategy =
-                        yield* threadLaunch.resolveClientWorkspaceStrategy(input);
-                      yield* threadLaunch.checkWorktreeBase({
-                        commandId: input.commandId,
-                        projectId: input.projectId,
-                        workspaceStrategy,
-                      });
-                      return yield* ThreadMessageIntake.launchThread({
-                        ...(projectCheckStartedAt && { projectCheckStartedAt }),
-                        commandId: input.commandId,
-                        ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
-                        ...(input.reuseExistingThread === undefined
-                          ? {}
-                          : { reuseExistingThread: input.reuseExistingThread }),
-                        projectId: input.projectId,
-                        title: input.title,
-                        ...(input.generateTitle === undefined
-                          ? {}
-                          : { generateTitle: input.generateTitle }),
-                        modelSelection: input.modelSelection,
-                        runtimeMode: input.runtimeMode,
-                        interactionMode: input.interactionMode,
-                        workspaceStrategy,
-                        ...(input.group === undefined ? {} : { group: input.group }),
-                        ...(input.initialMessage === undefined
-                          ? {}
-                          : {
-                              initialMessage: {
-                                ...(input.initialMessage.messageId === undefined
-                                  ? {}
-                                  : { messageId: input.initialMessage.messageId }),
-                                text: input.initialMessage.text,
-                                attachments: input.initialMessage.attachments,
-                                ...(input.initialMessage.context === undefined
-                                  ? {}
-                                  : { context: input.initialMessage.context }),
-                              },
-                            }),
-                        createdBy: "user",
-                        creationSource: input.creationSource ?? "web",
-                      });
-                    }).pipe(Effect.provide(intakeContext)),
+                  Effect.gen(function* () {
+                    const projectCheckStartedAt =
+                      input.workspaceStrategy.type === "worktree" &&
+                      input.workspaceStrategy.baseRef === undefined
+                        ? DateTime.formatIso(yield* DateTime.now)
+                        : undefined;
+                    const workspaceStrategy =
+                      yield* threadLaunch.resolveClientWorkspaceStrategy(input);
+                    yield* threadLaunch.checkWorktreeBase({
+                      commandId: input.commandId,
+                      projectId: input.projectId,
+                      workspaceStrategy,
+                    });
+                    return yield* ThreadMessageIntake.launchThread({
+                      ...(projectCheckStartedAt && { projectCheckStartedAt }),
+                      commandId: input.commandId,
+                      ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
+                      ...(input.reuseExistingThread === undefined
+                        ? {}
+                        : { reuseExistingThread: input.reuseExistingThread }),
+                      projectId: input.projectId,
+                      title: input.title,
+                      ...(input.generateTitle === undefined
+                        ? {}
+                        : { generateTitle: input.generateTitle }),
+                      modelSelection: input.modelSelection,
+                      runtimeMode: input.runtimeMode,
+                      interactionMode: input.interactionMode,
+                      workspaceStrategy,
+                      ...(input.group === undefined ? {} : { group: input.group }),
+                      ...(input.initialMessage === undefined
+                        ? {}
+                        : {
+                            initialMessage: {
+                              ...(input.initialMessage.messageId === undefined
+                                ? {}
+                                : { messageId: input.initialMessage.messageId }),
+                              text: input.initialMessage.text,
+                              attachments: input.initialMessage.attachments,
+                              ...(input.initialMessage.context === undefined
+                                ? {}
+                                : { context: input.initialMessage.context }),
+                            },
+                          }),
+                      createdBy: "user",
+                      creationSource: input.creationSource ?? "web",
+                    });
+                  }).pipe(Effect.provide(intakeContext)),
                   [input.commandId, ThreadLaunchService.initialMessageCommandId(input.commandId)],
                 ).pipe(
-                    // A resumed launch is a retry of one already counted.
-                    Effect.tap((result) =>
-                      result.resumed
-                        ? Effect.void
-                        : analytics
-                            .record("client.thread.started", {
-                              ...originProps,
-                              workspaceStrategy: input.workspaceStrategy.type,
-                            })
-                            .pipe(
-                              Effect.andThen(
-                                input.initialMessage === undefined
-                                  ? Effect.void
-                                  : analytics.record("client.turn.requested", originProps),
-                              ),
-                              Effect.ignore,
+                  // A resumed launch is a retry of one already counted.
+                  Effect.tap((result) =>
+                    result.resumed
+                      ? Effect.void
+                      : analytics
+                          .record("client.thread.started", {
+                            ...originProps,
+                            workspaceStrategy: input.workspaceStrategy.type,
+                          })
+                          .pipe(
+                            Effect.andThen(
+                              input.initialMessage === undefined
+                                ? Effect.void
+                                : analytics.record("client.turn.requested", originProps),
                             ),
-                    ),
-                    Effect.map((result) => ({
-                      ...result,
-                      projection: projectThreadProjectionForWire(result.projection),
-                    })),
-                    Effect.catchTags({
-                      AttachmentClaimError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: "Failed to launch thread",
-                          cause,
-                          ...(isOrchestratorThreadAlreadyExistsError(cause.cause)
-                            ? { threadIdTaken: true as const }
-                            : {}),
-                        }),
-                      ServerRuntimeStartupError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: "Failed to launch thread",
-                          cause,
-                        }),
-                      ThreadManagementProviderInstanceDisabledError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchBaseRefError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchBaseRefRequiredError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchBranchExistsError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchBranchConflictError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchNotRepositoryError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      ThreadLaunchRepositoryUnusableError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                      TaskFolderError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: cause.message,
-                          cause,
-                        }),
-                    }),
+                            Effect.ignore,
+                          ),
                   ),
+                  Effect.map((result) => ({
+                    ...result,
+                    projection: projectThreadProjectionForWire(result.projection),
+                  })),
+                  Effect.catchTags({
+                    AttachmentClaimError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: "Failed to launch thread",
+                        cause,
+                        ...(isOrchestratorThreadAlreadyExistsError(cause.cause)
+                          ? { threadIdTaken: true as const }
+                          : {}),
+                      }),
+                    ServerRuntimeStartupError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: "Failed to launch thread",
+                        cause,
+                      }),
+                    ThreadManagementProviderInstanceDisabledError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchBaseRefError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchBaseRefRequiredError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchBranchExistsError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchBranchConflictError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchNotRepositoryError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    ThreadLaunchRepositoryUnusableError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                    TaskFolderError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
+                  }),
+                ),
               ),
             ),
           [ORCHESTRATION_V2_WS_METHODS.subscribePromptSuggestion]: (input) =>

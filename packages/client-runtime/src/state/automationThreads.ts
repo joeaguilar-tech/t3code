@@ -1,7 +1,8 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { scopedThreadKey, scopeThreadRef } from "../environment/scoped.ts";
 import { threadRaisedHandWhileSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";

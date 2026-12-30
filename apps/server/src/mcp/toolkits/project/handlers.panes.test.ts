@@ -3,7 +3,10 @@ import { expect, it } from "@effect/vitest";
 import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type ModelSelection } from "@t3tools/contracts/modelSelection";
-import { type OrchestrationV2StoredEvent, type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import {
+  type OrchestrationV2StoredEvent,
+  type OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import { type Project as ProjectRecord, type ProjectScript } from "@t3tools/contracts/project";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";

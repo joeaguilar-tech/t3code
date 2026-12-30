@@ -12,7 +12,7 @@ import { type PanePlacementReply } from "@t3tools/contracts/panePlacement";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { createPanePlacementClient } from "../../lib/panePlacementClient";

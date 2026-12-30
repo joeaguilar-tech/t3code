@@ -1,14 +1,18 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { PanePlacementQueueOverflow, type PanePlacementEvent, type PanePlacementReply } from "@t3tools/contracts/panePlacement";
+import {
+  PanePlacementQueueOverflow,
+  type PanePlacementEvent,
+  type PanePlacementReply,
+} from "@t3tools/contracts/panePlacement";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 
 import * as Stream from "effect/Stream";
-import { RpcClientError } from "effect/rpc";
+import * as RpcClientError from "effect/rpc/RpcClientError";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
