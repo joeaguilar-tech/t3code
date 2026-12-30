@@ -1,4 +1,4 @@
-import type { OrchestrationV2RunStatus } from "@t3tools/contracts";
+import type { OrchestrationV2RunStatus } from "@t3tools/contracts/orchestrationV2";
 import { resolveComposerDispatchMode } from "@t3tools/client-runtime/state/composer-dispatch";
 import type { VoiceModeRunEvent } from "@t3tools/client-runtime/voice-input";
 import { DEFAULT_FOLLOW_UP_BEHAVIOR, type FollowUpBehavior } from "../../lib/followUpBehavior";

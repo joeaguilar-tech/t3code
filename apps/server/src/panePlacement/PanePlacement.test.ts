@@ -1,11 +1,7 @@
-import {
-  EnvironmentId,
-  OrchestratorMcpFailure,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-  type OrchestrationV2StoredEvent,
-} from "@t3tools/contracts";
+import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2StoredEvent } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";

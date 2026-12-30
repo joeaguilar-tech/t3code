@@ -270,3 +270,16 @@ it("rewrites source through the Vite plugin with a source map", async () => {
   expect(result.code).toContain('element("h1", { textContent: "J3 Code failed to start" })');
   expect(result.map.mappings).not.toBe("");
 });
+
+it("brands listed copy in raw HTML templates and rejects a changed anchor", async () => {
+  const { createBrandCopy } = await implementation();
+  const path = "apps/desktop/src/permissions/macPermissionHelper.html";
+  const code = read(path);
+  const transform = createBrandCopy("j3", "desktop");
+  const branded = transform(code, `${root(path)}?raw`);
+  expect(branded).toContain('draggable="false" />J3 Code');
+  expect(branded).not.toContain("T3 Code");
+  expect(() =>
+    transform(code.replace('draggable="false" />T3 Code', "/>T3 Code"), `${root(path)}?raw`),
+  ).toThrow('draggable="false" />T3 Code');
+});

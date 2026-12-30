@@ -152,6 +152,7 @@ export class VoiceInputSession {
           this.target?.onAudioSessionAcquired,
         ),
       releaseRecording: () => dependencies.releaseRecording(this.target?.retainAudioSession),
+      retryFailedRecording: true,
       canStart: () => dependencies.canStart(this.snapshot.rawAudio),
       getRecordingHandler: () => this.target?.recordingHandler ?? null,
       onStateChange: (state) => this.handleStateChange(state),

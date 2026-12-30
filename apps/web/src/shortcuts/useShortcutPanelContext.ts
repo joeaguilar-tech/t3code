@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { usePreviewAvailable } from "../browser/previewRuntime";
 import {
@@ -6,6 +6,7 @@ import {
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "../rightPanelStore";
+import { usePagePanelRef } from "../state/pagePanel";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 
 export function useShortcutPanelContext(threadRef: ScopedThreadRef | null) {
@@ -16,8 +17,9 @@ export function useShortcutPanelContext(threadRef: ScopedThreadRef | null) {
   const previewSelected = useRightPanelStore(
     (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "preview",
   );
+  const pagePanelRef = usePagePanelRef();
   const rightPanelOpen = useRightPanelStore(
-    (state) => selectThreadRightPanelState(state.byThreadKey, threadRef).isOpen,
+    (state) => selectThreadRightPanelState(state.byThreadKey, threadRef ?? pagePanelRef).isOpen,
   );
   const previewAvailable = usePreviewAvailable(threadRef?.environmentId ?? null);
   return { terminalOpen, previewOpen: previewSelected && previewAvailable, rightPanelOpen };

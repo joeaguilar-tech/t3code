@@ -1,10 +1,6 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import {
-  PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS,
-  type PanePlacementEvent,
-  type PanePlacementReply,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { PANE_PLACEMENT_COMMIT_CONFIRMATION_WINDOW_MS, type PanePlacementEvent, type PanePlacementReply } from "@t3tools/contracts/panePlacement";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

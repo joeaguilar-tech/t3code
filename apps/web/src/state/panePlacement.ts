@@ -1,7 +1,7 @@
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { arrayElementsEqual, threadKey } from "@t3tools/client-runtime/state/entities";
 import { threadFamilyRead, isShownUnderParent } from "@t3tools/client-runtime/state/threads";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";

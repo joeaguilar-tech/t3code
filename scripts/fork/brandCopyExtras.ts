@@ -42,10 +42,8 @@ export const EXTRA_COPY: Readonly<Record<string, readonly ExtraCopy[]>> = {
   "apps/desktop/src/electron/WindowsForeground.ts": [
     "Windows refused to activate the T3 Code window.",
   ],
-  "apps/desktop/src/permissions/MacPermissionHelper.ts": [
-    '" alt="" draggable="false">T3 Code</button> </main></body></html>',
-    "The packaged T3 Code icon is missing.",
-  ],
+  "apps/desktop/src/permissions/MacPermissionHelper.ts": ["The packaged T3 Code icon is missing."],
+  "apps/desktop/src/permissions/macPermissionHelper.html": ['draggable="false" />T3 Code'],
   "apps/desktop/src/snapShot/DesktopSnapShot.ts": [
     "Allow Screen Recording in System Settings, then restart T3 Code.",
     "Allow Accessibility in System Settings, then restart T3 Code.",
