@@ -222,6 +222,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService pane placement", (it) => {
         NodeCrypto.layer,
         Layer.mock(ThreadManagementService.ThreadManagementService)({
           hasReceipt: () => Effect.succeed(false),
+          hasAcceptedReceipt: () => Effect.succeed(false),
           assertProviderInstanceEnabled: () => Effect.void,
           getThreadShell: (id) => Effect.succeed(id === parentThreadId ? shell : null),
           getThreadRecords: (id) =>
@@ -332,6 +333,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService pane placement", (it) => {
           NodeCrypto.layer,
           Layer.mock(ThreadManagementService.ThreadManagementService)({
             hasReceipt: (id) => Effect.sync(() => events.has(id)),
+            hasAcceptedReceipt: (id) => Effect.sync(() => events.has(id)),
             readAcceptedThreadCommand: ({ commandId, threadId }) =>
               Effect.sync(() =>
                 (events.get(commandId) ?? []).filter(({ event }) => event.threadId === threadId),
