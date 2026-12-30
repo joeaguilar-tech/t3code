@@ -174,10 +174,10 @@ it.effect(
           label: "Linked laptop",
           threadId: ThreadId.make("linked-moved-source"),
         },
-      movedFrom: {
-        environmentId: EnvironmentId.make("linked-environment"),
-        threadId: ThreadId.make("linked-original"),
-      },
+        movedFrom: {
+          environmentId: EnvironmentId.make("linked-environment"),
+          threadId: ThreadId.make("linked-original"),
+        },
         pullRequests: [
           {
             host: "github.com",
@@ -218,7 +218,7 @@ it.effect(
       assert.isUndefined(result.targetThread.delegatedFrom);
       assert.isUndefined(result.targetThread.launchedFrom);
       assert.isUndefined(result.targetThread.handoff);
-    assert.isUndefined(result.targetThread.movedFrom);
+      assert.isUndefined(result.targetThread.movedFrom);
       assert.equal(result.targetThread.historyOrigin, "v1_import");
       assert.deepEqual(result.targetThread.linkOrigin, linkOrigin);
       assert.deepEqual(result.targetThread.tags, ["private"]);

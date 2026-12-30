@@ -4299,27 +4299,27 @@ const make = Effect.gen(function* () {
                 scope.thread.threadId,
                 withAdmission(
                   threadManagement.dispatch({
-                  type: "thread.create",
-                  createdBy: "agent",
-                  creationSource: "mcp",
-                  commandId,
-                  threadId,
-                  projectId: parent.thread.projectId,
-                  title,
-                  ...(request.title?.trim() ? { titleRenamed: true } : {}),
-                  modelSelection,
-                  runtimeMode,
-                  interactionMode,
-                  branch: parent.thread.branch,
-                  worktreePath: parent.thread.worktreePath,
-                  ...(parent.thread.toolOverrides === undefined
-                    ? {}
-                    : { toolOverrides: parent.thread.toolOverrides }),
-                  ...(parent.thread.linkOrigin === undefined
-                    ? {}
-                    : { linkOrigin: parent.thread.linkOrigin }),
-                  launchedFrom: { threadId: scope.thread.threadId },
-                  ...(initialMessage === undefined ? {} : { initialMessage }),
+                    type: "thread.create",
+                    createdBy: "agent",
+                    creationSource: "mcp",
+                    commandId,
+                    threadId,
+                    projectId: parent.thread.projectId,
+                    title,
+                    ...(request.title?.trim() ? { titleRenamed: true } : {}),
+                    modelSelection,
+                    runtimeMode,
+                    interactionMode,
+                    branch: parent.thread.branch,
+                    worktreePath: parent.thread.worktreePath,
+                    ...(parent.thread.toolOverrides === undefined
+                      ? {}
+                      : { toolOverrides: parent.thread.toolOverrides }),
+                    ...(parent.thread.linkOrigin === undefined
+                      ? {}
+                      : { linkOrigin: parent.thread.linkOrigin }),
+                    launchedFrom: { threadId: scope.thread.threadId },
+                    ...(initialMessage === undefined ? {} : { initialMessage }),
                   }),
                 ),
                 (result) =>
@@ -4734,10 +4734,10 @@ const make = Effect.gen(function* () {
         );
         const undecidedIds = new Set(undecided.map(({ id }) => id));
         const decided = (yield* Effect.flatten(readShells(undecided)))
-            .filter((thread) => statuses === null || statuses.has(threadStatus(thread)))
-            .filter(
-              (thread) => input.snoozed === undefined || isSnoozed(thread, nowMs) === input.snoozed,
-            );
+          .filter((thread) => statuses === null || statuses.has(threadStatus(thread)))
+          .filter(
+            (thread) => input.snoozed === undefined || isSnoozed(thread, nowMs) === input.snoozed,
+          );
         const decidedIds = new Set(decided.map(({ id }) => id));
         const matches = candidates.filter(({ id }) => !undecidedIds.has(id) || decidedIds.has(id));
         const counted = matches.slice(cursor, cursor + limit);
@@ -5265,15 +5265,15 @@ const make = Effect.gen(function* () {
           (stopped) => input.runId === undefined || stopped.type !== "already_terminal",
           () => interrupt(true),
         ),
-          Effect.mapError((error) =>
-            isThreadManagementError(error)
-              ? threadManagementFailure(error)
-              : failure(
-                  "orchestration_error",
-                  `Unable to interrupt thread ${input.threadId}: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
-                ),
-          ),
-        );
+        Effect.mapError((error) =>
+          isThreadManagementError(error)
+            ? threadManagementFailure(error)
+            : failure(
+                "orchestration_error",
+                `Unable to interrupt thread ${input.threadId}: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
+              ),
+        ),
+      );
       if (result.type === "no_active_run") {
         return {
           threadId: input.threadId,

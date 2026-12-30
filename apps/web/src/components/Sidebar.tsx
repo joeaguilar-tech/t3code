@@ -824,7 +824,10 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     isWorking: inboxObservation.isWorking,
     inboxReturnAt: inboxObservation.returnedAt,
     sortSettled,
-    heldRow: renamingRow,
+    heldRow:
+      renamingRow === null || renamingRow.section === "automations"
+        ? null
+        : { key: renamingRow.key, section: renamingRow.section },
     overrideThread:
       optimisticDrop === null
         ? undefined
@@ -880,6 +883,11 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     const kept = threads.filter((thread) => {
       const threadKey = threadShellKey(thread);
       if (optimisticDrop?.key === threadKey || !automationThreadKeys.has(threadKey)) return true;
+      if (renamingRow?.key === threadKey) {
+        if (renamingRow.section !== "automations") return true;
+        automations.push(thread);
+        return false;
+      }
       const section = resolveSidebarThreadSection({
         snoozed: false,
         settled,

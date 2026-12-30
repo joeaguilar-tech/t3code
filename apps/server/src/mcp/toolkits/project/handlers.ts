@@ -277,14 +277,14 @@ const agentProjectRow = ({
 const withOutsideNext = (
   scope: McpInvocationContext.McpInvocationScope,
   launched: Tool.Success<typeof ProjectToolkit.tools.t3_thread_launch>,
-    environmentId?: EnvironmentId,
+  environmentId?: EnvironmentId,
 ) =>
   scope.thread !== undefined || scope.client?.linked === true || launched.runId === null
     ? launched
     : {
         ...launched,
         next: orchestratorMcpOutsideLaunchNext({
-            ...(environmentId === undefined ? {} : { environmentId }),
+          ...(environmentId === undefined ? {} : { environmentId }),
           threadId: launched.threadId,
           runId: launched.runId,
         }),
@@ -387,8 +387,8 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
   if (attachments.some((attachment) => !Claims.attachmentIsPendingUpload(attachment)))
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
-          message:
-            "A new thread accepts only pending attachment uploads. Upload each file with t3_attachment_prepare_upload and pass the returned id; ids from sent messages cannot be reused. No thread was created.",
+      message:
+        "A new thread accepts only pending attachment uploads. Upload each file with t3_attachment_prepare_upload and pass the returned id; ids from sent messages cannot be reused. No thread was created.",
     });
   if (
     input.scratch === true &&
@@ -528,16 +528,16 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
             Effect.mapError(unavailable),
             Effect.map((settings) => resolveProjectSettings(settings, projectId, project).settings),
           );
-      // The thread runs in this folder, whose own provider config can add models and options.
-      const cwd =
-        workspaceStrategy?.type === "existing_worktree"
-          ? workspaceStrategy.worktreePath
-          : project?.workspaceRoot;
-      let validatedModelSelection = input.modelSelection;
-      if (!replaying && input.modelSelection !== undefined) {
-        const requestedSelection = input.modelSelection;
-        const { instanceId, model } = requestedSelection;
-        const registry = yield* ProviderRegistry.ProviderRegistry;
+    // The thread runs in this folder, whose own provider config can add models and options.
+    const cwd =
+      workspaceStrategy?.type === "existing_worktree"
+        ? workspaceStrategy.worktreePath
+        : project?.workspaceRoot;
+    let validatedModelSelection = input.modelSelection;
+    if (!replaying && input.modelSelection !== undefined) {
+      const requestedSelection = input.modelSelection;
+      const { instanceId, model } = requestedSelection;
+      const registry = yield* ProviderRegistry.ProviderRegistry;
       const validateSelection = Effect.fn("mcp.validateLaunchModelSelection")(function* (
         providers: ReadonlyArray<ServerProvider>,
       ): Effect.fn.Return<ModelSelection, OrchestratorMcpFailure> {
@@ -564,7 +564,7 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
           yield* OrchestrationMcp.requireAdvertisedModel(provider, model);
         }
         const savedOptions =
-            requestedSelection.options === undefined && projectSettings !== undefined
+          requestedSelection.options === undefined && projectSettings !== undefined
             ? OrchestrationMcp.savedModelOptions(projectSettings, provider, model)
             : undefined;
         if (savedOptions !== undefined) return { ...requestedSelection, options: savedOptions };
@@ -639,51 +639,51 @@ const threadLaunch = Effect.fn("mcp.threadLaunch")(function* (
     // project's effective defaults, as the composer does. Its mode stays
     // within the ceiling it was approved with.
     const projectDefaults = caller === undefined ? projectSettings : undefined;
-      const models = projectDefaults && {
-        settings: projectDefaults,
-            providers: yield* ProviderRegistry.ProviderRegistry.pipe(
-              Effect.flatMap((registry) => registry.getProviders),
+    const models = projectDefaults && {
+      settings: projectDefaults,
+      providers: yield* ProviderRegistry.ProviderRegistry.pipe(
+        Effect.flatMap((registry) => registry.getProviders),
+      ),
+    };
+    const resolvedSelection =
+      launchedModel ??
+      validatedModelSelection ??
+      caller?.modelSelection ??
+      (models
+        ? resolveNewThreadModelSelection({
+            defaultSelection: replaceHiddenModel(
+              models,
+              projectId,
+              models.settings.defaultModelSelection,
             ),
-      };
-      const resolvedSelection =
-        launchedModel ??
-        validatedModelSelection ??
-        caller?.modelSelection ??
-        (models
-          ? resolveNewThreadModelSelection({
-              defaultSelection: replaceHiddenModel(
-                models,
-                projectId,
-                models.settings.defaultModelSelection,
-              ),
-              fallbackSelection: replaceHiddenModel(
-                models,
-                projectId,
-                models.settings.fallbackModelSelection,
-              ),
-              ...models,
+            fallbackSelection: replaceHiddenModel(
+              models,
+              projectId,
+              models.settings.fallbackModelSelection,
+            ),
+            ...models,
             projectId,
             now: DateTime.toEpochMillis(yield* DateTime.now),
           }).selection
         : null) ??
       undefined;
-      if (resolvedSelection === undefined)
+    if (resolvedSelection === undefined)
       return yield* new OrchestratorMcpFailure({
         code: "invalid_request",
         message:
           "Pass modelSelection: the project has no default model. orchestrator_capabilities lists providers and models.",
       });
-      // A caller's own selection is inherited as it is, like a delegated task's.
-      const modelSelection =
-        !replaying &&
-        OrchestrationMcp.isAgentCaller(scope) &&
-        (validatedModelSelection !== undefined || caller === undefined)
-          ? OrchestrationMcp.agentStartedSelection(
-              resolvedSelection,
-              yield* (yield* ProviderRegistry.ProviderRegistry).getProviders,
-              cwd,
-            )
-          : resolvedSelection;
+    // A caller's own selection is inherited as it is, like a delegated task's.
+    const modelSelection =
+      !replaying &&
+      OrchestrationMcp.isAgentCaller(scope) &&
+      (validatedModelSelection !== undefined || caller === undefined)
+        ? OrchestrationMcp.agentStartedSelection(
+            resolvedSelection,
+            yield* (yield* ProviderRegistry.ProviderRegistry).getProviders,
+            cwd,
+          )
+        : resolvedSelection;
     let startedRuntimeMode =
       projectDefaults !== undefined && input.runtimeMode === undefined
         ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
@@ -965,14 +965,14 @@ const handlers = (
           const { scope, threads, caller } = yield* loadCaller();
           const forwarding = yield* Effect.serviceOption(PeerForwarding.PeerForwarding);
           if (input.notifyOnCompletion === true && caller !== undefined && launched.runId !== null)
-          yield* (yield* LaunchNotices.LaunchNotices).watch({
-                callerId: caller.id,
-            environmentId,
-                threadId: launched.threadId,
-                projectId: launched.projectId,
-                runId: launched.runId,
-            link: launched.link ?? null,
-          });
+            yield* (yield* LaunchNotices.LaunchNotices).watch({
+              callerId: caller.id,
+              environmentId,
+              threadId: launched.threadId,
+              projectId: launched.projectId,
+              runId: launched.runId,
+              link: launched.link ?? null,
+            });
           // A task or a workflow step there belongs to its run here, not to a group.
           if (
             caller === undefined ||
@@ -980,7 +980,7 @@ const handlers = (
             input.delegatedFrom !== undefined ||
             input.workflowRun !== undefined
           )
-          return withOutsideNext(scope, launched, environmentId);
+            return withOutsideNext(scope, launched, environmentId);
           // The machine there refuses while its Thread groups is off, and an older one has no such tool.
           yield* SpawnGroup.groupSpawnedThread(
             scope,

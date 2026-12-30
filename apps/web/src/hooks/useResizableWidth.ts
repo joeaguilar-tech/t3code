@@ -38,7 +38,8 @@ export interface ResizableWidthHandlers {
 export function readSavedResizableWidth(storageKey: string): number | null {
   if (typeof window === "undefined") return null;
   try {
-    return getLocalStorageItem(storageKey, StoredWidthSchema);
+    const stored = getLocalStorageItem(storageKey, StoredWidthSchema);
+    return typeof stored === "number" ? stored : (stored?.width ?? null);
   } catch (error) {
     console.error("Could not read persisted panel width.", error);
     return null;
