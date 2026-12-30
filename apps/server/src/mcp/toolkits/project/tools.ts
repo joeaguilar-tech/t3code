@@ -57,6 +57,7 @@ import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.t
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as SourceControlRepositoryService from "../../../sourceControl/SourceControlRepositoryService.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import * as LaunchNotices from "../../LaunchNotices.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const shared = {
@@ -242,7 +243,11 @@ const ThreadLaunchParameters = Schema.Struct({
       description: "First prompt. Omit it and `attachments` for idle.",
     }),
   ),
-  attachments: Schema.optional(Schema.Array(McpAttachmentInput).check(Schema.isMaxLength(8))),
+    attachments: Schema.optional(
+      Schema.Array(McpAttachmentInput).check(Schema.isMaxLength(8)).annotate({
+        description: "Fresh t3_attachment_prepare_upload ids, not sent ones.",
+      }),
+    ),
   outputSchema: Schema.optional(
     Schema.Record(Schema.String, Schema.Json).annotate({
       description: "As in `t3_thread_send`. Needs `message`.",
@@ -274,10 +279,12 @@ const ThreadLaunchResult = Schema.Struct({
   status: Schema.NullOr(OrchestrationV2RunStatus),
   launchError: Schema.optional(Schema.String),
   placementError: Schema.optional(Schema.String),
+  next: Schema.optional(Schema.String),
 });
 const threadLaunchDependencies = [
   ...shared.dependencies,
   ThreadLaunchService.ThreadLaunchService,
+    LaunchNotices.LaunchNotices,
   ManagedProjectFolders.ManagedProjectFolders,
   GitVcsDriver.GitVcsDriver,
   FileSystem.FileSystem,
