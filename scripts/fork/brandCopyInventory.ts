@@ -145,9 +145,7 @@ export const BRAND = {
       '["Run T3 Code\'s CLI as `t3` from any terminal in WSL (",["distro"],")."]',
     ],
     "8ab39dcbb580141d": ["MESSAGE_TREE", '["Managed by T3 Code · v",["version"],"."]'],
-    "971ac9e4c3a1fbad": ["MESSAGE_TREE", '"Managed by T3 Code."'],
     "76b43259ce12e1d7": ["MESSAGE_TREE", '"T3 Code downloads and manages Codex for you."'],
-    "1e1898a41b16669f": ["MESSAGE_TREE", '"Selected by T3 Code."'],
     "631ca7968ee42f73": [
       "JSX",
       '"If sign-in doesn\'t return to T3 Code, paste the URL from the final localhost page."',
@@ -195,14 +193,6 @@ export const BRAND = {
       "JSX",
       '"T3 Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it."',
     ],
-    "26cd67453faa971d": [
-      "MESSAGE_TREE",
-      '"T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts."',
-    ],
-    ce6a3933a976ac7e: [
-      "JSX",
-      '["Let the Device panel lease simulators and emulators from your own"," ",{"t":"a","i":1,"c":"Simlock"}," ","pool, added in"," ",{"t":"Link","i":2,"c":"Devices"},". An alpha that may change or break. T3 Code never installs Simlock."]',
-    ],
     d05c902c7595fac6: [
       "MESSAGE_TREE",
       '"Run agents on this computer. Turn off to use T3 Code only with remote environments."',
@@ -238,10 +228,6 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open."',
     ],
-    a52641d13d0ce376: [
-      "MESSAGE_TREE",
-      '"Leave blank to let T3 Code spawn the server when needed."',
-    ],
     fe5dae7423558ddf: ["MESSAGE_TREE", '["T3 Code already uses this for \\"",["command"],"\\"."]'],
     be40edef8eae1849: [
       "MESSAGE_TREE",
@@ -261,10 +247,6 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"If T3 Code does not reopen after it restarts, open it again."',
     ],
-    c0e943a50a58a9bf: [
-      "MESSAGE_TREE",
-      '"This provider is installed but disabled for new sessions in T3 Code."',
-    ],
     "18600b36873c0a35": ["MESSAGE_TREE", '"T3 Code home"'],
     b77bc7ec08065beb: ["MESSAGE_TREE", '"T3 Code could not read the folder\'s path."'],
     "03deefc7f37055c1": [
@@ -274,10 +256,6 @@ export const BRAND = {
     "7722abfa18e471c0": [
       "JSX",
       '"T3 Code reads these from each agent, system-wide. Pick which agents to allow."',
-    ],
-    c28218a21b0c1bc4: [
-      "JSX",
-      '"Asks Grok Build for your account\'s usage, using the API key you gave T3 Code."',
     ],
     "79a8700babd53540": ["MESSAGE_TREE", '"Already in T3 Code."'],
     "4d1ac47e59ac5c68": ["MESSAGE_TREE", '"Uses SSE, which T3 Code doesn\'t support."'],
@@ -305,6 +283,51 @@ export const BRAND = {
     "184c28e16922152d": [
       "MESSAGE_TREE",
       '"This is T3 Code. Your agent’s response is ready to read aloud."',
+    ],
+    "934dbff92115ad4d": [
+      "MESSAGE_TREE",
+      '"These are in the agents\' own configs, which T3 Code never changes."',
+    ],
+    aa30d8b44a042e51: [
+      "MESSAGE_TREE",
+      '["T3 Code checks whether ",["provider"]," is installed once you add it."]',
+    ],
+    d9fa5c9ce5143da4: [
+      "MESSAGE_TREE",
+      '["T3 Code uses the name ",["name"]," for the provider itself. Choose another one for this account."]',
+    ],
+    "886c18c47781f671": [
+      "MESSAGE_TREE",
+      '"T3 Code installs its own copy of Codex, then signs in with your browser."',
+    ],
+    ac1078ba78b02dc7: [
+      "MESSAGE_TREE",
+      '"T3 Code installs its own copy of Codex and signs it in with your browser."',
+    ],
+    "6ecda732248a7210": [
+      "MESSAGE_TREE",
+      '"Closing the window keeps T3 Code running in the system tray, so agents and remote connections keep working. Open or quit it from the tray icon. If your desktop has no system tray, closing the window quits T3 Code."',
+    ],
+    "5c41a133a076f2d5": ["MESSAGE_TREE", '"T3 Code can\'t install it here."'],
+    "1e82c15208d73f0d": ["MESSAGE_TREE", '"The copy of Codex that T3 Code installed."'],
+    "50fa13919a50fc53": [
+      "MESSAGE_TREE",
+      '"Closing the window keeps T3 Code running in the system tray, so agents and remote connections keep working. Open or quit it from the tray icon."',
+    ],
+    "444f5d5fd21901dd": ["MESSAGE_TREE", '["Sign in to ",["provider"]," outside T3 Code."]'],
+    d6823b7a5a62daea: [
+      "MESSAGE_TREE",
+      '["If ",["provider"]," needs an account, sign in outside T3 Code."]',
+    ],
+    "660d877024608ca5": ["MESSAGE_TREE", "\"T3 Code can't tell whether you're signed in.\""],
+    "2d149ec13dd81b6d": [
+      "JSX",
+      '["This provider uses"," ",{"t":"code","i":1,"c":{"i":2,"v":"v"}},", which this version of T3 Code doesn\'t include. Its settings are kept."]',
+    ],
+    "2ca0359ad643384d": ["MESSAGE_TREE", '"Leave empty and T3 Code starts one."'],
+    "60a546c40e854fe1": [
+      "MESSAGE_TREE",
+      '"T3 Code can\'t install it here. Install it yourself or set its command below."',
     ],
   },
   desktop: {
@@ -368,6 +391,10 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"T3 Code will restart to install it. Any running tasks will be interrupted."',
     ],
+    d477df43f982cd14: [
+      "MESSAGE_TREE",
+      '"The background service is already running, so T3 Code can\'t start its own server. The service keeps running, and you can connect to it in Settings → Environments."',
+    ],
   },
   mobile: {
     "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
@@ -420,15 +447,12 @@ export const BRAND = {
     "5ce2e1997e265e92": ["MESSAGE_TREE", '"This link names a pull request T3 Code cannot read."'],
     a1c2c8fb58478ef7: ["MESSAGE_TREE", '"This link names a repository T3 Code cannot read."'],
     "4dff75c6cde64b6e": ["MESSAGE_TREE", '"T3 Code, Threads"'],
-    b8621dc367f22530: [
-      "MESSAGE_TREE",
-      '"T3 Code reads these from each agent, system-wide. Pick which agents to allow."',
-    ],
     "8aa3e3ac3bbc5255": ["MESSAGE_TREE", '"Update T3 Code to transcribe on an environment."'],
     "184c28e16922152d": [
       "MESSAGE_TREE",
       '"This is T3 Code. Your agent’s response is ready to read aloud."',
     ],
+    "099d3beda52fbffc": ["MESSAGE_TREE", '"Pick the agents whose usage T3 Code may read."'],
   },
 } as const;
 
@@ -678,11 +702,6 @@ export const KEEP = {
       "MESSAGE_TREE",
       '["Revoke \\"T3 Code · …\\" in ",["label"],"\'s Sharing & access to end the session there too."]',
     ],
-    // The More info link opens upstream's FAQ.
-    "3f2d35c74165d3fb": [
-      "JSX",
-      '["We do not recommend managing multiple ",{"i":1,"v":"v"}," accounts in T3 Code."," ",{"t":"a","i":2,"c":"More info"}]',
-    ],
     // The selected environment may run upstream T3 Code.
     "1e152e52e1854268": [
       "MESSAGE_TREE",
@@ -743,6 +762,71 @@ export const KEEP = {
       "JSX",
       '"Home Screen widgets aren\'t supported on this platform. The next version of the T3 Code phone app can add this widget."',
     ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "1c4e7e2f24933ff0": ["MESSAGE_TREE", '["T3 Code on ",["host"]," returned an error"]'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "4f2ace4d4e73132b": [
+      "MESSAGE_TREE",
+      '["Retry. If it keeps failing, restart T3 Code on ",["host"],"."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "559fd34749ff5eb2": [
+      "MESSAGE_TREE",
+      '["If that doesn\'t help, copy the diagnostics and check T3 Code\'s log on ",["host"]," for the trace ID."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    bd145f3772eb978d: [
+      "MESSAGE_TREE",
+      '["Shrinks on its own over time. Reclaiming it now restarts T3 Code there. It will be offline for about ",["minutes"]," min."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    e0bdd7d225eadf12: ["MESSAGE_TREE", '"update T3 Code there"'],
+    // ChatGPT lists the connection under upstream's registered app name.
+    "804b41d2d3ca3b23": ["MESSAGE_TREE", '"Disconnect T3 Code in ChatGPT\'s settings too."'],
+    // Rewording of a kept row about upstream's multiple-account guidance link.
+    "05f5b7dd92805b28": [
+      "JSX",
+      '["We do not recommend managing multiple"," ",{"i":1,"v":"v"}," accounts in T3 Code."," ",{"t":"InlineButton","i":2,"c":["More info",{"t":"ExternalLinkIcon","i":3}]}]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "55bc2646699f71dc": ["MESSAGE_TREE", '"Open your T3 Code Wrapped 2026"'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    e1b3ecf86793b1be: ["JSX", '"Your year in T3 Code."'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "839557b7f03fdb2f": [
+      "JSX",
+      '["You ran at least"," ",{"t":"Key","i":1,"c":{"t":"Count","i":2}}," ","worth of agents in T3 Code."]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "1dbc94c05a7e1381": [
+      "JSX",
+      '["All your tools came to"," ",{"t":"span","i":1,"c":[{"t":"Key","i":2,"c":{"t":"Count","i":3}},"."]}," ",{"t":"Key","i":4,"c":{"i":5,"v":"v"}}," ","was in T3 Code."]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "43f77ac1986763a8": [
+      "JSX",
+      '["You outspent"," ",{"t":"Key","i":1,"c":{"i":2,"v":"v"}}," ","of people in T3 Code."]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    d7b488b31b528278: [
+      "JSX",
+      '[{"t":"b","i":1,"c":{"i":2,"v":"v"}}," ","of your ",{"i":3,"v":"v"}," in T3 Code."]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "5d1951ee221f5dfd": [
+      "JSX",
+      '["You spent"," ",{"t":"b","i":1,"c":{"i":2,"v":"v"}}," ","in T3 Code in the last 30 days."]',
+    ],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "7b5640e6a06bcb95": ["JSX", '[{"i":1,"v":"v"}," in T3 Code"]'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "9e6821a6eabcd002": ["JSX", '"T3 Code only"'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    e76acdcc02588780: ["JSX", '"The ranking only compares what people spent in T3 Code."'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    a0a0e1c0314f8362: ["JSX", '"Everyone in T3 Code"'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "29d6df5bced2c82b": ["MESSAGE_TREE", '["T3 Code Wrapped ",["year"]," share card"]'],
   },
   desktop: {
     // A development server may run upstream T3 Code.
@@ -782,16 +866,6 @@ export const KEEP = {
     ],
   },
   mobile: {
-    // The MCP gateway runs on the environment's server, which may run upstream T3 Code.
-    "26cd67453faa971d": [
-      "MESSAGE_TREE",
-      '"T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts."',
-    ],
-    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
-    "8a15529a74e3f76b": [
-      "MESSAGE_TREE",
-      '"Servers from your agents\' own configs. Adding one copies it to T3 Code without changing their files."',
-    ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     "148bd28258dc8545": [
       "MESSAGE_TREE",
@@ -852,10 +926,6 @@ export const KEEP = {
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     "4f168b63675a02e1": ["MESSAGE_TREE", '"Agents stop getting it from T3 Code."'],
-    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
-    "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
-    // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
-    "961326a902d7b9df": ["MESSAGE_TREE", '["Remove ",["server"]," from T3 Code"]'],
     // The setting applies to the environment's server, which may run upstream T3 Code.
     b13dfb8a465528df: [
       "MESSAGE_TREE",
@@ -886,16 +956,6 @@ export const KEEP = {
     af5b12bdf2165f3d: [
       "MESSAGE_TREE",
       '[["environment"]," runs a version of T3 Code that can\'t open its localhost pages on this device. Update it there, then try again."]',
-    ],
-    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
-    dc169b011b0738a6: [
-      "MESSAGE_TREE",
-      '[["device"]," connected through ",["product"],". If this was not you, remove it in Settings → Access in T3 Code on that computer."]',
-    ],
-    // T3 Connect sign-in notice; that computer may run upstream T3 Code.
-    c8b9648b261cadc6: [
-      "MESSAGE_TREE",
-      '[["count","plural",{"one":[["count"]," device"],"other":[["count"]," devices"]}]," connected through ",["product"],". If this was not you, remove them in Settings → Access in T3 Code on that computer."]',
     ],
     // The named machine may run upstream T3 Code.
     "54088d2b7b56b87b": [
@@ -986,16 +1046,6 @@ export const KEEP = {
       "MESSAGE_TREE",
       '"Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics."',
     ],
-    // T3 Connect sign-in notice; each computer may run upstream T3 Code.
-    "264a434905bff2fe": [
-      "MESSAGE_TREE",
-      '[["device"]," connected through ",["product"],". If this was not you, remove it in Settings → Access in T3 Code on each computer."]',
-    ],
-    // T3 Connect sign-in notice; each computer may run upstream T3 Code.
-    "6d9f3fb9c7f97392": [
-      "MESSAGE_TREE",
-      '[["count","plural",{"one":[["count"]," device"],"other":[["count"]," devices"]}]," connected through ",["product"],". If this was not you, remove them in Settings → Access in T3 Code on each computer."]',
-    ],
     // Connection traces go to the T3 Code team.
     e98d7b1583b5057c: [
       "MESSAGE_TREE",
@@ -1038,5 +1088,93 @@ export const KEEP = {
       "MESSAGE_TREE",
       '["Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",["title"],"”."]',
     ],
+    // Opens upstream's store listing.
+    "3375e0b082bbf09f": ["MESSAGE_TREE", '"Rate T3 Code"'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "540e99197cd32411": [
+      "MESSAGE_TREE",
+      '["T3 Code on ",["environment"]," stops, rebuilds its database, and starts again. It will be offline for about ",["minutes"]," min. Running agents stop when it restarts."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    bd145f3772eb978d: [
+      "MESSAGE_TREE",
+      '["Shrinks on its own over time. Reclaiming it now restarts T3 Code there. It will be offline for about ",["minutes"]," min."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    ef19ce3a31623053: [
+      "MESSAGE_TREE",
+      '["Restarts T3 Code there. It will be offline for about ",["minutes"]," min."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "1c4e7e2f24933ff0": ["MESSAGE_TREE", '["T3 Code on ",["host"]," returned an error"]'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "4f2ace4d4e73132b": [
+      "MESSAGE_TREE",
+      '["Retry. If it keeps failing, restart T3 Code on ",["host"],"."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "559fd34749ff5eb2": [
+      "MESSAGE_TREE",
+      '["If that doesn\'t help, copy the diagnostics and check T3 Code\'s log on ",["host"]," for the trace ID."]',
+    ],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    e0bdd7d225eadf12: ["MESSAGE_TREE", '"update T3 Code there"'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "1e152e52e1854268": [
+      "MESSAGE_TREE",
+      '"This environment does not support this setting. Update T3 Code on it."',
+    ],
+    // ChatGPT lists the connection under upstream's registered app name.
+    "804b41d2d3ca3b23": ["MESSAGE_TREE", '"Disconnect T3 Code in ChatGPT\'s settings too."'],
+    // Describes the connected server, which may run upstream T3 Code.
+    aa30d8b44a042e51: [
+      "MESSAGE_TREE",
+      '["T3 Code checks whether ",["provider"]," is installed once you add it."]',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    d9fa5c9ce5143da4: [
+      "MESSAGE_TREE",
+      '["T3 Code uses the name ",["name"]," for the provider itself. Choose another one for this account."]',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    "4d1ac47e59ac5c68": ["MESSAGE_TREE", '"Uses SSE, which T3 Code doesn\'t support."'],
+    // Describes the connected server, which may run upstream T3 Code.
+    "934dbff92115ad4d": [
+      "MESSAGE_TREE",
+      '"These are in the agents\' own configs, which T3 Code never changes."',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    "0526134d834b1632": [
+      "MESSAGE_TREE",
+      '["We do not recommend managing multiple ",["provider"]," accounts in T3 Code."]',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    "2ca0359ad643384d": ["MESSAGE_TREE", '"Leave empty and T3 Code starts one."'],
+    // Describes the connected server, which may run upstream T3 Code.
+    "444f5d5fd21901dd": ["MESSAGE_TREE", '["Sign in to ",["provider"]," outside T3 Code."]'],
+    // Describes the connected server, which may run upstream T3 Code.
+    d6823b7a5a62daea: [
+      "MESSAGE_TREE",
+      '["If ",["provider"]," needs an account, sign in outside T3 Code."]',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    "660d877024608ca5": ["MESSAGE_TREE", "\"T3 Code can't tell whether you're signed in.\""],
+    // Describes the connected server, which may run upstream T3 Code.
+    "8ab39dcbb580141d": ["MESSAGE_TREE", '["Managed by T3 Code · v",["version"],"."]'],
+    // Describes the connected server, which may run upstream T3 Code.
+    "5c41a133a076f2d5": ["MESSAGE_TREE", '"T3 Code can\'t install it here."'],
+    // Describes the connected server, which may run upstream T3 Code.
+    "940ae462e03dfa36": [
+      "MESSAGE_TREE",
+      '["This provider uses ",["driver"],", which this version of T3 Code doesn\'t include. Its settings are kept."]',
+    ],
+    // Describes the connected server, which may run upstream T3 Code.
+    "76b43259ce12e1d7": ["MESSAGE_TREE", '"T3 Code downloads and manages Codex for you."'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "55bc2646699f71dc": ["MESSAGE_TREE", '"Open your T3 Code Wrapped 2026"'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    "6435d34594e34906": ["MESSAGE_TREE", '"Your year in T3 Code."'],
+    // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
+    e1b3ecf86793b1be: ["JSX", '"Your year in T3 Code."'],
   },
 } as const;
