@@ -300,10 +300,6 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"T3 Code installs its own copy of Codex, then signs in with your browser."',
     ],
-    ac1078ba78b02dc7: [
-      "MESSAGE_TREE",
-      '"T3 Code installs its own copy of Codex and signs it in with your browser."',
-    ],
     "6ecda732248a7210": [
       "MESSAGE_TREE",
       '"Closing the window keeps T3 Code running in the system tray, so agents and remote connections keep working. Open or quit it from the tray icon. If your desktop has no system tray, closing the window quits T3 Code."',
@@ -328,6 +324,10 @@ export const BRAND = {
     "60a546c40e854fe1": [
       "MESSAGE_TREE",
       '"T3 Code can\'t install it here. Install it yourself or set its command below."',
+    ],
+    "676b5751c35f3c2e": [
+      "JSX",
+      '"With a ChatGPT account, T3 Code installs its own copy of Codex and signs it in with your browser."',
     ],
   },
   desktop: {
@@ -827,6 +827,15 @@ export const KEEP = {
     a0a0e1c0314f8362: ["JSX", '"Everyone in T3 Code"'],
     // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
     "29d6df5bced2c82b": ["MESSAGE_TREE", '["T3 Code Wrapped ",["year"]," share card"]'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "8333c0f3842c63a9": ["MESSAGE_TREE", '"Restarts T3 Code. Running threads may be interrupted."'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "01debcd199cb3fbe": ["MESSAGE_TREE", '"This app needs a newer T3 Code there."'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "28280c54dc9fcbf6": [
+      "MESSAGE_TREE",
+      '"Update T3 Code on this environment to switch to the Codex CLI."',
+    ],
   },
   desktop: {
     // A development server may run upstream T3 Code.
@@ -1176,5 +1185,18 @@ export const KEEP = {
     "6435d34594e34906": ["MESSAGE_TREE", '"Your year in T3 Code."'],
     // Part of upstream's T3 Code Wrapped, which compares you with upstream T3 Code's users.
     e1b3ecf86793b1be: ["JSX", '"Your year in T3 Code."'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "8333c0f3842c63a9": ["MESSAGE_TREE", '"Restarts T3 Code. Running threads may be interrupted."'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    "01debcd199cb3fbe": ["MESSAGE_TREE", '"This app needs a newer T3 Code there."'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    c7a96a282279387e: ["MESSAGE_TREE", '"update T3 Code on that machine"'],
+    // Names T3 Code on another host or environment, which may run upstream T3 Code.
+    b628f596e7e9e45d: ["MESSAGE_TREE", '"Update T3 Code on this environment to rename it."'],
+    // Names the kept pairing label another environment shows.
+    "17acf807aa38a29a": [
+      "MESSAGE_TREE",
+      '["Revoke \\"T3 Code · …\\" in ",["label"],"\'s Sharing & access to end the session there too."]',
+    ],
   },
 } as const;
