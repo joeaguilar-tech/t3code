@@ -236,7 +236,6 @@ import {
   resolveSidebarDropTarget,
   resolveSidebarDropVerb,
   resolveSidebarThreadSection,
-  resolveThreadLastVisitedAt,
   resolveSidebarReorderableThreadKeys,
   resolveThreadLastVisitedAt,
   shouldCreateNewThreadInCurrentProject,
