@@ -3,6 +3,7 @@ import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/e
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
 import {
   threadErrorText,
+  threadFamilyRead,
   type ThreadSyncError,
   visibilityParentKey,
 } from "@t3tools/client-runtime/state/threads";
@@ -33,6 +34,7 @@ import { useThreadPopout } from "../threadPopoutStore";
 import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import { serverEnvironment } from "../state/server";
 import { environmentShell, useEnvironmentShellStatus } from "../state/shell";
 import { environmentThreadShells, threadFamilies, useEnvironmentThread } from "../state/threads";
 import {
@@ -42,6 +44,8 @@ import {
   type ThreadRouteRenderState,
   type ThreadRouteTarget,
 } from "../threadRoutes";
+
+const NO_THREAD = Atom.make(undefined);
 
 /**
  * Keeps the family of an open thread the shell leaves out (an older settled thread) in the shell
@@ -189,9 +193,8 @@ export function ThreadRouteView({
   const hidingAnywhere = useAnyEnvironmentHiding();
   const draftRedirectShell = useQuietThreadShell(draftRedirect ?? null);
   const hiddenByTagFilter = serverThreadRef !== null && hiddenKeys.has(threadKey(serverThreadRef));
-  // Cached detail can predate a tag or an archive, so while hiding an off-shell thread opens only
-  // as the child of a loaded, visible parent (lineage never changes); anything else stays closed.
-  const offShellBlocked =
+  // A new visit cannot rely on cached detail to decide whether a root is visible.
+  const needsVisibilityCheck =
     hidingAnywhere &&
     unlistedThreadRef !== null &&
     !(
@@ -199,7 +202,41 @@ export function ThreadRouteView({
       unlistedParentShell !== null &&
       !hiddenKeys.has(unlistedParentKey)
     );
+  const checkingVisibility = useAtomValue(
+    needsVisibilityCheck
+      ? threadFamilies.familyAtom(unlistedThreadRef.environmentId, unlistedThreadRef.threadId)
+      : NO_THREAD,
+    (family) => family !== undefined && threadFamilyRead(family) === "pending",
+  );
+  const removedAt = useAtomValue(
+    unlistedThreadRef === null
+      ? NO_THREAD
+      : environmentShell.stateValueAtom(unlistedThreadRef.environmentId),
+    (shell) => shell?.removedAt.get(unlistedThreadRef!.threadId),
+  );
+  // Only a continuously open route can keep its cached detail through a partial shell.
+  const key = serverThreadRef === null ? null : scopedThreadKey(serverThreadRef);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const previouslyOpen = key !== null && openKey === key;
+  const hiddenTags = useAtomValue(
+    needsVisibilityCheck
+      ? serverEnvironment.hiddenThreadTagsAtom(unlistedThreadRef.environmentId)
+      : NO_THREAD,
+  );
+  // An already visible thread can stay mounted while its family loads, unless its parent is hidden
+  // or, for a root, its detail learned a hidden tag first.
+  const offShellBlocked =
+    needsVisibilityCheck &&
+    !(
+      previouslyOpen &&
+      checkingVisibility &&
+      (unlistedParentKey === null
+        ? !hiddenTags?.some((tag) => unlistedThread?.tags?.includes(tag))
+        : !hiddenKeys.has(unlistedParentKey))
+    );
   const renderState = resolveThreadRouteRenderState({
+    previouslyOpen,
+    removedAt,
     bootstrapComplete,
     serverThreadExists: serverThreadShell !== null,
     serverThreadDeleted: serverThreadShell?.deletedAt != null,
@@ -207,6 +244,14 @@ export function ThreadRouteView({
     draftThreadExists: draftThread !== null,
     environmentUnreachable,
   });
+  const nextOpenKey =
+    renderState === "ready" &&
+    !hiddenByTagFilter &&
+    !offShellBlocked &&
+    (bootstrapComplete || openKey === key)
+      ? key
+      : null;
+  if (nextOpenKey !== openKey) setOpenKey(nextOpenKey);
   const loadFailure = useThreadLoadFailure(
     unlistedThreadRef,
     renderState,
@@ -290,8 +335,10 @@ export function ThreadRouteView({
   } else if (loadFailure !== null) {
     view = <ThreadLoadFailedState error={loadFailure} />;
   } else if (offShellBlocked) {
-    // Before the shell bootstraps, a listed visible thread can still look off-shell.
-    if (bootstrapComplete && unlistedThread !== null) redirect = <Navigate to="/" replace />;
+    // A fresh shell can omit a visible settled root until its family arrives.
+    if (bootstrapComplete && unlistedThread !== null && !checkingVisibility) {
+      redirect = <Navigate to="/" replace />;
+    }
   } else if (poppedOut) {
     paneThread = target.threadRef;
     view = (
