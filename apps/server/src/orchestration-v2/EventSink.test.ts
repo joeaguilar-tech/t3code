@@ -29,6 +29,7 @@ import type {
   OrchestrationV2RuntimeRequest,
   OrchestrationV2TurnItem,
 } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Cause from "effect/Cause";
@@ -58,6 +59,8 @@ import { vi } from "vite-plus/test";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as CommandReceiptStore from "./CommandReceiptStore.ts";
+import { DispatchAdmission } from "./DispatchAdmission.ts";
+import { RunOrigin } from "../panePlacement/RunOrigin.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
@@ -2606,6 +2609,73 @@ describe("EventSinkV2 commit ordering and interruption consistency", () => {
         );
       }).pipe(Effect.provide(layerWorkerSink()));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect("commands keep the fork's run origin and dispatch admission", () =>
+    Effect.gen(function* () {
+      const sink = yield* EventSink.EventSinkV2;
+      const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
+      const now = yield* DateTime.now;
+      const threadId = ThreadId.make("thread:fork-hooks");
+      const ptId = ProviderThreadId.make("provider-thread:fork-hooks");
+      yield* sink.write({
+        events: [threadCreatedEvent("event:fork-hooks:init", makeThread(threadId, now))],
+      });
+
+      const recorded: Array<string> = [];
+      const commandId = CommandId.make("command:fork-hooks:origin");
+      yield* sink
+        .commitCommand({
+          commandId,
+          threadId,
+          commandType: "thread.turn.start",
+          acceptedAt: now,
+          events: [
+            providerThreadUpdatedEvent(
+              "event:fork-hooks:origin",
+              makeProviderThread(threadId, ptId, now),
+            ),
+          ],
+          effects: [],
+        })
+        .pipe(
+          Effect.provideService(RunOrigin, (events) =>
+            Effect.sync(() => recorded.push(...events.map((stored) => stored.event.id))),
+          ),
+        );
+      assert.deepEqual(recorded, ["event:fork-hooks:origin"]);
+
+      const deniedId = CommandId.make("command:fork-hooks:denied");
+      const denied = yield* sink
+        .commitCommand({
+          commandId: deniedId,
+          threadId,
+          commandType: "thread.turn.start",
+          acceptedAt: now,
+          events: [
+            providerThreadUpdatedEvent(
+              "event:fork-hooks:denied",
+              makeProviderThread(threadId, ptId, now),
+            ),
+          ],
+          effects: [],
+        })
+        .pipe(
+          Effect.provideService(DispatchAdmission, {
+            commands: new Set([deniedId]),
+            check: Effect.fail(
+              new OrchestratorMcpFailure({
+                code: "invalid_request",
+                placementReason: "disconnected",
+                message: "Pane disconnected.",
+              }),
+            ),
+          }),
+          Effect.exit,
+        );
+      assert.isTrue(Exit.isFailure(denied));
+      assert.isTrue(Option.isNone(yield* receipts.getByCommandId(deniedId)));
+    }).pipe(Effect.provide(layerWorkerSink()), Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
   it.effect("batched writes store the same prompts, watermarks, timestamps and positions", () =>
