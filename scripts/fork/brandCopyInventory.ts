@@ -1,5 +1,17 @@
 export const BRAND = {
   web: {
+    f54113066130dd7e: [
+      "MESSAGE_TREE",
+      '"Keep T3 Code in the system tray when closed so agents stay active."',
+    ],
+    "7614d9646b667b1e": [
+      "MESSAGE_TREE",
+      '"Keep T3 Code in the system tray when closed. Quits normally if no tray exists."',
+    ],
+    c0397fa1652367e5: [
+      "MESSAGE_TREE",
+      '"Storage may be full. Copy your text before you reload or close T3 Code."',
+    ],
     "2354a8fa6832f30f": ["MESSAGE_TREE", '["Turn ",["server"]," back on for agents in T3 Code"]'],
     "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
     "961326a902d7b9df": ["MESSAGE_TREE", '["Remove ",["server"]," from T3 Code"]'],
@@ -300,16 +312,8 @@ export const BRAND = {
       "MESSAGE_TREE",
       '"T3 Code installs its own copy of Codex, then signs in with your browser."',
     ],
-    "6ecda732248a7210": [
-      "MESSAGE_TREE",
-      '"Closing the window keeps T3 Code running in the system tray, so agents and remote connections keep working. Open or quit it from the tray icon. If your desktop has no system tray, closing the window quits T3 Code."',
-    ],
     "5c41a133a076f2d5": ["MESSAGE_TREE", '"T3 Code can\'t install it here."'],
     "1e82c15208d73f0d": ["MESSAGE_TREE", '"The copy of Codex that T3 Code installed."'],
-    "50fa13919a50fc53": [
-      "MESSAGE_TREE",
-      '"Closing the window keeps T3 Code running in the system tray, so agents and remote connections keep working. Open or quit it from the tray icon."',
-    ],
     "444f5d5fd21901dd": ["MESSAGE_TREE", '["Sign in to ",["provider"]," outside T3 Code."]'],
     d6823b7a5a62daea: [
       "MESSAGE_TREE",
@@ -397,6 +401,10 @@ export const BRAND = {
     ],
   },
   mobile: {
+    "51fb5f1190876502": [
+      "MESSAGE_TREE",
+      '"Storage may be full. Copy your text before you close T3 Code."',
+    ],
     "6a8ce5846e51d3bd": ["MESSAGE_TREE", '["Turn off ",["server"]," for agents in T3 Code"]'],
     "1c0b60942485e277": ["MESSAGE_TREE", '[["organization"]," manages T3 Code updates."]'],
     "3790963245580be2": [
@@ -458,10 +466,15 @@ export const BRAND = {
 
 export const KEEP = {
   web: {
-    // The setting applies to the environment's server, which may run upstream T3 Code.
-    b13dfb8a465528df: [
+    // Keybinding issues come from the server, which may run upstream T3 Code.
+    "1b876df1fd637e68": [
       "MESSAGE_TREE",
-      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
+      '"This version of T3 Code has no command with this name."',
+    ],
+    // keybindings.json belongs to the server, which may run upstream T3 Code.
+    c2a743b8e7c80e56: [
+      "MESSAGE_TREE",
+      '"T3 Code ignores these entries in keybindings.json until they are fixed or removed."',
     ],
     // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
     "0720c6a62e83b5b4": [
@@ -875,6 +888,11 @@ export const KEEP = {
     ],
   },
   mobile: {
+    // Keybinding issues come from the server, which may run upstream T3 Code.
+    "1b876df1fd637e68": [
+      "MESSAGE_TREE",
+      '"This version of T3 Code has no command with this name."',
+    ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     "148bd28258dc8545": [
       "MESSAGE_TREE",
@@ -935,11 +953,6 @@ export const KEEP = {
     ],
     // The MCP servers screen describes the connected environment's server, which may run upstream T3 Code.
     "4f168b63675a02e1": ["MESSAGE_TREE", '"Agents stop getting it from T3 Code."'],
-    // The setting applies to the environment's server, which may run upstream T3 Code.
-    b13dfb8a465528df: [
-      "MESSAGE_TREE",
-      '["Prepare context while the agent works with ",["providers"],". For ",["openCode"],", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."]',
-    ],
     // The memory warning describes whichever machine the server runs on, which may run upstream T3 Code.
     "0720c6a62e83b5b4": [
       "MESSAGE_TREE",
